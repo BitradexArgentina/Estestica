@@ -150,3 +150,15 @@ drop function if exists public.bk_slot_ok(timestamptz,timestamptz);
 begin; select set_config('rogi.adm','1',true);
 update public.settings set perms = coalesce(perms,'{}'::jsonb) || '{"mensajes":false}'::jsonb where id=1;
 commit;
+
+-- ===== v6: cobro del resto en el studio =====
+alter table public.bookings add column if not exists rest jsonb;
+create or replace function public.bk_rest(p_id uuid, p_method text, p_amount numeric) returns boolean language plpgsql security definer set search_path to 'public' as $$
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_method not in ('efectivo','transferencia','mp','tarjeta') or p_amount is null or p_amount<0 then raise exception 'DATOS_INVALIDOS'; end if;
+  update public.bookings set rest=jsonb_build_object('m',p_method,'a',p_amount,'at',now()) where id=p_id;
+  return found;
+end $$;
+revoke all on function public.bk_rest(uuid,text,numeric) from public, anon;
+grant execute on function public.bk_rest(uuid,text,numeric) to authenticated;
