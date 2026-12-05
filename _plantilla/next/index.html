@@ -2055,7 +2055,7 @@ function bkRe(k){const c=cart.find(x=>x.k===k);cart=cart.filter(x=>x.k!==k);save
 
 /* ---- checkout ---- */
 let bkMode=null;
-const bkDue=m=>lines().reduce((a,c)=>a+(m==='total'?+c.p.price:m==='sena'?bkSena(c.p.price):0),0);
+let bkDue=m=>lines().reduce((a,c)=>a+(m==='total'?+c.p.price:m==='sena'?bkSena(c.p.price):0),0);
 function bkS1(){const f=(id,l,ty,ic,ac)=>`<label class="fld">${I(ic,20)}<input id="ck_${id}" type="${ty}" placeholder="${l}" aria-label="${l}" autocomplete="${ac}" value="${esc(ckd[id]||'')}" oninput="ckd['${id}']=this.value"></label>`;
 return `<h1 class="ckh">Finalizar reserva</h1><p class="cks">Completá tus datos para reservar tu turno.</p>${window._vip?`<div class="vipb">${I('star',22)}<span>Hola <b>${esc(window._vip.name)}</b>: con tu link de clienta frecuente podés reservar sin seña.</span></div>`:''}
 <section class="ckc"><div class="ckt">${I('user',24)}Tus datos</div><div class="g2">${f('n','Nombre *','text','user','given-name')}${f('a','Apellido *','text','user','family-name')}${f('em','Email *','email','mail','email')}${f('te','Teléfono / WhatsApp *','tel','phone','tel')}</div>
@@ -2387,6 +2387,39 @@ function stShare(){const u=location.origin+'/',t=(db.biz.name||'')+' 💜 Reserv
 {const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{if(SV()){const f=document.querySelector('footer');if(f&&!document.querySelector('.stw'))f.insertAdjacentHTML('beforebegin',stSec())}}catch(e){console.error(e)}return r}}
 /* --- checkout: política visible antes de pagar, con «Acepto» --- */
 let polOk=false;
+/* ==== v8a: gift card en el checkout de turnos (va ANTES del enganche de política) ==== */
+window._gc=null;
+const gcA=()=>{const g=window._gc;if(!g||!MOD('gc'))return 0;return Math.max(0,Math.min(+g.bal||0,tot().total))};
+{const _d=bkDue;bkDue=m=>{const G=gcA();if(!G)return _d(m);const R=Math.max(0,tot().total-G);return m==='total'?R:m==='sena'?Math.ceil(R*bkDep()/100):0}}
+function gcBox(){if(!MOD('gc')||bkMode==='vip')return'';const g=window._gc,G=gcA();
+return `<details class="ckc gcb"${g?' open':''}><summary><span class="ckt">🎁 ¿Tenés una gift card?</span><span class="cnt">${g?'✓ Aplicada':'Usar código'}</span></summary>${g?`<div class="gcok"><span>🎁</span><div><b>${esc(g.code)}</b><small>Saldo ${$$(g.bal)} · se usan ${$$(G)}${g.bal-G>0?' · te quedan '+$$(g.bal-G):''}</small></div><button class="btn s o" onclick="gcQuit()">Quitar</button></div>`:`<p class="mnl">Escribí el código que figura en tu gift card y se descuenta del pago.</p><div class="gcin"><label class="fld">${I('tag',20)}<input id="gc_code" placeholder="Ej: LM-7K2P-Q9XD" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter')gcApply()"></label><button class="btn s" onclick="gcApply()">Aplicar</button></div>`}</details>`}
+async function gcApply(){const c=String((($('#gc_code')||{}).value)||'').trim().toUpperCase().replace(/\s+/g,'');if(c.length<6)return toast('Escribí el código completo.');
+const r=await sb.rpc('gc_view',{p_code:c});const g=r&&r.data;if(r.error||!g)return toast('Ese código no existe. Revisalo, por favor.');
+if(g.status==='pendiente')return toast('Esa gift card todavía no está activa: falta que el studio confirme el pago.');
+if(g.status==='anulada')return toast('Esa gift card fue anulada.');if(g.status==='vencida')return toast('Esa gift card está vencida.');
+if(!(+g.balance>0))return toast('Esa gift card ya no tiene saldo.');
+window._gc={code:g.code,bal:+g.balance};bkMode=null;toast('Gift card aplicada 🎁');ckRender()}
+function gcQuit(){window._gc=null;if(bkMode==='gift')bkMode=null;ckRender()}
+{const _s2=bkS2;bkS2=function(){const G=gcA();
+ if(G&&bkMode==='vip'){window._gc=null}
+ if(G&&G>=tot().total&&bkMode!=='vip'){bkMode='gift';
+  return `<h1 class="ckh">¡Tu gift card cubre todo! 🎁</h1><p class="cks">No tenés que pagar nada ahora.</p><div class="pmw"><label class="popt bkm k-vip on"><input class="sr" type="radio" checked><i class="rdo"></i><div class="pbd"><div class="pt1"><span class="bki2">🎁</span><span><b>Pagado con gift card</b><small>Se descuenta de tu gift card ${esc(window._gc.code)}.</small><span class="bkchp">🎁 SIN PAGOS · YA ESTÁ PAGO</span></span><em>$0</em></div></div></label></div>`+gcBox()+ckSum()+`<button class="cbtn" onclick="place()">Confirmar reserva ${I('arrow',22)}</button>`}
+ if(bkMode==='gift')bkMode=null;
+ let h=_s2.apply(this,arguments);if(!MOD('gc')||bkMode==='vip')return h;
+ if(G){const T=tot().total;h=h.replace('Para guardar tu turno elegí una opción.','Tu gift card ya descuenta '+$$(G)+'. Elegí cómo pagás el resto.').replace('<em>'+$$(T)+'</em>','<em>'+$$(T-G)+'</em>').replace('El resto ('+$$(T-bkDue('sena'))+')','El resto ('+$$(T-G-bkDue('sena'))+')')}
+ const k=h.indexOf('<details class="ckc rs"');const b=gcBox();return k>=0?h.slice(0,k)+b+h.slice(k):h.replace(/(<button class="cbtn")(?![\s\S]*<button class="cbtn")/,b+'$1')}}
+{const _b=bkSum;bkSum=function(){const G=gcA();if(!G)return _b.apply(this,arguments);const L=lines(),T=tot().total,due=bkMode?bkDue(bkMode):T-G;
+return `<details class="ckc rs" id="cksum" open><summary><span class="ckt">${I('cal',24)}Resumen de tu reserva</span><span class="cnt">${L.length} turno${L.length>1?'s':''}</span></summary>${L.map(c=>`<div class="ri"><div class="th">${ph(c.p)}</div><div class="rm"><b>${esc(c.p.name)}</b><span>${c.s?esc(cap1(fWhen(Date.parse(c.s),bkDur(c.p)))):''}${c.p.pro?'<br>👩 con '+esc(c.p.pro):''}</span></div><div class="rp"><b>${$$(c.p.price)}</b></div></div>`).join('')}<div class="rr">${I('tag',20)}<span>Total del servicio</span><b>${$$(T)}</b></div><div class="rr gcr">🎁<span>Gift card ${esc(window._gc.code)}</span><b>−${$$(G)}</b></div>${bkMode?`<div class="rr">${I('store',20)}<span>Resto a abonar en el studio</span><b>${$$(Math.max(0,T-G-due))}</b></div>`:''}<div class="tot"><span>${bkMode?'A pagar ahora':'Total a pagar'}</span><b>${$$(due)}</b></div></details>`}}
+{const _m=bkMsg;bkMsg=function(c){if(!c.gc&&window._gc){const G=gcA();if(G)c.gc={code:window._gc.code,a:G}}
+ const gift=c.mode==='gift';if(gift)c.mode='vip';let t=_m.apply(this,arguments);if(gift)c.mode='gift';
+ if(c.gc){const ln='🎁 Gift card '+c.gc.code+': '+$$(c.gc.a);
+  t=gift?t.replace(/⭐ Clienta frecuente: reserva sin seña\nTotal a abonar en el studio: [^\n]*/,ln+'\n✅ Turno pago con gift card').replace('¡Gracias! Quedo atenta a la confirmación 😊','¡Gracias! Quedo atenta a la confirmación 😊'):t.replace('💳 *Pago*\n','💳 *Pago*\n'+ln+'\n').replace(/\nResto a abonar en el studio: [^\n]*/,(c.full-c.gc.a-c.due>0?'\nResto a abonar en el studio: '+$$(c.full-c.gc.a-c.due):''))}
+ return t}}
+{const _p=bkPlace;bkPlace=async function(){if(!sb._gcw){const r0=sb.rpc.bind(sb);sb.rpc=(fn,a)=>{if(fn==='place_booking'&&window._gc&&gcA()){a={...a,p_gc:window._gc.code};if(a.p_mode==='gift')a.p_pay=''}return r0(fn,a)};sb._gcw=1}
+ const r=await _p.apply(this,arguments);try{if(typeof CK3==='object'&&CK3&&CK3.bk&&CK3.gc&&!cart.length)window._gc=null}catch(e){}return r}}
+{const _s3=bkS3;bkS3=function(){const c=CK3;if(!c||c.mode!=='gift'){let h=_s3.apply(this,arguments);if(c&&c.gc)h=h.replace('<section class="ckc">','<div class="pill gcp">🎁 Gift card '+esc(c.gc.code)+' · descontado '+$$(c.gc.a)+'</div><section class="ckc">');return h}
+ c.mode='vip';let h=_s3.apply(this,arguments);c.mode='gift';
+ return h.replace('El día del turno abonás el total en el studio.','Tu turno ya está pago con la gift card 🎁').replace('<section class="ckc">','<div class="pill gcp">🎁 Pagado con gift card '+esc(c.gc?c.gc.code:'')+'</div><section class="ckc">')}}
 {const _s2=bkS2;bkS2=function(){let h=_s2.apply(this,arguments);try{if(bkMode&&stOn('pol')){const t=ST().pol.txt,blk=`<details class="ckc polk"${polOk?'':' open'}><summary><span class="ckt">${I('doc',22)}Política de turnos</span><span class="cnt">${polOk?'✓ Aceptada':'Leé antes de pagar'}</span></summary><p class="stp">${esc(t).replace(/\n/g,'<br>')}</p><label class="polc"><input type="checkbox" ${polOk?'checked':''} onchange="polOk=this.checked;ckRender()"><span>Leí y acepto la política de turnos</span></label></details>`;const k=h.lastIndexOf('<button class="cbtn"');if(k>=0){h=h.slice(0,k)+blk+h.slice(k);if(!polOk)h=h.replace(/(<button class="cbtn")(?![^>]*disabled)([^>]*onclick="place\(\)")/,'$1 disabled$2')}}}catch(e){}return h}}
 {const _p=bkPlace;bkPlace=function(){if(stOn('pol')&&!polOk){toast('Para reservar, aceptá la política de turnos.');return}return _p.apply(this,arguments)}}
 /* --- confirmación: agregar a mi calendario + compartir / reseña --- */
@@ -2413,7 +2446,7 @@ ${card('soc','📲','Redes sociales','Botones de Instagram, Facebook y TikTok al
 {const _s=saveP;saveP=async function(id){const sx={};SXF.forEach(([k])=>{const e=$('#sx_'+k);if(e)sx[k]=e.value.trim()});const nm=(($('#e_name')||{}).value||'').trim();const r=await _s.apply(this,arguments);try{if(SV()&&Object.keys(sx).length){const p=id?db.products.find(x=>x.id===id):db.products.find(x=>x.name===nm);if(p){db.biz.sx={...(db.biz.sx||{})};if(Object.values(sx).some(Boolean))db.biz.sx[p.id]=sx;else delete db.biz.sx[p.id];saveSettings()}}}catch(e){}return r}}
 
 /* --- turnos: cobro del resto y caja del día --- */
-const bkRest=b=>Math.max(0,(+b.price||0)-(+b.due||0));
+let bkRest=b=>Math.max(0,(+b.price||0)-(+b.due||0));
 function bkCobrar(id){const b=(BKL||[]).find(x=>x.id===id);if(!b)return;const r=bkRest(b),c=b.customer||{};
 ov(`<div class="sh cobr"><h2>💵 Cobrar el resto</h2><p class="lbl"><b>${esc(b.service)}</b> · ${esc(c.n||'')}<br>${esc(cap1(fWhen(Date.parse(b.starts_at))))}</p><div class="cobt"><span>Resto a cobrar</span><b>${$$(r)}</b></div><label class="lbl">Importe cobrado<input id="cb_a" type="number" inputmode="numeric" value="${r}"></label><p class="lbl">¿Cómo te pagó?</p><div class="cobm">${[['efectivo','💵 Efectivo'],['transferencia','🏦 Transferencia'],['mp','📱 Mercado Pago'],['tarjeta','💳 Tarjeta']].map(([k,l])=>`<button class="btn s o" onclick="bkCobro('${id}','${k}')">${l}</button>`).join('')}</div><button class="btn o" style="width:100%;margin-top:12px" onclick="closeOv()">Cancelar</button></div>`)}
 async function bkCobro(id,m){const a=Math.max(0,Math.round(+(($('#cb_a')||{}).value)||0));const r=await sb.rpc('bk_rest',{p_id:id,p_method:m,p_amount:a});if(r.error)return toast('No se pudo guardar el cobro.');closeOv();toast('Cobro registrado ✓');await bkLoad();bkAg()}
@@ -2439,7 +2472,7 @@ if(BKF==='hoy'){const on=b=>b.confirmed_at&&arKey(Date.parse(b.confirmed_at))===
 const tt=w.querySelector('.bktt');if(tt&&!w.querySelector('.caja'))tt.insertAdjacentHTML('beforebegin',`<details class="card shc caja"><summary><span>💰 Caja de hoy</span><b>${$$(tot)}</b></summary>${Object.keys(by).length?Object.entries(by).map(([k,v])=>`<div class="cajr"><span>${esc(k)}</span><b>${$$(v)}</b></div>`).join(''):'<p class="lbl">Todavía no hay cobros registrados hoy.</p>'}<p class="lbl">Suma las señas o pagos confirmados hoy y los restos cobrados en el studio.</p></details>`)}}
 
 /* ===== v7 estética (tanda 2): funciones opcionales, agenda semanal, retoques, lista de espera, ficha de clienta, Academia ===== */
-const MODD={week:true,ret:true,wl:true,cli:true,aca:true};
+const MODD={week:true,ret:true,wl:true,cli:true,aca:true,gc:true};
 const MOD=k=>{const m=(db.biz&&db.biz.mods)||{};return m[k]===undefined?MODD[k]:!!m[k]};
 function modSet(k,v){db.biz.mods={...(db.biz.mods||{}),[k]:!!v};saveSettings()}
 const telK=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('549'))n=n.slice(3);else if(n.startsWith('54'))n=n.slice(2);if(n.startsWith('0'))n=n.slice(1);if(n.startsWith('15')&&n.length===10)n='11'+n.slice(2);return n.slice(-10)};
@@ -2452,7 +2485,7 @@ const RETD={days:15,svc:null};
 const RET=()=>{const r=((db.biz.bk||{}).ret)||{};return{...RETD,...r}};
 const retSvc=()=>{const r=RET();return r.svc||db.products.filter(p=>/extensi/i.test(p.name)).map(p=>p.id)};
 function modCard(){const sw=(k,l,sub)=>swc(MOD(k),`modSet('${k}',this.checked);bkTab()`,l,sub);
-return `<details class="card shc stk" open><summary><span class="stki">🧩</span><span class="stkt"><b>Funciones opcionales</b><small class="lbl">Prendé solo lo que vas a usar</small></span></summary>${sw('week','Agenda semanal','Vista de lunes a domingo con los turnos y los huecos libres.')}${sw('ret','Aviso de retoque','Te recuerda a qué clientas les toca el retoque para mandarles un WhatsApp.')}${sw('wl','Lista de espera','Si un día está lleno, la clienta se anota y vos le avisás cuando se libera un horario.')}${sw('cli','Ficha de clientas','Historial, alergias, tipo de pestaña, notas y fotos de antes y después.')}${sw('aca','Academia','Cursos presenciales u online con inscripción y cupos. Se edita en la pestaña Academia.')}</details>
+return `<details class="card shc stk" open><summary><span class="stki">🧩</span><span class="stkt"><b>Funciones opcionales</b><small class="lbl">Prendé solo lo que vas a usar</small></span></summary>${sw('week','Agenda semanal','Vista de lunes a domingo con los turnos y los huecos libres.')}${sw('ret','Aviso de retoque','Te recuerda a qué clientas les toca el retoque para mandarles un WhatsApp.')}${sw('wl','Lista de espera','Si un día está lleno, la clienta se anota y vos le avisás cuando se libera un horario.')}${sw('cli','Ficha de clientas','Historial, alergias, tipo de pestaña, notas y fotos de antes y después.')}${sw('aca','Academia','Cursos presenciales u online con inscripción y cupos. Se edita en la pestaña Academia.')}${sw('gc','Gift cards','Vendé gift cards digitales o impresas para regalar. Se manejan en la pestaña Gift cards.')}</details>
 ${MOD('ret')?`<details class="card shc stk"><summary><span class="stki">💅</span><span class="stkt"><b>Retoques</b><small class="lbl">Cuándo avisar y para qué servicios</small></span></summary><label class="bkf"><span><b>Avisar a los</b><small>Días desde la colocación.</small></span><span class="bkin"><input type="number" min="5" max="60" value="${RET().days}" onchange="const v=Math.max(5,Math.min(60,Math.round(+this.value||15)));bkSave(c=>c.ret={...(c.ret||{}),days:v})"><i>días</i></span></label><p class="lbl">Servicios que necesitan retoque:</p>${db.products.map(p=>`<label class="stsw"><input type="checkbox" ${retSvc().includes(p.id)?'checked':''} onchange="const s=new Set(retSvc());this.checked?s.add('${p.id}'):s.delete('${p.id}');bkSave(c=>c.ret={...(c.ret||{}),svc:[...s]})"><span>${esc(p.name)}</span></label>`).join('')}</details>`:''}`}
 {const _c=bkCfg;bkCfg=function(){const r=_c.apply(this,arguments);try{const w=$('#bkw');if(w)w.insertAdjacentHTML('afterbegin',modCard())}catch(e){console.error(e)}return r}}
 BKMSG.retoque={l:'Aviso de retoque',ic:'💅',d:'¡Hola {nombre}! 💜 Ya pasaron unos días desde tus *{servicio}* y es el momento ideal para el retoque, así siguen perfectas ✨ Reservá tu turno acá: {link}'};
@@ -2564,9 +2597,175 @@ if(!msg.length)return;const m=msg[0],ok=chime();try{sysNotify(m[0],m[1])}catch(e
 e.innerHTML=`<div class="oac"><div class="oat"><b>${esc(m[0])}${msg.length>1?' (+'+(msg.length-1)+')':''}</b><span>${esc(m[1])}</span></div><div class="oab">${_snd&&!ok?'<button class="btn s o" onclick="chime(true)">🔊</button>':''}<button class="btn s" onclick="$('#oa').innerHTML='';${m[2]}">Ver</button><button class="ic" aria-label="Cerrar" style="color:var(--ink);font-size:18px" onclick="$('#oa').innerHTML=''">✕</button></div></div>`}catch(e){}}
 {const _w=watchOrders;watchOrders=async function(){const r=await _w.apply(this,arguments);try{await xWatch()}catch(e){}return r}}
 
+{const _r=bkRest;bkRest=b=>Math.max(0,_r(b)-(+b.gca||0))}
+
+/* ==== v8b: Gift cards (compra, link para regalar, versión impresa, panel) + Academia desde el servicio ==== */
+IP.gift='<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-2-3.5-6-3.5-6-1s3 1 6 1c3 0 6 1.5 6-1s-4-2.5-6 1z"/>';
+TABI['Gift cards']='gift';
+const GCC=()=>({montos:[15000,25000,40000],svc:true,libre:true,min:10000,dias:180,fis:true,fistxt:'La retirás en el studio en un sobre de regalo.',...((db.biz&&db.biz.gc)||{})});
+const gcPayOk=()=>!!(db.bank&&(db.bank.alias||db.bank.cbu||db.bank.cvu||db.bank.mplink));
+const gcSvcs=()=>db.products.filter(p=>+p.price>0&&!/academia/i.test(p.cat||''));
+const gcReady=()=>{if(!MOD('gc'))return false;const c=GCC();return gcPayOk()&&((c.montos||[]).length>0||c.libre||(c.svc&&gcSvcs().length>0))};
+function gcCfg(k,v){db.biz.gc={...GCC(),[k]:v};saveSettings()}
+const gcLink=c=>location.origin+location.pathname.replace(/demo\.html$/,'demo.html')+'?gc='+encodeURIComponent(c);
+const gcExp=g=>g.status==='activa'&&g.expires_at&&Date.parse(g.expires_at)<Date.now();
+const gcSt=g=>gcExp(g)?'vencida':(g.status==='activa'&&!(+g.balance>0))?'usada':g.status;
+const GCS={pendiente:['⏳ Falta confirmar el pago','w'],activa:['✅ Activa','ok'],usada:['Usada','x'],vencida:['Vencida','x'],anulada:['Anulada','x']};
+const gcFD=d=>d?new Date(d).toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'}):'';
+function gcCard(g,big){const sv=g.kind==='servicio'&&g.svc;
+return `<div class="gcv${big?' big':''}${g.fmt==='fisica'?' fis':''}"><div class="gcv1"><img src="${LOGO}" width="40" height="40" alt=""><span><b>GIFT CARD</b><small>${esc(db.biz.name||'')}</small></span></div><div class="gcv2"><small>Para</small><b>${esc(g.para||'Su nombre')}</b></div><div class="gcv3"><b>${sv?esc(g.svc):$$(+g.amount||0)}</b>${sv?`<small>Valor ${$$(+g.amount||0)}</small>`:''}</div><div class="gcv4"><small>${g.de?'De '+esc(g.de):''}</small><code>${esc(g.code||'••••-••••')}</code></div></div>`}
+
+/* --- sección en la página --- */
+function gcSec(){if(!gcReady())return'';const c=GCC(),m=(c.montos||[]).map(Number).filter(x=>x>0),ex=m[Math.min(1,m.length-1)]||0;
+return `<section class="gcs" id="giftcards"><div class="gcsw"><div class="gcst"><span class="gck">🎁 GIFT CARDS</span><h2>Regalá una experiencia</h2><p>Elegí un servicio o un monto. ${c.fis?'Digital para mandar por WhatsApp o impresa para entregar en mano.':'Llega digital, lista para mandar por WhatsApp.'}</p><button class="cbtn gcbt" onclick="gcBuy()">Regalar una gift card ${I('arrow',20)}</button></div><div class="gcsv" onclick="gcBuy()">${gcCard({para:'Alguien especial',amount:ex,de:''})}</div></div></section>`}
+{const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const h=gcSec();if(h&&!document.getElementById('giftcards')){const a=document.getElementById('academia')||document.querySelector('.stw')||document.querySelector('footer');a&&a.insertAdjacentHTML('beforebegin',h)}
+ if(!window._gcQ){window._gcQ=1;const q=new URLSearchParams(location.search).get('gc');if(q)setTimeout(()=>gcShow(q),300)}}catch(e){console.error(e)}return r}}
+
+/* --- compra --- */
+let GCB=null;
+function gcBuy(){const c=GCC(),m=(c.montos||[]).map(Number).filter(x=>x>0);if(!GCB)GCB={k:m.length||c.libre||!c.svc?'monto':'servicio',a:m[0]||0,p:'',f:'digital',pay:'transfer',de:'',para:'',msg:'',tel:'',otro:''};gcBuyR()}
+function gcAmt(){const c=GCC();if(GCB.k==='servicio'){const p=db.products.find(x=>x.id===GCB.p);return p?+p.price:0}return GCB.a==='otro'?Math.round(+GCB.otro||0):+GCB.a||0}
+function gcPrev(){const p=db.products.find(x=>x.id===GCB.p),e=$('#gcpv');if(e)e.innerHTML=gcCard({kind:GCB.k,svc:p?p.name:'',amount:gcAmt(),para:GCB.para,de:GCB.de,fmt:GCB.f})}
+function gcBuyR(){const c=GCC(),m=(c.montos||[]).map(Number).filter(x=>x>0),S=gcSvcs(),mpOk=can('mp')&&db.bank.mplink,sc=(document.querySelector('#ov .sh')||{}).scrollTop||0;if(GCB.pay==='mp'&&!mpOk)GCB.pay='transfer';
+const pill=(on,js,t,s)=>`<label class="popt bkm${on?' on':''}"><input class="sr" type="radio" ${on?'checked':''} onchange="${js};gcBuyR()"><i class="rdo"></i><div class="pbd"><div class="pt1"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></div></div></label>`;
+const f=(k,ph,ty,mx)=>`<label class="fld"><input ${ty?`type="${ty}"`:''} ${mx?`maxlength="${mx}"`:''} placeholder="${ph}" value="${esc(GCB[k]||'')}" oninput="GCB.${k}=this.value;gcPrev()"></label>`;
+const A=gcAmt();
+ov(`<div class="sh ck gcbuy"><h1 class="ckh">🎁 Regalá una gift card</h1><p class="cks">Completá los datos y mirá cómo queda.</p><div id="gcpv" class="gcpv"></div>
+<section class="ckc"><div class="ckt">1 · ¿Qué querés regalar?</div><div class="gcsg">${(m.length||c.libre)?`<button class="${GCB.k==='monto'?'on':''}" onclick="GCB.k='monto';gcBuyR()">💰 Un monto</button>`:''}${c.svc&&S.length?`<button class="${GCB.k==='servicio'?'on':''}" onclick="GCB.k='servicio';gcBuyR()">💅 Un servicio</button>`:''}</div>
+${GCB.k==='monto'?`<div class="gcam">${m.map(x=>`<button class="${GCB.a===x?'on':''}" onclick="GCB.a=${x};gcBuyR()">${$$(x)}</button>`).join('')}${c.libre?`<button class="${GCB.a==='otro'?'on':''}" onclick="GCB.a='otro';gcBuyR()">Otro monto</button>`:''}</div>${GCB.a==='otro'?`<label class="fld"><span class="gcps">$</span><input type="number" inputmode="numeric" placeholder="Mínimo ${$$(+c.min||0)}" value="${esc(GCB.otro)}" oninput="GCB.otro=this.value;gcPrev();const t=$('#gctb');t&&(t.textContent=$$(gcAmt()))"></label>`:''}`
+:`<div class="pmw">${S.map(p=>pill(GCB.p===p.id,`GCB.p='${p.id}'`,esc(p.name),$$(p.price))).join('')}</div>`}</section>
+${c.fis?`<section class="ckc"><div class="ckt">2 · ¿Cómo la querés?</div><div class="pmw">${pill(GCB.f==='digital',"GCB.f='digital'",'📲 Digital','Te llega un link para mandarla por WhatsApp.')}${pill(GCB.f==='fisica',"GCB.f='fisica'",'🎀 Impresa',esc(c.fistxt||''))}</div></section>`:''}
+<section class="ckc"><div class="ckt">${c.fis?3:2} · Dedicatoria</div><div class="g2">${f('para','Para (nombre de quien la recibe) *','',40)}${f('de','De (tu nombre) *','',40)}</div><label class="fld"><textarea rows="2" maxlength="160" placeholder="Mensaje (opcional)" oninput="GCB.msg=this.value;gcPrev()">${esc(GCB.msg||'')}</textarea></label>${f('tel','Tu WhatsApp * (para mandarte la gift card)','tel',30)}</section>
+<section class="ckc"><div class="ckt">${c.fis?4:3} · Pago</div><div class="pmw">${mpOk?pill(GCB.pay==='mp',"GCB.pay='mp'",'📱 Mercado Pago','Tarjetas o dinero en cuenta.'):''}${pill(GCB.pay==='transfer',"GCB.pay='transfer'",'🏦 Transferencia','Te mostramos los datos al confirmar.')}</div><div class="tot gctot"><span>Total</span><b id="gctb">${$$(A)}</b></div></section>
+<button class="cbtn" id="gcgo" style="width:100%" onclick="gcBuyGo()">Comprar gift card ${I('arrow',22)}</button>
+<p class="mnl">Se activa cuando el studio confirma el pago. Vale ${+c.dias>0?c.dias+' días desde que se activa':'sin vencimiento'} y se usa al reservar online o en el studio.</p>
+<div class="sbb"><button class="btn o" style="width:100%" onclick="closeOv()">← Volver</button></div></div>`);
+const sh=document.querySelector('#ov .sh');if(sh&&sc)sh.scrollTop=sc;gcPrev()}
+async function gcBuyGo(){const c=GCC(),A=gcAmt();if(GCB.k==='servicio'&&!GCB.p)return toast('Elegí el servicio que querés regalar.');if(!(A>0))return toast('Elegí el monto.');if(GCB.k==='monto'&&GCB.a==='otro'&&A<(+c.min||0))return toast('El monto mínimo es '+$$(+c.min||0)+'.');
+if(!GCB.para.trim()||!GCB.de.trim())return toast('Completá «Para» y «De».');if(telK(GCB.tel).length<8)return toast('Escribí un WhatsApp válido.');
+const b=$('#gcgo');b&&(b.disabled=true);
+const r=await sb.rpc('gc_buy',{p_kind:GCB.k,p_product:GCB.k==='servicio'?GCB.p:null,p_amount:A,p_de:GCB.de.trim(),p_para:GCB.para.trim(),p_msg:GCB.msg.trim(),p_tel:GCB.tel.trim(),p_fmt:GCB.f,p_pay:GCB.pay});
+b&&(b.disabled=false);if(r.error||!r.data){const m=String((r.error||{}).message||'');return toast(m.includes('MONTO')?'Revisá el monto.':m.includes('DESACT')?'Las gift cards no están disponibles ahora.':'No se pudo registrar. Probá de nuevo.')}
+const d=r.data,p=db.products.find(x=>x.id===GCB.p),g={code:d.code,kind:GCB.k,svc:p?p.name:'',amount:+d.amount||A,para:GCB.para.trim(),de:GCB.de.trim(),fmt:GCB.f,pay:GCB.pay};GCB=null;gcDone(g)}
+function gcDone(g){const b=db.bank,mp=g.pay==='mp',rows=[['Titular de la cuenta',b.titular],['Banco',b.banco],['CBU',b.cbu],['CVU',b.cvu],['Alias',b.alias]].filter(r=>r[1]);
+const msg=['🎁 *COMPRA DE GIFT CARD* · '+g.code,'━━━━━━━━━━━━━━','🎀 Para: '+g.para,'💜 De: '+g.de,'🎁 Regalo: '+(g.kind==='servicio'?g.svc+' ('+$$(g.amount)+')':$$(g.amount)),'📦 '+(g.fmt==='fisica'?'Impresa (la retiro en el studio)':'Digital'),'💳 '+(mp?'Mercado Pago':'Transferencia')+': '+$$(g.amount),'','Adjunto el comprobante 🧾'].join('\n');
+ov(`<div class="sh ck"><div class="okh"><span class="okb">${I('check',30)}</span><div><h1 class="ckh" style="margin:0">¡Gift card pedida!</h1><p class="cks" style="margin:2px 0 0">Se activa cuando se acredita el pago.</p></div></div>${gcCard(g,1)}
+${mp?`<section class="ckc"><div class="ckt">📱 Pagá con Mercado Pago</div><p class="cks">Ingresá exactamente ${$$(g.amount)}.</p>${b.mplink?`<a class="cbtn" style="width:100%;margin:8px 0 0" href="${esc(b.mplink)}" target="_blank" rel="noopener">Pagar con Mercado Pago ${I('arrow',22)}</a>`:''}</section>`:`<section class="ckc"><div class="ckt">${I('bank',24)}Transferí ${$$(g.amount)}</div>${rows.map(([l,v])=>`<div class="rw"><span class="lb">${l}</span><b>${esc(v)}</b><button class="cpy" data-v="${esc(v)}" onclick="cpyV(this)">${I('copy',16)}Copiar</button></div>`).join('')}</section>`}
+<section class="ckc"><div class="ckt">${I('clip',22)}¿Qué sigue?</div><div class="nx">${[mp?'Pagá con Mercado Pago.':'Hacé la transferencia.','Mandá el comprobante por WhatsApp.',g.fmt==='fisica'?'Cuando se acredita, la imprimimos y la retirás en el studio.':'Cuando se acredita, te mandamos el link de la gift card para regalar.'].map((s,i)=>`<div class="nxi"><span class="nn">${i+1}</span><p>${s}</p></div>`).join('')}</div></section>
+<a class="cbtn" href="${wa(msg)}" target="_blank" rel="noopener">${WAI(26)} Enviar comprobante por WhatsApp ${I('arrow',22)}</a><button class="cbo" onclick="closeOv()">${I('store',22)} Volver</button></div>`)}
+
+/* --- ver una gift card por link --- */
+async function gcShow(code){const r=await sb.rpc('gc_view',{p_code:String(code).toUpperCase()});const g=r&&r.data;if(!g)return toast('No encontramos esa gift card.');const s=gcSt(g),ok=s==='activa';
+ov(`<div class="sh ck gcshow"><h1 class="ckh">${ok?'¡Te regalaron una gift card! 🎁':'Gift card'}</h1>${gcCard(g,1)}${g.msg?`<p class="gcmsg">“${esc(g.msg)}”${g.de?`<br><small>— ${esc(g.de)}</small>`:''}</p>`:''}
+<div class="acai">${ok?`<span>💰 Saldo: ${$$(+g.balance)}</span>${g.expires_at?`<span>📅 Vence el ${gcFD(g.expires_at)}</span>`:''}`:`<span class="stpl ${(GCS[s]||[])[1]==='w'?'wn':'off'}">${(GCS[s]||[''])[0]}</span>`}</div>
+${s==='pendiente'?`<div class="ibn">${I('clock',24)}<span>Esta gift card se activa cuando el studio confirma el pago.</span></div>`:''}
+${ok?`<section class="ckc"><div class="ckt">¿Cómo la uso?</div><div class="nx">${['Elegí tu servicio y horario en la página.','Al pagar, tocá «¿Tenés una gift card?» y escribí el código.','Si no alcanza, pagás solo la diferencia. También la podés usar en el studio.'].map((x,i)=>`<div class="nxi"><span class="nn">${i+1}</span><p>${x}</p></div>`).join('')}</div><div class="rw"><span class="lb">Código</span><b>${esc(g.code)}</b><button class="cpy" data-v="${esc(g.code)}" onclick="cpyV(this)">${I('copy',16)}Copiar</button></div></section>
+<button class="cbtn" style="width:100%" onclick="closeOv();setTimeout(()=>{const e=document.getElementById('pl')||document.querySelector('.pcd');e&&e.scrollIntoView({behavior:'smooth',block:'start'})},200)">Reservar mi turno ${I('arrow',22)}</button>`:''}
+<button class="cbo" onclick="gcShare('${esc(g.code)}')">${I('share',20)} Compartir</button><button class="cbo" onclick="closeOv()">Cerrar</button></div>`)}
+function gcShare(c){const u=gcLink(c),t='🎁 Tu gift card de '+(db.biz.name||'')+': '+u;if(navigator.share)navigator.share({title:'Gift card',text:t,url:u}).catch(()=>{});else window.open(wa(t),'_blank')}
+
+/* --- versión impresa --- */
+function gcPrint(g){const sv=g.kind==='servicio'&&g.svc,w=window.open('','_blank');if(!w)return toast('Permití las ventanas emergentes para imprimir.');
+w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Gift card ${esc(g.code)}</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Poppins,Arial,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10mm}.c{width:148mm;height:105mm;border-radius:6mm;padding:9mm;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#9333ea 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#c13cff55 0%,transparent 60%),#16081f;border:.6mm solid #e3a3ff;display:flex;flex-direction:column}.h{display:flex;align-items:center;gap:4mm}.h img{width:16mm;height:16mm;border-radius:50%}.h b{font-size:7mm;letter-spacing:1.5mm}.h small{display:block;font-size:3.4mm;opacity:.85;letter-spacing:.3mm}.p{margin-top:auto;font-size:3.6mm;opacity:.8}.n{font-size:9mm;font-weight:700;line-height:1.1}.a{font-size:7mm;font-weight:700;color:#f3d9ff;margin-top:2mm}.a small{display:block;font-size:3.6mm;font-weight:400;opacity:.85}.m{font-size:5mm;line-height:1.45;font-style:italic;margin:4mm 0}.k{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;font-size:3.4mm;opacity:.95}.k code{font-size:6mm;font-weight:700;letter-spacing:.8mm;background:#ffffff1a;border:.3mm solid #e3a3ff;border-radius:2mm;padding:1.5mm 3mm;color:#fff}.cut{font-size:3mm;color:#999}</style></head><body>
+<div class="c"><div class="h"><img src="${LOGO}" alt=""><div><b>GIFT CARD</b><small>${esc(db.biz.name||'')}</small></div></div><div class="p">Para</div><div class="n">${esc(g.para||'')}</div><div class="a">${sv?esc(g.svc)+`<small>Valor ${$$(+g.amount)}</small>`:$$(+g.amount)}</div></div>
+<div class="cut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+<div class="c"><div class="m">${g.msg?'“'+esc(g.msg)+'”':'¡Que la disfrutes! 💜'}</div><div style="font-size:4.4mm">${g.de?'Con cariño, '+esc(g.de):''}</div><div class="k"><div>Reservá en<br><b>${esc(location.host)}</b><br>${esc(db.biz.dir||'')}${g.expires_at?'<br>Vence el '+gcFD(g.expires_at):''}</div><div style="text-align:right">Código<br><code>${esc(g.code)}</code></div></div></div>
+<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+
+/* --- panel --- */
+{const _t=tabsFor;tabsFor=function(){const T=_t.apply(this,arguments);if(SV()&&MOD('gc')&&!T.includes('Gift cards')){let i=T.indexOf('Academia');if(i<0)i=T.indexOf('Turnos');T.splice(i>=0?i+1:1,0,'Gift cards')}return T}}
+{const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{if(tab==='Gift cards')gcTab()}catch(e){console.error(e)}return r}}
+let GCL=[];
+async function gcLoad(){try{const r=await sb.from('gift_cards').select('*').order('created_at',{ascending:false}).limit(500);GCL=r.data||[]}catch(e){GCL=[]}}
+async function gcTab(){const tb=$('#tb');if(!tb||tab!=='Gift cards')return;await gcLoad();if(tab!=='Gift cards')return;const c=GCC(),on=MOD('gc'),pend=GCL.filter(g=>gcSt(g)==='pendiente'),act=GCL.filter(g=>gcSt(g)==='activa'),old=GCL.filter(g=>!['pendiente','activa'].includes(gcSt(g))),saldo=act.reduce((a,g)=>a+(+g.balance||0),0);
+const it=g=>{const s=gcSt(g),sv=g.kind==='servicio'&&g.svc;return`<div class="bkit${s==='activa'?' ok':s==='pendiente'?' w':' x'}"><div class="bkit1"><div class="bkit2"><b>🎁 ${esc(g.para)} <small>de ${esc(g.de)}</small></b><span>${sv?esc(g.svc)+' · ':''}${s==='activa'&&+g.balance!==+g.amount?'Saldo '+$$(+g.balance)+' de '+$$(+g.amount):$$(+g.amount)} · <code>${esc(g.code)}</code></span><small>${g.fmt==='fisica'?'🎀 Impresa':'📲 Digital'} · ${g.pay==='studio'?'Vendida en el studio':g.pay==='mp'?'Mercado Pago':'Transferencia'} · ${(GCS[s]||[''])[0]}${s==='activa'&&g.expires_at?' · vence '+gcFD(g.expires_at):''}</small>${(g.uses||[]).length?`<small>Usos: ${(g.uses||[]).map(u=>$$(+u.a)+(u.no?' (reserva #'+esc(u.no)+')':u.note?' ('+esc(u.note)+')':'')).join(' · ')}</small>`:''}</div></div><div class="bkcr">${s==='pendiente'?`<button class="bkch ok" onclick="gcSet('${g.id}','activa')">✓ Pago recibido</button><a class="bkch" href="${bkWa(g.tel,'¡Hola '+String(g.de||'').split(' ')[0]+'! 💜 Recibimos tu pedido de gift card para '+g.para+'.')}" target="_blank" rel="noopener">WhatsApp</a><button class="bkch x" onclick="gcSet('${g.id}','anulada')">Anular</button>`:s==='activa'?`<a class="bkch ok" href="${bkWa(g.tel,gcMsgSend(g))}" target="_blank" rel="noopener">📲 Enviar</a><button class="bkch" onclick="gcPrint(GCL.find(x=>x.id==='${g.id}'))">🖨️ Imprimir</button><button class="bkch w" onclick="gcUseOv('${esc(g.code)}')">🎟️ Descontar</button><button class="bkch x" onclick="gcSet('${g.id}','anulada')">Anular</button>`:''}</div></div>`};
+const cf=(k,l,ty,ph)=>`<label class="lbl">${l}<input ${ty?`type="${ty}"`:''} placeholder="${ph||''}" value="${esc(k==='montos'?(c.montos||[]).join(', '):c[k]??'')}" onchange="gcCfg('${k}',${k==='montos'?"this.value.split(/[,;\\s]+/).map(x=>+x.replace(/\\D/g,'')).filter(x=>x>0)":ty==='number'?'+this.value||0':'this.value'});gcTab()"></label>`;
+const sw=(k,l)=>`<label class="stsw"><input type="checkbox" class="swc" ${c[k]?'checked':''} onchange="gcCfg('${k}',this.checked);gcTab()"><i class="swt"></i><span>${l}</span></label>`;
+tb.innerHTML=`<div class="card shc"><h3>🎁 Gift cards</h3><p class="lbl">Tus clientas compran una gift card para regalar (un monto o un servicio). Vos confirmás el pago y se activa con un código. La pueden usar al reservar online o en el studio.</p><label class="stsw"><input type="checkbox" class="swc" ${on?'checked':''} onchange="modSet('gc',this.checked);gcTab()"><i class="swt"></i><span>Mostrar gift cards en la página</span></label>${on&&!gcPayOk()?'<p class="stpl wn">⚠️ Cargá tus datos de pago (Negocio → Pagos) para que se muestren en la página.</p>':''}</div>
+<div class="bkn"><button class="${pend.length?'w':''}" onclick="document.getElementById('gcp').scrollIntoView({behavior:'smooth'})"><b>${pend.length}</b><small>Por confirmar</small></button><button onclick="document.getElementById('gca').scrollIntoView({behavior:'smooth'})"><b>${act.length}</b><small>Activas</small></button><button><b style="font-size:16px;line-height:29px">${$$(saldo)}</b><small>Saldo sin usar</small></button></div>
+<div class="row" style="gap:8px;margin:0 0 10px"><button class="btn s" style="flex:1" onclick="gcNew()">+ Crear gift card</button><button class="btn s o" style="flex:1" onclick="gcUseOv('')">🎟️ Usar una gift card</button></div>
+<details class="card shc stk" id="gcp"${pend.length?' open':''}><summary><span class="stki">⏳</span><span class="stkt"><b>Por confirmar (${pend.length})</b><small class="lbl">Compras online esperando el comprobante</small></span></summary>${pend.map(it).join('')||'<p class="lbl">No hay gift cards por confirmar.</p>'}</details>
+<details class="card shc stk" id="gca"${act.length?' open':''}><summary><span class="stki">✅</span><span class="stkt"><b>Activas (${act.length})</b><small class="lbl">Enviar, imprimir o descontar</small></span></summary>${act.map(it).join('')||'<p class="lbl">Todavía no hay gift cards activas.</p>'}</details>
+<details class="card shc stk"><summary><span class="stki">🗂️</span><span class="stkt"><b>Historial (${old.length})</b><small class="lbl">Usadas, vencidas y anuladas</small></span></summary>${old.map(it).join('')||'<p class="lbl">Vacío.</p>'}</details>
+<details class="card shc stk"><summary><span class="stki">⚙️</span><span class="stkt"><b>Configuración</b><small class="lbl">Montos, servicios, vencimiento e impresa</small></span></summary><div class="clfi">${cf('montos','Montos sugeridos (separados por coma)','','Ej: 15000, 25000, 40000')}${sw('libre','Permitir que elijan otro monto')}${c.libre?cf('min','Monto mínimo','number'):''}${sw('svc','Permitir regalar un servicio (toma el precio del servicio)')}${cf('dias','Vence a los (días) · 0 = no vence','number')}${sw('fis','Ofrecer gift card impresa')}${c.fis?cf('fistxt','Texto para la impresa','','Ej: La retirás en el studio en un sobre de regalo.'):''}</div></details>`}
+const gcMsgSend=g=>g.fmt==='fisica'?'¡Hola '+String(g.de||'').split(' ')[0]+'! 💜 Ya está lista la gift card para '+g.para+' 🎁 La podés retirar impresa en el studio.\nCódigo: '+g.code:'¡Hola '+String(g.de||'').split(' ')[0]+'! 💜 La gift card para '+g.para+' ya está activa 🎁\n\nReenviale este link para que la vea y reserve:\n'+gcLink(g.code)+'\n\nCódigo: '+g.code+(g.expires_at?'\nVence el '+gcFD(g.expires_at)+'.':'');
+async function gcSet(id,s){if(s==='anulada'&&!confirm('¿Anular esta gift card? Ya no se va a poder usar.'))return;const r=await sb.rpc('gc_set',{p_id:id,p_status:s});if(r.error)return toast('No se pudo actualizar.');toast(s==='activa'?'Gift card activada ✓ Mandala con «Enviar».':'Listo');gcTab()}
+let GCN=null;
+function gcNew(){const c=GCC(),S=gcSvcs();if(!GCN)GCN={k:'monto',a:'',p:'',para:'',de:'',msg:'',tel:'',f:'fisica'};const f=(k,ph,ty)=>`<label class="lbl">${ph}<input ${ty?`type="${ty}"`:''} value="${esc(GCN[k]||'')}" oninput="GCN.${k}=this.value"></label>`;
+ov(`<div class="sh"><h2>🎁 Crear gift card</h2><p class="lbl">Para una venta en el studio ya cobrada. Queda activa al instante.</p><div class="gcsg"><button class="${GCN.k==='monto'?'on':''}" onclick="GCN.k='monto';gcNew()">💰 Monto</button>${S.length?`<button class="${GCN.k==='servicio'?'on':''}" onclick="GCN.k='servicio';gcNew()">💅 Servicio</button>`:''}</div>
+${GCN.k==='monto'?f('a','Monto','number'):`<label class="lbl">Servicio<select onchange="GCN.p=this.value"><option value="">Elegí…</option>${S.map(p=>`<option value="${p.id}" ${GCN.p===p.id?'selected':''}>${esc(p.name)} · ${$$(p.price)}</option>`).join('')}</select></label>`}
+${f('para','Para *')}${f('de','De *')}${f('msg','Mensaje (opcional)')}${f('tel','WhatsApp de quien la compra','tel')}<label class="lbl">Formato<select onchange="GCN.f=this.value"><option value="fisica" ${GCN.f==='fisica'?'selected':''}>🎀 Impresa</option><option value="digital" ${GCN.f==='digital'?'selected':''}>📲 Digital</option></select></label>
+<button class="btn" style="width:100%;margin-top:10px" onclick="gcNewGo()">Crear y activar</button><button class="btn o" style="width:100%;margin-top:8px" onclick="GCN=null;closeOv()">Cancelar</button></div>`)}
+async function gcNewGo(){const p=db.products.find(x=>x.id===GCN.p),A=GCN.k==='servicio'?(p?+p.price:0):Math.round(+GCN.a||0);if(!(A>0))return toast(GCN.k==='servicio'?'Elegí el servicio.':'Poné el monto.');if(!GCN.para.trim()||!GCN.de.trim())return toast('Completá «Para» y «De».');
+const r=await sb.rpc('gc_admin_new',{p_kind:GCN.k,p_product:GCN.k==='servicio'?GCN.p:null,p_amount:A,p_de:GCN.de.trim(),p_para:GCN.para.trim(),p_msg:GCN.msg.trim(),p_tel:GCN.tel.trim(),p_fmt:GCN.f});if(r.error||!r.data)return toast('No se pudo crear.');
+const g={code:r.data.code,kind:GCN.k,svc:p?p.name:'',amount:A,para:GCN.para.trim(),de:GCN.de.trim(),msg:GCN.msg.trim(),expires_at:r.data.expires_at,fmt:GCN.f,tel:GCN.tel.trim()};GCN=null;window._gcN=g;
+ov(`<div class="sh ck"><div class="okh"><span class="okb">${I('check',30)}</span><div><h1 class="ckh" style="margin:0">Gift card creada</h1><p class="cks" style="margin:2px 0 0">Ya está activa.</p></div></div>${gcCard(g,1)}<button class="cbtn" style="width:100%" onclick="gcPrint(window._gcN)">🖨️ Imprimir</button>${g.tel?`<a class="cbo" href="${bkWa(g.tel,gcMsgSend(g))}" target="_blank" rel="noopener">📲 Enviar por WhatsApp</a>`:''}<button class="cbo" onclick="closeOv();gcTab()">Listo</button></div>`)}
+function gcUseOv(code){ov(`<div class="sh"><h2>🎟️ Usar una gift card</h2><p class="lbl">Cuando una clienta paga en el studio con su gift card, descontá el importe acá.</p><label class="lbl">Código<input id="gu_c" value="${esc(code||'')}" placeholder="LM-XXXX-XXXX" autocapitalize="characters" onchange="gcUseChk()"></label><div id="gu_i" class="lbl"></div><label class="lbl">Importe a descontar<input id="gu_a" type="number" inputmode="numeric"></label><label class="lbl">Nota (opcional)<input id="gu_n" placeholder="Ej: Lifting 12/12"></label><button class="btn" style="width:100%;margin-top:10px" onclick="gcUseGo()">Descontar</button><button class="btn o" style="width:100%;margin-top:8px" onclick="closeOv()">Cancelar</button></div>`);if(code)gcUseChk()}
+async function gcUseChk(){const c=String($('#gu_c').value||'').trim().toUpperCase(),r=await sb.rpc('gc_view',{p_code:c}),g=r&&r.data,e=$('#gu_i');if(!e)return;if(!g){e.innerHTML='<span class="stpl wn">Código no encontrado</span>';return}const s=gcSt(g);e.innerHTML=`<b>🎁 ${esc(g.para)}</b> · ${(GCS[s]||[''])[0]} · saldo <b>${$$(+g.balance)}</b>`;const a=$('#gu_a');if(a&&!a.value&&s==='activa')a.value=+g.balance}
+async function gcUseGo(){const c=String($('#gu_c').value||'').trim().toUpperCase(),a=Math.round(+$('#gu_a').value||0);if(!c||!(a>0))return toast('Completá el código y el importe.');const r=await sb.rpc('gc_use',{p_code:c,p_amount:a,p_note:String($('#gu_n').value||'').trim()});
+if(r.error){const m=String(r.error.message);return toast(m.includes('SALDO')?'No alcanza el saldo de la gift card.':m.includes('NO_ACTIVA')?'Esa gift card no está activa.':m.includes('VENCIDA')?'Esa gift card está vencida.':'No se pudo descontar.')}
+closeOv();toast('Descontado ✓ Saldo: '+$$(+r.data.balance));if(tab==='Gift cards')gcTab()}
+
+/* cobrar el resto con gift card */
+{const _c=bkCobrar;bkCobrar=function(id){_c.apply(this,arguments);try{if(!MOD('gc'))return;const m=document.querySelector('#ov .cobm');m&&m.insertAdjacentHTML('afterend',`<div class="cobg"><input id="cb_gc" placeholder="Código de gift card" autocapitalize="characters"><button class="btn s o" onclick="bkCobroGc('${id}')">🎁 Gift card</button></div>`)}catch(e){}}}
+async function bkCobroGc(id){const c=String(($('#cb_gc')||{}).value||'').trim().toUpperCase(),a=Math.max(0,Math.round(+(($('#cb_a')||{}).value)||0));if(!c)return toast('Escribí el código de la gift card.');if(!(a>0))return toast('Poné el importe.');
+const r=await sb.rpc('gc_use',{p_code:c,p_amount:a,p_note:'Cobro en el studio'});if(r.error){const m=String(r.error.message);return toast(m.includes('SALDO')?'No alcanza el saldo de la gift card.':m.includes('NO_ACTIVA')?'Esa gift card no está activa.':m.includes('VENCIDA')?'Esa gift card está vencida.':'Código no válido.')}
+return bkCobro(id,'gift')}
+
+/* avisos de nuevas compras de gift card */
+let _gcKn=null;
+async function gcWatch(){if(!window._sess||!SV()||!MOD('gc')||location.hash!=='#admin')return;try{const r=await sb.from('gift_cards').select('id,para,de,amount,status,pay,created_at').order('created_at',{ascending:false}).limit(50);const L=(r&&r.data)||[];if(_gcKn===null){_gcKn=new Set(L.map(x=>x.id));return}
+const nw=L.filter(x=>!_gcKn.has(x.id)&&x.status==='pendiente');L.forEach(x=>_gcKn.add(x.id));if(!nw.length)return;const x=nw[0],t='🎁 Nueva gift card',s=x.de+' → '+x.para+' · '+$$(+x.amount),ok=chime();try{sysNotify(t,s)}catch(e){}
+let e=$('#oa');if(!e){e=document.createElement('div');e.id='oa';e.setAttribute('role','alert');document.body.appendChild(e)}
+e.innerHTML=`<div class="oac"><div class="oat"><b>${t}${nw.length>1?' (+'+(nw.length-1)+')':''}</b><span>${esc(s)}</span></div><div class="oab">${_snd&&!ok?'<button class="btn s o" onclick="chime(true)">🔊</button>':''}<button class="btn s" onclick="$('#oa').innerHTML='';admTab('Gift cards')">Ver</button><button class="ic" aria-label="Cerrar" style="color:var(--ink);font-size:18px" onclick="$('#oa').innerHTML=''">✕</button></div></div>`}catch(e){}}
+{const _w=watchOrders;watchOrders=async function(){const r=await _w.apply(this,arguments);try{await gcWatch()}catch(e){}return r}}
+
+/* --- Academia: el servicio queda visible y lleva a la inscripción con cupos --- */
+const acaP=p=>p&&/academia/i.test(p.cat||'')&&MOD('aca')&&acaVis().length>0;
+function acaGo(){const L=acaVis(),ab=L.filter(c=>c.s==='abierto');if(L.length===1||ab.length===1)return acaOpen((ab[0]||L[0]).id);closeOv();setTimeout(()=>{const e=document.getElementById('academia');e&&e.scrollIntoView({behavior:'smooth',block:'start'})},150)}
+{const _c=bkCard;bkCard=function(p){if(!acaP(p))return _c.apply(this,arguments);const L=acaVis(),ab=L.filter(c=>c.s==='abierto'),pr=ab.map(c=>+c.pr).filter(x=>x>0),mn=pr.length?Math.min(...pr):0;
+return `<div class="pcd" onclick="acaGo()">${p.label?`<span class="tag">${esc(p.label)}</span>`:''}${hrt(p.id)}${ph(p)}<div class="pci"><h3 class="pcn">${esc(p.name)}</h3><div class="svd">🎓<span>${ab.length?'Inscripción abierta · cupos limitados':'Próximamente'}</span></div><div class="pcr"><div class="pcp"><b class="${mn?'':'cns'}">${mn?(ab.length>1?'Desde ':'')+$$(mn):'Ver fechas'}</b></div></div><button class="pcb" onclick="event.stopPropagation();acaGo()">🎓<span>Ver cursos e inscribirme</span></button></div></div>`}}
+{const _o=openP;openP=function(id){const p=db.products.find(x=>x.id===id);if(BK()&&acaP(p))return acaGo();return _o.apply(this,arguments)}}
+{const _i=bkItem;bkItem=function(b){let h=_i.apply(this,arguments);try{if(b.gc&&(+b.gca>0||b.pay_mode==='gift')){const o=b.orders||{},orig=(b.pay_mode==='sena'?'Seña '+$$(b.due)+' de '+$$(b.price):'Pago total '+$$(b.due))+' · '+(o.pay==='mp'?'Mercado Pago':'Transferencia'),nw=b.pay_mode==='gift'?'🎁 Pagado con gift card '+b.gc:orig+' · 🎁 Gift card '+$$(b.gca);h=h.replace(orig,nw);if(b.pay_mode==='gift')h=h.replace('Pago recibido · Reservar','Confirmar turno')}}catch(e){}return h}}
 svMark();
 bootApp();
 </script><style id="lmcss">
+/* v8 gift cards */
+.gcbuy .bkm{--bc:#c13cff}
+.gcbuy .ckh,.gcshow .ckh{padding-right:56px}
+.bkit code{white-space:nowrap}
+a.bkch.ok{color:#fff}
+.gcshow .acai{justify-content:center}
+.gcv{position:relative;aspect-ratio:1.6;width:100%;max-width:340px;margin:0 auto;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;color:#fff;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#9333ea 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(193,60,255,.35) 0%,transparent 60%),#16081f;border:1px solid rgba(227,163,255,.6);box-shadow:0 14px 40px rgba(147,51,234,.35);text-align:left}
+.gcv::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,transparent 60%);transform:translateX(-100%);animation:gcsh 5s ease-in-out infinite;pointer-events:none}
+@keyframes gcsh{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.gcv::after{animation:none}}
+.gcv.fis{border-color:#f3d9ff}
+.gcv1{display:flex;align-items:center;gap:10px}.gcv1 img{border-radius:50%;flex:none}.gcv1 b{display:block;font:700 15px Poppins,sans-serif;letter-spacing:3px}.gcv1 small{font-size:11px;opacity:.8}
+.gcv2{margin-top:auto}.gcv2 small{font-size:11px;opacity:.75}.gcv2 b{display:block;font:700 20px/1.15 Poppins,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcv3 b{display:block;font:700 17px/1.2 Poppins,sans-serif;color:#f3d9ff}.gcv3 small{font-size:11px;opacity:.8}
+.gcv4{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px}.gcv4 small{font-size:11.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcv4 code{font:700 12px ui-monospace,monospace;letter-spacing:1px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(227,163,255,.5);white-space:nowrap}
+.gcv.big{max-width:380px;margin:6px auto 12px}.gcv.big .gcv2 b{font-size:24px}.gcv.big .gcv3 b{font-size:20px}
+.gcs{max-width:900px;margin:22px auto 8px;padding:0 14px}
+.gcsw{display:grid;grid-template-columns:1fr;gap:16px;padding:18px;border-radius:22px;border:1px solid rgba(193,60,255,.45);background:linear-gradient(160deg,rgba(147,51,234,.2),rgba(255,255,255,.03))}
+@media(min-width:700px){.gcsw{grid-template-columns:1.1fr 1fr;align-items:center}}
+.gck{display:inline-block;font:700 11px Inter,sans-serif;letter-spacing:2px;color:#e3a3ff}.gcst h2{margin:4px 0 6px;font:700 22px Poppins,sans-serif;color:#fff}.gcst p{margin:0 0 12px;opacity:.85;font-size:14px;line-height:1.45;color:#fff}
+.gcbt{width:100%;margin:0!important}.gcsv{cursor:pointer}
+.gcpv{margin:4px 0 12px}
+.gcsg{display:flex;gap:8px;margin:8px 0}.gcsg button,.gcam button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.05);color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
+.gcsg button.on,.gcam button.on{border-color:#c13cff;background:rgba(193,60,255,.22);box-shadow:0 0 0 1px #c13cff inset}
+.gcam{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.gcps{padding-left:12px;opacity:.7;font-weight:700}
+.gctot{margin-top:10px}
+.gcb summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.gcb summary::-webkit-details-marker{display:none}
+.gcin{display:flex;gap:8px;align-items:center}.gcin .fld{flex:1;margin:0}.gcin .btn{height:46px}
+.gcok{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.45);margin-top:8px}.gcok>span{font-size:24px}.gcok div{flex:1;min-width:0}.gcok b{display:block;letter-spacing:1px}.gcok small{opacity:.85;font-size:12.5px}
+.gcr b{color:#86efac}
+.gcp{margin:0 0 10px;background:rgba(193,60,255,.15)!important}
+.gcmsg{text-align:center;font-style:italic;font-size:16px;line-height:1.5;margin:4px 12px 12px}.gcmsg small{font-style:normal;opacity:.8}
+.cobg{display:flex;gap:8px;margin-top:10px}.cobg input{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.05);color:inherit;padding:0 10px;font:inherit;text-transform:uppercase}
+.bkn button.w{border-color:#f59e0b}
+
 /* ===== Luciana Moyano Studio ===== */
 .hd .bn .lmh{display:flex;flex-direction:column;line-height:1;color:var(--ink)}
 .hd .bn .lmh b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.12em;white-space:nowrap}

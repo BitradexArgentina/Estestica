@@ -213,3 +213,194 @@ revoke all on function public.wl_set(uuid,text), public.cli_save(text,text,jsonb
 grant execute on function public.wl_add(text,text,uuid,date,text), public.aca_join(text,text,text,text,text) to anon, authenticated;
 grant execute on function public.wl_set(uuid,text), public.cli_save(text,text,jsonb,jsonb), public.aca_set(uuid,text) to authenticated;
 -- backup_data: sumar waitlist, clients y aca_insc (mismo formato que bookings)
+
+-- ===================== v8: GIFT CARDS =====================
+create table if not exists public.gift_cards(
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,
+  kind text not null default 'monto' check (kind in ('monto','servicio')),
+  product_id uuid, svc text default '',
+  amount numeric not null check (amount>0), balance numeric not null check (balance>=0),
+  de text default '', para text default '', msg text default '', tel text default '',
+  fmt text not null default 'digital' check (fmt in ('digital','fisica')),
+  pay text default 'transfer', status text not null default 'pendiente' check (status in ('pendiente','activa','anulada')),
+  uses jsonb not null default '[]', created_at timestamptz default now(), active_at timestamptz, expires_at timestamptz);
+alter table public.gift_cards enable row level security;
+drop policy if exists gc_owner on public.gift_cards;
+create policy gc_owner on public.gift_cards for select to authenticated using (public.is_owner());
+grant select on public.gift_cards to authenticated;
+alter table public.bookings add column if not exists gc text, add column if not exists gca numeric not null default 0;
+
+create or replace function public.gc_code() returns text language plpgsql as $$
+declare a text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; c text; i int;
+begin loop c := 'LM-'; for i in 1..8 loop c := c || substr(a, 1+floor(random()*32)::int, 1); if i=4 then c := c||'-'; end if; end loop;
+  exit when not exists(select 1 from public.gift_cards where code=c); end loop; return c; end $$;
+create or replace function public.gc_cfg() returns jsonb language sql stable security definer set search_path to 'public' as $$ select coalesce(biz->'gc','{}'::jsonb) from public.settings where id=1 $$;
+create or replace function public.gc_on() returns boolean language sql stable security definer set search_path to 'public' as $$ select coalesce((select (biz->'mods'->>'gc')::boolean from public.settings where id=1),true) $$;
+
+create or replace function public.gc_new_(p_kind text, p_product uuid, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text, p_pay text, p_active boolean)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare pr public.products%rowtype; amt numeric := round(coalesce(p_amount,0)); g public.gift_cards%rowtype; cf jsonb := public.gc_cfg(); dias int := coalesce(nullif(cf->>'dias','')::int,180);
+begin
+  if p_kind not in ('monto','servicio') or p_fmt not in ('digital','fisica') then raise exception 'DATOS_INVALIDOS'; end if;
+  if length(trim(coalesce(p_de,'')))<1 or length(trim(coalesce(p_para,'')))<1 then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind='servicio' then select * into pr from public.products where id=p_product and active; if not found or pr.price<=0 then raise exception 'MONTO'; end if; amt := pr.price; end if;
+  if amt<=0 or amt>5000000 then raise exception 'MONTO'; end if;
+  insert into public.gift_cards(code,kind,product_id,svc,amount,balance,de,para,msg,tel,fmt,pay,status,active_at,expires_at)
+  values(public.gc_code(),p_kind,pr.id,coalesce(pr.name,''),amt,amt,left(trim(p_de),40),left(trim(p_para),40),left(coalesce(p_msg,''),160),left(coalesce(p_tel,''),30),p_fmt,p_pay,
+         case when p_active then 'activa' else 'pendiente' end, case when p_active then now() end, case when p_active and dias>0 then now()+make_interval(days=>dias) end)
+  returning * into g;
+  return jsonb_build_object('code',g.code,'amount',g.amount,'expires_at',g.expires_at);
+end $$;
+revoke all on function public.gc_new_(text,uuid,numeric,text,text,text,text,text,text,boolean) from public, anon, authenticated;
+
+create or replace function public.gc_buy(p_kind text, p_product uuid, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text, p_pay text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare cf jsonb := public.gc_cfg();
+begin
+  if not public.gc_on() then raise exception 'DESACTIVADAS'; end if;
+  if p_pay not in ('transfer','mp') or (p_pay='mp' and not public.perm_on('mp')) then raise exception 'DATOS_INVALIDOS'; end if;
+  if length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_fmt='fisica' and coalesce((cf->>'fis')::boolean,true)=false then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind='servicio' and coalesce((cf->>'svc')::boolean,true)=false then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind='monto' and not (round(p_amount) in (select jsonb_array_elements_text(coalesce(cf->'montos','[15000,25000,40000]'))::numeric)
+     or (coalesce((cf->>'libre')::boolean,true) and round(p_amount)>=coalesce(nullif(cf->>'min','')::numeric,10000))) then raise exception 'MONTO'; end if;
+  return public.gc_new_(p_kind,p_product,p_amount,p_de,p_para,p_msg,p_tel,p_fmt,p_pay,false);
+end $$;
+create or replace function public.gc_admin_new(p_kind text, p_product uuid, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if; return public.gc_new_(p_kind,p_product,p_amount,p_de,p_para,p_msg,p_tel,p_fmt,'studio',true); end $$;
+
+create or replace function public.gc_view(p_code text) returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object('code',code,'kind',kind,'svc',svc,'amount',amount,'balance',balance,'de',de,'para',para,'msg',msg,'fmt',fmt,'expires_at',expires_at,
+    'status',case when status='activa' and expires_at is not null and expires_at<now() then 'vencida' else status end)
+  from public.gift_cards where code=upper(trim(p_code)) $$;
+
+create or replace function public.gc_set(p_id uuid, p_status text) returns boolean language plpgsql security definer set search_path to 'public' as $$
+declare dias int := coalesce(nullif(public.gc_cfg()->>'dias','')::int,180);
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_status not in ('activa','anulada') then raise exception 'ESTADO_INVALIDO'; end if;
+  update public.gift_cards set status=p_status,
+    active_at=case when p_status='activa' then coalesce(active_at,now()) else active_at end,
+    expires_at=case when p_status='activa' and active_at is null and dias>0 then now()+make_interval(days=>dias) else expires_at end where id=p_id;
+  return found; end $$;
+
+create or replace function public.gc_use(p_code text, p_amount numeric, p_note text default '') returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare g public.gift_cards%rowtype; n numeric := round(coalesce(p_amount,0));
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  select * into g from public.gift_cards where code=upper(trim(p_code)) for update;
+  if not found then raise exception 'NO_EXISTE'; end if;
+  if g.status<>'activa' then raise exception 'NO_ACTIVA'; end if;
+  if g.expires_at is not null and g.expires_at<now() then raise exception 'VENCIDA'; end if;
+  if n<=0 or n>g.balance then raise exception 'SALDO_INSUFICIENTE'; end if;
+  update public.gift_cards set balance=balance-n, uses=uses||jsonb_build_array(jsonb_build_object('a',n,'note',left(coalesce(p_note,''),80),'at',now())) where id=g.id returning * into g;
+  return jsonb_build_object('balance',g.balance); end $$;
+
+-- devuelve el saldo si el turno pagado (en parte) con gift card se cancela o vence
+create or replace function public.gc_refund_t() returns trigger language plpgsql security definer set search_path to 'public' as $$
+begin
+  if coalesce(OLD.gca,0)>0 and OLD.gc is not null and OLD.status in ('pendiente','reservado') and NEW.status in ('cancelado','vencido') then
+    update public.gift_cards set balance=balance+OLD.gca, uses=uses||jsonb_build_array(jsonb_build_object('a',-OLD.gca,'note','Devuelto por turno cancelado','at',now())) where code=OLD.gc;
+    NEW.gca := 0;
+  end if; return NEW; end $$;
+drop trigger if exists bookings_gc_refund on public.bookings;
+create trigger bookings_gc_refund before update of status on public.bookings for each row execute function public.gc_refund_t();
+
+-- los turnos pagados 100% con gift card no se vencen por falta de comprobante
+create or replace function public.bk_expire() returns int language plpgsql security definer set search_path to 'public' as $$
+declare h numeric := coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24); n int;
+begin
+  if h <= 0 then return 0; end if;
+  update public.bookings set status='vencido' where status='pendiente' and pay_mode<>'gift' and created_at < now() - make_interval(mins => (h*60)::int);
+  get diagnostics n = row_count; return n;
+end $$;
+create or replace function public.bk_busy(p_from timestamptz, p_to timestamptz)
+returns table(s timestamptz, e timestamptz, pro text) language sql stable security definer set search_path to 'public' as $$
+  select b.starts_at, b.ends_at, b.pro from public.bookings b
+  where b.ends_at > p_from and b.starts_at < p_to and p_to - p_from <= interval '120 days'
+    and (b.status in ('reservado','bloqueado') or (b.status='pendiente' and b.pay_mode='gift')
+      or (b.status='pendiente' and (coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24) <= 0
+          or b.created_at >= now() - make_interval(mins => (coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24)*60)::int)))) $$;
+
+-- cobro del resto: método «gift»
+create or replace function public.bk_rest(p_id uuid, p_method text, p_amount numeric) returns boolean language plpgsql security definer set search_path to 'public' as $$
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_method not in ('efectivo','transferencia','mp','tarjeta','gift') or p_amount is null or p_amount<0 then raise exception 'DATOS_INVALIDOS'; end if;
+  update public.bookings set rest=jsonb_build_object('m',p_method,'a',p_amount,'at',now()) where id=p_id;
+  return found;
+end $$;
+
+-- place_booking FINAL (reemplaza las versiones anteriores): profesional + horario propio + gift card
+-- (requiere bookings_pay_mode_check / orders pay check que acepten 'gift')
+alter table public.bookings drop constraint if exists bookings_pay_mode_check;
+alter table public.orders drop constraint if exists orders_pay_check;
+alter table public.orders add constraint orders_pay_check check (pay in ('mp','transfer','vip','gift'));
+drop function if exists public.place_booking(text,text,jsonb,jsonb,text);
+create or replace function public.place_booking(p_pay text, p_mode text, p_customer jsonb, p_items jsonb, p_vip text default null, p_gc text default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare c jsonb := public.bk_cfg(); it jsonb; pr public.products%rowtype; s timestamptz; e timestamptz; dur int;
+  pct numeric := least(100,greatest(0,coalesce(nullif(c->>'dep','')::numeric,30))); full_t numeric := 0; due_t numeric := 0; d numeric;
+  lines jsonb := '[]'::jsonb; v_no text; oid uuid; vipname text; n int := 0; g public.gift_cards%rowtype; G numeric := 0; R numeric; left_g numeric; left_d numeric; b record;
+begin
+  if not public.perm_on('turnos') then raise exception 'TURNOS_DESACTIVADOS'; end if;
+  if p_mode not in ('sena','total','vip','gift') then raise exception 'ELEGI_PAGO'; end if;
+  if p_mode='vip' then
+    select name into vipname from public.vip_links where token=p_vip and active;
+    if vipname is null then raise exception 'LINK_INVALIDO'; end if;
+  end if;
+  if p_gc is not null and p_mode<>'vip' then
+    select * into g from public.gift_cards where code=upper(trim(p_gc)) for update;
+    if not found or g.status<>'activa' or g.balance<=0 or (g.expires_at is not null and g.expires_at<now()) then raise exception 'GIFT_INVALIDA'; end if;
+  elsif p_mode='gift' then raise exception 'GIFT_INVALIDA';
+  end if;
+  if p_mode in ('sena','total') and p_pay not in ('mp','transfer') then raise exception 'PEDIDO_INVALIDO'; end if;
+  if p_pay='mp' and not public.perm_on('mp') then raise exception 'PEDIDO_INVALIDO'; end if;
+  if p_mode='sena' and pct<=0 then raise exception 'ELEGI_PAGO'; end if;
+  if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>10 then raise exception 'PEDIDO_INVALIDO'; end if;
+  if jsonb_typeof(p_customer)<>'object' or length(p_customer::text)>4000 then raise exception 'PEDIDO_INVALIDO'; end if;
+  if coalesce(p_customer->>'n','')='' or coalesce(p_customer->>'te','')='' then raise exception 'PEDIDO_INVALIDO'; end if;
+  perform public.bk_expire();
+  insert into public.orders(no,total,pay,customer,items) values('t'||left(replace(gen_random_uuid()::text,'-',''),12),0,case when p_mode in ('vip','gift') then p_mode else p_pay end,p_customer,'[]') returning id into oid;
+  for it in select * from jsonb_array_elements(p_items) loop
+    select * into pr from public.products where id=(it->>'id')::uuid and active;
+    if not found then raise exception 'PRODUCTO_NO_DISPONIBLE'; end if;
+    if pr.price<=0 then raise exception 'SIN_PRECIO: %',pr.name; end if;
+    dur := greatest(5,coalesce(nullif(c->'dur'->>(pr.id::text),'')::int,60));
+    s := (it->>'s')::timestamptz; e := s + make_interval(mins => dur);
+    if not public.bk_slot_ok(s,e,public.bk_pk(pr.pro)) then raise exception 'TURNO_NO_DISPONIBLE: %',pr.name; end if;
+    d := case p_mode when 'total' then pr.price when 'sena' then ceil(pr.price*pct/100) else 0 end;
+    begin
+      insert into public.bookings(order_id,product_id,service,starts_at,ends_at,status,pay_mode,price,due,customer,vip,pro)
+      values(oid,pr.id,pr.name,s,e,'pendiente',p_mode,pr.price,d,
+             jsonb_build_object('n',trim(coalesce(p_customer->>'n','')||' '||coalesce(p_customer->>'a','')),'te',p_customer->>'te','em',p_customer->>'em'),
+             case when p_mode='vip' then p_vip end, public.bk_pk(pr.pro));
+    exception when exclusion_violation then raise exception 'TURNO_OCUPADO: %',pr.name;
+    end;
+    full_t := full_t + pr.price; due_t := due_t + d; n := n + 1;
+    lines := lines || jsonb_build_array(jsonb_build_object('id',pr.id,'n',pr.name,'pro',pr.pro,'c','','t',to_char(s at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'),'q',1,'p',pr.price,'s',s,'e',e));
+  end loop;
+  v_no := nextval('public.orders_no_seq')::text;
+  if g.id is not null then
+    G := least(g.balance, full_t); R := full_t - G;
+    if p_mode='gift' and R>0 then raise exception 'GIFT_NO_ALCANZA'; end if;
+    due_t := case p_mode when 'total' then R when 'sena' then ceil(R*pct/100) else 0 end;
+    left_g := G; left_d := due_t;
+    for b in select id, price from public.bookings where order_id=oid order by starts_at loop
+      update public.bookings set gc=g.code, gca=least(left_g,b.price), due=least(left_d, b.price-least(left_g,b.price)) where id=b.id;
+      left_d := left_d - least(left_d, b.price-least(left_g,b.price)); left_g := left_g - least(left_g,b.price);
+    end loop;
+    update public.gift_cards set balance=balance-G, uses=uses||jsonb_build_array(jsonb_build_object('a',G,'no',v_no,'at',now())) where id=g.id;
+  end if;
+  update public.orders set no=v_no, total=due_t, items=lines,
+    customer=p_customer||jsonb_build_object('bk',jsonb_build_object('mode',p_mode,'full',full_t,'due',due_t,'vip',vipname,'gc',g.code,'gca',G))
+  where id=oid;
+  if p_mode='vip' then update public.vip_links set uses=uses+1 where token=p_vip; end if;
+  update public.orders set wa_sent_at=now() where id=oid;
+  return jsonb_build_object('ok',true,'no',v_no,'full',full_t,'due',due_t,'gc',G,'hold',coalesce(nullif(c->>'hold','')::numeric,24));
+end $$;
+grant execute on function public.place_booking(text,text,jsonb,jsonb,text,text) to anon, authenticated;
+revoke all on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text), public.gc_set(uuid,text), public.gc_use(text,numeric,text) from public, anon;
+grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text), public.gc_view(text) to anon, authenticated;
+grant execute on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text), public.gc_set(uuid,text), public.gc_use(text,numeric,text) to authenticated;
+-- TODO al aprobar: verificar check de orders.total (>=0 ya aplicado), sumar gift_cards a backup_data, push de nueva gift card (trigger en gift_cards → notify-order kind 'gift')
