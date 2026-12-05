@@ -19,3 +19,102 @@ begin
 end $$;
 revoke all on function public.bk_block(timestamptz,timestamptz,text,uuid,jsonb) from public, anon;
 grant execute on function public.bk_block(timestamptz,timestamptz,text,uuid,jsonb) to authenticated;
+
+
+-- ===== v4: profesional por servicio (turnos independientes por profesional) =====
+alter table public.products add column if not exists pro text not null default '';
+alter table public.bookings add column if not exists pro text not null default '';
+create or replace function public.bk_pk(t text) returns text language sql immutable as $$ select lower(regexp_replace(btrim(coalesce(t,'')),'\s+',' ','g')) $$;
+-- clave de profesional: la de cada servicio al reservar; '*' = bloqueo de todo el studio
+update public.bookings b set pro=public.bk_pk(p.pro) from public.products p where p.id=b.product_id and b.pro='';
+alter table public.bookings drop constraint if exists bookings_no_overlap;
+create or replace function public.bk_no_overlap() returns trigger language plpgsql as $$
+begin
+  if NEW.status in ('pendiente','reservado','bloqueado') then
+    perform pg_advisory_xact_lock(7011);
+    if exists(select 1 from public.bookings b where b.id<>NEW.id and b.status in ('pendiente','reservado','bloqueado')
+        and tstzrange(b.starts_at,b.ends_at,'[)') && tstzrange(NEW.starts_at,NEW.ends_at,'[)')
+        and (b.pro=NEW.pro or b.pro='*' or NEW.pro='*')) then
+      raise exception 'turno ocupado' using errcode='23P01';
+    end if;
+  end if;
+  return NEW;
+end $$;
+drop trigger if exists bookings_no_overlap_t on public.bookings;
+create trigger bookings_no_overlap_t before insert or update of starts_at,ends_at,status,pro on public.bookings for each row execute function public.bk_no_overlap();
+drop function if exists public.bk_busy(timestamptz,timestamptz);
+create or replace function public.bk_busy(p_from timestamptz, p_to timestamptz)
+returns table(s timestamptz, e timestamptz, pro text) language sql stable security definer set search_path to 'public' as $$
+  select b.starts_at, b.ends_at, b.pro from public.bookings b
+  where b.ends_at > p_from and b.starts_at < p_to and p_to - p_from <= interval '120 days'
+    and (b.status in ('reservado','bloqueado')
+      or (b.status='pendiente' and (coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24) <= 0
+          or b.created_at >= now() - make_interval(mins => (coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24)*60)::int)))) $$;
+grant execute on function public.bk_busy(timestamptz,timestamptz) to anon, authenticated;
+drop function if exists public.bk_block(timestamptz,timestamptz,text,uuid,jsonb);
+create or replace function public.bk_block(p_start timestamptz, p_end timestamptz, p_note text, p_product uuid default null, p_cust jsonb default null, p_pro text default '*')
+returns uuid language plpgsql security definer set search_path to 'public' as $$
+declare i uuid; pr public.products%rowtype; k text;
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_end<=p_start or p_end-p_start > interval '31 days' then raise exception 'RANGO_INVALIDO'; end if;
+  if p_product is not null then select * into pr from public.products where id=p_product; end if;
+  k := case when pr.id is not null then public.bk_pk(pr.pro) else coalesce(nullif(public.bk_pk(p_pro),''),'*') end;
+  begin
+    insert into public.bookings(product_id,service,starts_at,ends_at,status,pay_mode,price,customer,note,pro)
+    values(pr.id,coalesce(pr.name,'Horario bloqueado'),p_start,p_end,'bloqueado','bloqueo',coalesce(pr.price,0),
+           case when jsonb_typeof(p_cust)='object' then jsonb_build_object('n',left(coalesce(p_cust->>'n',''),60),'te',left(coalesce(p_cust->>'te',''),20)) else '{}'::jsonb end,
+           left(coalesce(p_note,''),200),k) returning id into i;
+  exception when exclusion_violation then raise exception 'TURNO_OCUPADO';
+  end;
+  return i;
+end $$;
+revoke all on function public.bk_block(timestamptz,timestamptz,text,uuid,jsonb,text) from public, anon;
+grant execute on function public.bk_block(timestamptz,timestamptz,text,uuid,jsonb,text) to authenticated;
+-- place_booking: guarda la profesional de cada servicio (se aplica con el mismo cuerpo vigente, agregando pro)
+create or replace function public.place_booking(p_pay text, p_mode text, p_customer jsonb, p_items jsonb, p_vip text default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare c jsonb := public.bk_cfg(); it jsonb; pr public.products%rowtype; s timestamptz; e timestamptz; dur int;
+  pct numeric := least(100,greatest(0,coalesce(nullif(c->>'dep','')::numeric,30))); full_t numeric := 0; due_t numeric := 0; d numeric;
+  lines jsonb := '[]'::jsonb; v_no text; oid uuid; vipname text; n int := 0;
+begin
+  if not public.perm_on('turnos') then raise exception 'TURNOS_DESACTIVADOS'; end if;
+  if p_mode not in ('sena','total','vip') then raise exception 'ELEGI_PAGO'; end if;
+  if p_mode='vip' then
+    select name into vipname from public.vip_links where token=p_vip and active;
+    if vipname is null then raise exception 'LINK_INVALIDO'; end if;
+  end if;
+  if p_mode<>'vip' and p_pay not in ('mp','transfer') then raise exception 'PEDIDO_INVALIDO'; end if;
+  if p_pay='mp' and not public.perm_on('mp') then raise exception 'PEDIDO_INVALIDO'; end if;
+  if p_mode='sena' and pct<=0 then raise exception 'ELEGI_PAGO'; end if;
+  if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>10 then raise exception 'PEDIDO_INVALIDO'; end if;
+  if jsonb_typeof(p_customer)<>'object' or length(p_customer::text)>4000 then raise exception 'PEDIDO_INVALIDO'; end if;
+  if coalesce(p_customer->>'n','')='' or coalesce(p_customer->>'te','')='' then raise exception 'PEDIDO_INVALIDO'; end if;
+  perform public.bk_expire();
+  insert into public.orders(no,total,pay,customer,items) values('t'||left(replace(gen_random_uuid()::text,'-',''),12),0,case when p_mode='vip' then 'vip' else p_pay end,p_customer,'[]') returning id into oid;
+  for it in select * from jsonb_array_elements(p_items) loop
+    select * into pr from public.products where id=(it->>'id')::uuid and active;
+    if not found then raise exception 'PRODUCTO_NO_DISPONIBLE'; end if;
+    if pr.price<=0 then raise exception 'SIN_PRECIO: %',pr.name; end if;
+    dur := greatest(5,coalesce(nullif(c->'dur'->>(pr.id::text),'')::int,60));
+    s := (it->>'s')::timestamptz; e := s + make_interval(mins => dur);
+    if not public.bk_slot_ok(s,e) then raise exception 'TURNO_NO_DISPONIBLE: %',pr.name; end if;
+    d := case p_mode when 'total' then pr.price when 'sena' then ceil(pr.price*pct/100) else 0 end;
+    begin
+      insert into public.bookings(order_id,product_id,service,starts_at,ends_at,status,pay_mode,price,due,customer,vip,pro)
+      values(oid,pr.id,pr.name,s,e,'pendiente',p_mode,pr.price,d,
+             jsonb_build_object('n',trim(coalesce(p_customer->>'n','')||' '||coalesce(p_customer->>'a','')),'te',p_customer->>'te','em',p_customer->>'em'),
+             case when p_mode='vip' then p_vip end, public.bk_pk(pr.pro));
+    exception when exclusion_violation then raise exception 'TURNO_OCUPADO: %',pr.name;
+    end;
+    full_t := full_t + pr.price; due_t := due_t + d; n := n + 1;
+    lines := lines || jsonb_build_array(jsonb_build_object('id',pr.id,'n',pr.name,'pro',pr.pro,'c','','t',to_char(s at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'),'q',1,'p',pr.price,'s',s,'e',e));
+  end loop;
+  v_no := nextval('public.orders_no_seq')::text;
+  update public.orders set no=v_no, total=due_t, items=lines,
+    customer=p_customer||jsonb_build_object('bk',jsonb_build_object('mode',p_mode,'full',full_t,'due',due_t,'vip',vipname))
+  where id=oid;
+  if p_mode='vip' then update public.vip_links set uses=uses+1 where token=p_vip; end if;
+  update public.orders set wa_sent_at=now() where id=oid;
+  return jsonb_build_object('ok',true,'no',v_no,'full',full_t,'due',due_t,'hold',coalesce(nullif(c->>'hold','')::numeric,24));
+end $$;

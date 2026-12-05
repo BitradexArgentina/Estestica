@@ -1,6 +1,6 @@
 import json,re,shutil,os
 R='/home/claude/estestica/'
-SRC='/home/claude/work/next.html'
+SRC=R+'_plantilla/next/index.html'
 m=open(R+'_plantilla/fuentes/mock9.js').read()
 def span(s,start):
     i=s.index('[',start);d=0
@@ -14,7 +14,8 @@ P=[('s1','Extensiones de pestañas','Pestañas','Extensiones de pestañas aplica
    ('s3','Técnica tradicional','Pestañas','Pestañas con técnica tradicional, prolijas y naturales para el día a día.','img/svc-tradicional.webp',18000,''),
    ('s4','Estilismo de cejas','Cejas','Diseño y perfilado de cejas según las facciones de tu rostro, para enmarcar tu mirada.','img/svc-cejas.webp',9000,''),
    ('s5','Academia: formación inicial de lashistas','Academia','Formación inicial para futuras lashistas. Consultanos por fechas, modalidad y contenido del curso.','img/svc-academia.webp',120000,'NUEVO')]
-rows=[dict(id=i,name=n,cat=c,descr=d,short='',price=pr,old_price=0,label=lb,colors='',variants=[],stock=999,active=True,sort=k,media=[dict(t='i',src=img)],created_at='2026-12-0%dT10:00:00Z'%(k+1)) for k,(i,n,c,d,img,pr,lb) in enumerate(P)]
+PRO=dict(s1='Luciana Moyano',s2='Xoana Ríos',s3='Luciana Moyano',s4='Xoana Ríos',s5='Luciana Moyano')
+rows=[dict(id=i,name=n,cat=c,descr=d,short='',price=pr,old_price=0,label=lb,colors='',variants=[],stock=999,active=True,sort=k,media=[dict(t='i',src=img)],pro=PRO[i],created_at='2026-12-0%dT10:00:00Z'%(k+1)) for k,(i,n,c,d,img,pr,lb) in enumerate(P)]
 a,b=span(m,m.index('const T={products:'))
 m=m[:a]+json.dumps(rows,ensure_ascii=False)+m[b:]
 m=m.replace('T.products.push(r)})','})')
@@ -27,9 +28,9 @@ perms=dict(envios=False,talles=False,pedidos=False,stats=False,seguimiento=False
 a,b=span(m,m.index('settings:['))
 m=m[:a]+json.dumps([dict(id=1,perms=perms,product_limit=29,bank=dict(titular='Luciana Moyano',banco='Banco de ejemplo',alias='LUCIANA.STUDIO',cbu='0000003100012345678901',mplink='https://www.mercadopago.com.ar',instr='Enviá el comprobante por WhatsApp.'),biz=biz)],ensure_ascii=False)+m[b:]
 m=m.replace('rogi.com','demo.com').replace('Rogi Creative Store (ejemplo)','Luciana Moyano (ejemplo)').replace('Rogi Creative Store.','Luciana Moyano Studio.').replace('ROGI.EJEMPLO','LUCIANA.EJEMPLO')
-shim=open('/home/claude/work/shim.js').read()
+shim=open(R+'_plantilla/next/shim.js').read()
 seed=r'''
-(function(){const B=window.__BK;const od=[];for(let i=1;od.length<4;i++){if(new Date(Date.now()-3*36e5+i*864e5).getUTCDay()!==0)od.push(i)}const iso=(d,hm)=>{const n=new Date(Date.now()-3*36e5+od[d-1]*864e5);return n.toISOString().slice(0,10)+'T'+hm+':00-03:00'};const add=(o)=>B.push({id:'seed'+B.length,created_at:new Date(Date.now()-36e5).toISOString(),...o});
+(function(){const B=window.__BK;const od=[];for(let i=1;od.length<4;i++){if(new Date(Date.now()-3*36e5+i*864e5).getUTCDay()!==0)od.push(i)}const iso=(d,hm)=>{const n=new Date(Date.now()-3*36e5+od[d-1]*864e5);return n.toISOString().slice(0,10)+'T'+hm+':00-03:00'};const PR={s1:'luciana moyano',s2:'xoana ríos',s3:'luciana moyano',s4:'xoana ríos',s5:'luciana moyano'};const add=(o)=>B.push({pro:o.product_id?PR[o.product_id]:'*',id:'seed'+B.length,created_at:new Date(Date.now()-36e5).toISOString(),...o});
 add({order_id:'od1',product_id:'s1',service:'Extensiones de pestañas',starts_at:new Date(iso(1,'10:00')).toISOString(),ends_at:new Date(iso(1,'12:00')).toISOString(),status:'pendiente',pay_mode:'sena',price:20000,due:6000,customer:{n:'Ana Pérez',te:'1122334455'}});
 add({order_id:'od2',product_id:'s2',service:'Lifting de pestañas',starts_at:new Date(iso(1,'14:00')).toISOString(),ends_at:new Date(iso(1,'15:00')).toISOString(),status:'reservado',pay_mode:'total',price:15000,due:15000,customer:{n:'Sofía Gómez',te:'1133445566'}});
 add({order_id:'od3',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(iso(2,'09:00')).toISOString(),ends_at:new Date(iso(2,'09:45')).toISOString(),status:'reservado',pay_mode:'sena',price:9000,due:2700,customer:{n:'Carolina Díaz',te:'1144556677'}});
@@ -58,7 +59,5 @@ s=s.replace("const sb=supabase.createClient(SB_URL,SB_KEY);","const sb=supabase.
 s=s.replace('</style></body>','.dmr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:9999;padding:3px 10px;border-radius:999px;background:#f59e0b;color:#231400;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;opacity:.9}body.adm .dmr{bottom:auto;top:calc(4px + env(safe-area-inset-top,0px))}\n</style><div class="dmr">DEMO · datos de prueba</div></body>')
 assert 'mockSb' in s and 'demo.invalid' in s
 os.makedirs(R+'img/demo',exist_ok=True)
-for f in ['v1.mp4','v2.mp4','v1p.jpg','v2p.jpg','w1.jpg','w2.jpg','w3.jpg']:
-    shutil.copy('/home/claude/work/demo_media/'+f,R+'img/demo/'+f)
 open(R+'demo.html','w').write(s)
 print('demo ok',len(s))
