@@ -836,7 +836,7 @@ m.rpc=async(fn,a)=>{
    tmp.push({id:'b'+Math.random().toString(36).slice(2),order_id:oid,product_id:p.id,service:p.name,starts_at:new Date(s).toISOString(),ends_at:new Date(e).toISOString(),status:'pendiente',pay_mode:a.p_mode,price:p.price,due:d,customer:{n:a.p_customer.n+' '+a.p_customer.a,te:a.p_customer.te,em:a.p_customer.em},created_at:new Date().toISOString()})}
   no++;ord[oid]={no:String(no),pay:a.p_mode==='vip'?'vip':a.p_pay};BKS_.push(...tmp);window.__LASTPB=a;return{data:{ok:true,no:String(no),full,due,hold:+c.hold},error:null}}
  if(fn==='bk_set'){const b=BKS_.find(x=>x.id===a.p_id);if(!b)return{data:false,error:null};if(['pendiente','reservado'].includes(a.p_status)&&!act(b)&&overl(Date.parse(b.starts_at),Date.parse(b.ends_at),b))return{error:{message:'TURNO_OCUPADO'}};b.status=a.p_status;return{data:true,error:null}}
- if(fn==='bk_block'){const s=Date.parse(a.p_start),e=Date.parse(a.p_end);if(overl(s,e))return{error:{message:'TURNO_OCUPADO'}};BKS_.push({id:'k'+Date.now(),service:'Horario bloqueado',starts_at:new Date(s).toISOString(),ends_at:new Date(e).toISOString(),status:'bloqueado',pay_mode:'bloqueo',price:0,due:0,customer:{},note:a.p_note,created_at:new Date().toISOString()});return{data:'x',error:null}}
+ if(fn==='bk_block'){const s=Date.parse(a.p_start),e=Date.parse(a.p_end);if(overl(s,e))return{error:{message:'TURNO_OCUPADO'}};const pr=a.p_product?db.products.find(x=>x.id===a.p_product):null;BKS_.push({id:'k'+Date.now(),product_id:pr?pr.id:null,service:pr?pr.name:'Horario bloqueado',starts_at:new Date(s).toISOString(),ends_at:new Date(e).toISOString(),status:'bloqueado',pay_mode:'bloqueo',price:pr?pr.price:0,due:0,customer:a.p_cust||{},note:a.p_note,created_at:new Date().toISOString()});return{data:'x',error:null}}
  if(fn==='vip_create'){const t='T'+Math.random().toString(36).slice(2,14);VIP.unshift({token:t,name:a.p_name,active:true,uses:0,created_at:new Date().toISOString()});return{data:t,error:null}}
  if(fn==='vip_set'){const i=VIP.findIndex(x=>x.token===a.p_token);if(i<0)return{data:false,error:null};if(a.p_active===null)VIP.splice(i,1);else VIP[i].active=a.p_active;return{data:true,error:null}}
  return rpc0(fn,a)};
@@ -1038,6 +1038,11 @@ add({order_id:'od2',product_id:'s2',service:'Lifting de pestañas',starts_at:new
 add({order_id:'od3',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(iso(2,'09:00')).toISOString(),ends_at:new Date(iso(2,'09:45')).toISOString(),status:'reservado',pay_mode:'sena',price:9000,due:2700,customer:{n:'Carolina Díaz',te:'1144556677'}});
 add({order_id:'od4',product_id:'s3',service:'Técnica tradicional',starts_at:new Date(iso(2,'11:00')).toISOString(),ends_at:new Date(iso(2,'12:30')).toISOString(),status:'pendiente',pay_mode:'vip',price:18000,due:0,customer:{n:'Clienta Fiel',te:'1155667788'}});
 add({service:'Horario bloqueado',starts_at:new Date(iso(3,'13:00')).toISOString(),ends_at:new Date(iso(3,'15:00')).toISOString(),status:'bloqueado',pay_mode:'bloqueo',price:0,due:0,customer:{},note:'Curso de perfeccionamiento'});
+const tk=new Date(Date.now()-3*36e5).toISOString().slice(0,10),yk=new Date(Date.now()-3*36e5-864e5).toISOString().slice(0,10);
+add({order_id:'od5',product_id:'s2',service:'Lifting de pestañas',starts_at:new Date(tk+'T17:00:00-03:00').toISOString(),ends_at:new Date(tk+'T18:00:00-03:00').toISOString(),status:'reservado',pay_mode:'sena',price:15000,due:4500,customer:{n:'Martina López',te:'1166778899'}});
+add({order_id:'od6',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(tk+'T09:00:00-03:00').toISOString(),ends_at:new Date(tk+'T09:45:00-03:00').toISOString(),status:'reservado',pay_mode:'total',price:9000,due:9000,customer:{n:'Julieta Ramos',te:'1177889900'}});
+add({order_id:'od7',product_id:'s1',service:'Extensiones de pestañas',starts_at:new Date(yk+'T10:00:00-03:00').toISOString(),ends_at:new Date(yk+'T12:00:00-03:00').toISOString(),status:'reservado',pay_mode:'sena',price:20000,due:6000,customer:{n:'Valentina Sosa',te:'1188990011'}});
+window.__ORD.od5={no:'999',pay:'transfer'};window.__ORD.od6={no:'994',pay:'mp'};window.__ORD.od7={no:'993',pay:'transfer'};
 Object.assign(window.__ORD,{od1:{no:'995',pay:'transfer'},od2:{no:'996',pay:'mp'},od3:{no:'997',pay:'transfer'},od4:{no:'998',pay:'vip'}})})();
 
 window._sess=null;window._rec=0;let amode='login';
@@ -2134,7 +2139,7 @@ const S=BKS.k?bkSlots(p,BKS.k):[];if(BKS.m!=null&&!S.includes(BKS.m))BKS.m=null;
 const am=S.filter(m=>m<13*60),pm2=S.filter(m=>m>=13*60),btn=m=>`<button class="bks${m===BKS.m?' on':''}" onclick="BKS.m=${m};bkPick()">${bkHm(m)}</button>`;
 const sum=BKS.m!=null?`<div class="bksum">${I('check',20)}<span><b>${cap1(bkFDay(BKS.k))}</b><br>${bkHm(BKS.m)} a ${bkHm(BKS.m+bkDur(p))} h</span></div>`:'';
 el.innerHTML=`<div class="bkh">${I('cal',22)}<b>Elegí día y horario</b></div>
-${days.some(d=>d.n)?`<div class="bkd" id="bkd">${days.map(d=>{const x=kD(d.k);return`<button class="bkdc${d.k===BKS.k?' on':''}" ${d.n?'':'disabled'} onclick="BKS.k='${d.k}';BKS.m=null;bkPick()"><small>${DLx[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><small>${MLx[x.getUTCMonth()]}</small></button>`}).join('')}</div>
+${days.some(d=>d.n)?`<div class="bkd" id="bkd">${days.map((d,i)=>{const x=kD(d.k),mo=x.getUTCMonth(),pm=i?kD(days[i-1].k).getUTCMonth():mo,mc=' m'+(Math.abs(x.getUTCFullYear()*12+mo-(kD(days[0].k).getUTCFullYear()*12+kD(days[0].k).getUTCMonth()))%2);return`${i&&mo!==pm?`<span class="bkms${mc}">${MLL[mo]}</span>`:''}<button class="bkdc${mc}${d.k===BKS.k?' on':''}" ${d.n?'':'disabled'} onclick="BKS.k='${d.k}';BKS.m=null;bkPick()"><small>${DLx[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><small>${MLx[mo]}</small></button>`}).join('')}</div>
 ${BKS.k?`<p class="bkdl">${cap1(bkFDay(BKS.k))}</p>${am.length?`<div class="bkg"><small>Mañana</small><div class="bkt">${am.map(btn).join('')}</div></div>`:''}${pm2.length?`<div class="bkg"><small>Tarde</small><div class="bkt">${pm2.map(btn).join('')}</div></div>`:''}`:''}
 ${sum}<button class="pdbuy" onclick="bkAdd(true)" ${BKS.m==null?'disabled':''}>${I('cal',22)}<span>${BKS.m==null?'Elegí un horario':'Reservar turno'}</span><i>${I('arrow',20)}</i></button><button class="pdadd" onclick="bkAdd(false)" ${BKS.m==null?'disabled':''}>${I('cart',20)}<span>Agregar al carrito</span></button>`
 :`<div class="ibn">${I('clock',26)}<span>No hay horarios libres en los próximos días. Escribinos por WhatsApp y te avisamos cuando se libere uno.</span></div>`}`;
@@ -2223,7 +2228,7 @@ sb.rpc('vip_check',{p_token:t}).then(r=>{if(r&&r.data){window._vip={t,name:r.dat
 /* ===== PANEL: pestaña Turnos ===== */
 let BKV='agenda',BKF='prox',BKL=null,BKVIP=null;
 const BKST={pendiente:['Pendiente de pago','w'],reservado:['Reservado','ok'],completado:['Realizado','done'],cancelado:['Cancelado','x'],vencido:['Vencido sin pago','x'],bloqueado:['Bloqueado','blk']};
-const bkStOf=b=>{const h=+BKC().hold||0;if(b.status==='pendiente'&&h>0&&Date.parse(b.created_at)<Date.now()-h*36e5)return'vencido';return b.status};
+let bkStOf=b=>{const h=+BKC().hold||0;if(b.status==='pendiente'&&h>0&&Date.parse(b.created_at)<Date.now()-h*36e5)return'vencido';return b.status};
 async function bkLoad(){const from=BKF==='todos'?Date.now()-60*864e5:Date.now()-12*36e5;const r=await sb.from('bookings').select('*,orders(no,pay)').gte('ends_at',new Date(from).toISOString()).order('starts_at').limit(400);BKL=r.error?[]:(r.data||[]);return BKL}
 function bkTab(){const tb=$('#tb');if(!tb||tab!=='Turnos')return;const sub=[['agenda','Agenda','cal'],['config','Configuración','settings'],['vip','Clientas frecuentes','star']];
 tb.innerHTML=`<div class="bkv">${sub.map(([k,l,ic])=>`<button class="${BKV===k?'on':''}" onclick="BKV='${k}';bkTab()">${I(ic,18)}<span>${l}</span></button>`).join('')}</div><div id="bkw"><p class="lbl">Cargando…</p></div>`;
@@ -2359,6 +2364,70 @@ if(b.st==='vencido'&&!past)A.push(chip('ok',`${I('check',14)}Pago recibido · Re
 if(b.st==='reservado'){if(!past)['conf','rec','dem','lib'].forEach(k=>A.push(wmsg(k)));if(Date.now()>=s)A.push(chip('',`${I('check',14)}Realizado`,`onclick="bkAct('${b.id}','completado')"`));A.push(chip('x','Cancelar',`onclick="bkAct('${b.id}','cancelado')"`))}
 if(b.st==='bloqueado')A.push(chip('','Desbloquear',`onclick="bkAct('${b.id}','cancelado')"`));
 return `<div class="bkit ${cl}"><div class="bkit1"><b class="bkhr">${bkHm(arMin(s))}<small>${bkHm(arMin(e))}</small></b><div class="bkit2"><b>${esc(b.status==='bloqueado'?'Horario bloqueado':b.service)}</b>${b.st!=='bloqueado'?`<span>${esc(c.n||'')}${c.te?` · <a href="${bkWa(c.te,'¡Hola '+(c.n||'').split(' ')[0]+'! 💜')}" target="_blank" rel="noopener">${esc(c.te)}</a>`:''}</span>`:''}<small>${pay}${o.no?' · #'+esc(o.no):''}</small></div><span class="bkst ${cl}">${lb}</span></div>${A.length?`<div class="bkcr">${A.join('')}</div>`:''}</div>`};
+
+/* ===== v3 estética: agenda con filtros, historial 30 días, bloquear horario a elegir, reprogramar ===== */
+BKMSG.reprog={l:'Reprogramar',ic:'🔄',d:'¡Hola {nombre}! 💜 ¿Cómo estás? Te escribo por tu turno de *{servicio}* del {fecha} a las {hora} h. Me surgió un imprevisto y quería consultarte, con mucho respeto, si podríamos reprogramarlo para otro día u horario que te quede cómodo. Decime qué te viene mejor y lo coordinamos. ¡Mil disculpas por la molestia y gracias por tu comprensión! 🙏✨'};
+BKST.asignado=['Turno asignado','as'];
+bkStOf=function(b){if(b.status==='bloqueado'&&(b.product_id||(b.customer&&b.customer.n)))return'asignado';const h=+BKC().hold||0;if(b.status==='pendiente'&&h>0&&Date.parse(b.created_at)<Date.now()-h*36e5)return'vencido';return b.status};
+const bkPast=b=>Date.parse(b.ends_at)<=Date.now();
+const bkAct_=b=>['pendiente','reservado','bloqueado','asignado'].includes(b.st);
+const bkHist=b=>bkPast(b)||['cancelado','vencido','completado'].includes(b.st);
+BKF='prox';
+bkLoad=async function(){const r=await sb.from('bookings').select('*,orders(no,pay)').gte('ends_at',new Date(Date.now()-30*864e5).toISOString()).order('starts_at').limit(600);BKL=r.error?[]:(r.data||[]);return BKL};
+bkAg=function(){const w=$('#bkw');if(!w||tab!=='Turnos'||BKV!=='agenda')return;const now=Date.now(),today=arKey(now),L=(BKL||[]).map(b=>({...b,st:bkStOf(b)}));
+const A=L.filter(b=>!bkHist(b));
+const pend=A.filter(b=>b.st==='pendiente'),hoy=L.filter(b=>arKey(Date.parse(b.starts_at))===today&&!['cancelado','vencido'].includes(b.st)),res=A.filter(b=>b.st==='reservado'||b.st==='asignado');
+const H=L.filter(bkHist).reverse();
+const V=BKF==='pend'?pend:BKF==='hoy'?hoy:BKF==='res'?res:A;
+const box=(k,n,l,cls)=>`<button class="${cls||''}${BKF===k?' on':''}" onclick="BKF='${k}';bkAg()"><b>${n}</b><small>${l}</small></button>`;
+const tit={pend:'Reservas por confirmar',hoy:'Turnos de hoy · '+cap1(bkFDay(today)),res:'Turnos reservados',prox:'Próximos turnos',hist:'Historial · últimos 30 días'}[BKF];
+let body='';
+if(BKF==='hist'){const g={};H.forEach(b=>{const k=arKey(Date.parse(b.starts_at));(g[k]=g[k]||[]).push(b)});
+body=Object.keys(g).length?Object.entries(g).map(([k,a])=>`<details class="bkhd"><summary><span>${cap1(bkFDay(k))}</span><em>${a.length} turno${a.length>1?'s':''}</em></summary>${a.map(bkItem).join('')}</details>`).join(''):'<p class="lbl bkem">Todavía no hay turnos en el historial.</p>'}
+else{const g={};V.forEach(b=>{const k=arKey(Date.parse(b.starts_at));(g[k]=g[k]||[]).push(b)});
+body=Object.keys(g).length?Object.entries(g).map(([k,a])=>(BKF==='hoy'?'':`<h4 class="bkdh">${cap1(bkFDay(k))}${k===today?' · hoy':''}</h4>`)+a.map(bkItem).join('')).join(''):`<p class="lbl bkem">${BKF==='pend'?'No hay reservas esperando pago. 🎉':BKF==='hoy'?'Hoy no hay turnos.':'No hay turnos para mostrar.'}</p>`}
+w.innerHTML=`<div class="bkn">${box('pend',pend.length,'Por confirmar',pend.length?'w':'')}${box('hoy',hoy.length,'Turnos hoy')}${box('res',res.length,'Reservados')}</div>
+<div class="bkfl">${[['prox','Próximos'],['hist','Historial']].map(([k,l])=>`<button class="${BKF===k?'on':''}" onclick="BKF='${k}';bkAg()">${l}${k==='hist'&&H.length?' ('+H.length+')':''}</button>`).join('')}<button class="blk" onclick="bkBlockF()">${I('ban',16)}Bloquear horario a elegir</button></div><div id="bkbf"></div>
+<h3 class="bktt">${tit}</h3>${body}`};
+/* tarjeta del turno */
+bkItem=function(b){const s=Date.parse(b.starts_at),e=Date.parse(b.ends_at),past=bkPast(b),st=past&&b.st==='reservado'?'completado':b.st,[lb,cl]=BKST[st]||[st,''],c=b.customer||{},o=b.orders||{};
+const pay=b.pay_mode==='vip'?'⭐ Clienta frecuente · sin seña · '+$$(b.price)+' en el studio':b.pay_mode==='bloqueo'?((b.product_id?'Asignado por vos'+(+b.price>0?' · '+$$(b.price)+' en el studio':''):'Sin atención')+(b.note?' · '+esc(b.note):'')):(b.pay_mode==='sena'?'Seña '+$$(b.due)+' de '+$$(b.price):'Pago total '+$$(b.due))+' · '+(o.pay==='mp'?'Mercado Pago':'Transferencia');
+const chip=(cls,html,attr)=>{const a=attr.startsWith('href');return`<${a?'a':'button'} class="bkch ${cls}" ${attr}>${html}</${a?'a':'button'}>`};
+const wm=k=>chip(k==='reprog'?'rp':'w',`<span>${BKMSG[k].ic}</span>${BKMSG[k].l}`,`href="${bkWa(c.te,bkFill(k,b))}" target="_blank" rel="noopener"`);
+const X=[];
+if(!past){
+ if(b.st==='pendiente'){X.push(chip('ok',`${I('check',14)}${b.pay_mode==='vip'?'Confirmar turno':'Pago recibido · Reservar'}`,`onclick="bkAct('${b.id}','reservado')"`));if(c.te)X.push(wm('reprog'));X.push(chip('x','Cancelar',`onclick="bkAct('${b.id}','cancelado')"`))}
+ if(b.st==='vencido')X.push(chip('ok',`${I('check',14)}Pago recibido · Reservar`,`onclick="bkAct('${b.id}','reservado')"`));
+ if(b.st==='reservado'||b.st==='asignado'){if(c.te)['conf','rec','dem','lib','reprog'].forEach(k=>X.push(wm(k)));X.push(chip('x',b.st==='asignado'?'Liberar':'Cancelar',`onclick="bkAct('${b.id}','cancelado')"`))}
+ if(b.st==='bloqueado')X.push(chip('','Desbloquear',`onclick="bkAct('${b.id}','cancelado')"`));
+}
+const name=b.st==='bloqueado'?'Horario bloqueado':b.service;
+return `<div class="bkit ${cl}${past?' past':''}"><div class="bkit1"><b class="bkhr">${bkHm(arMin(s))}<small>${bkHm(arMin(e))}</small></b><div class="bkit2"><b>${esc(name)}</b>${c.n?`<span>${esc(c.n)}${c.te?` · <a href="${bkWa(c.te,'¡Hola '+(c.n||'').split(' ')[0]+'! 💜')}" target="_blank" rel="noopener">${esc(c.te)}</a>`:''}</span>`:''}<small>${pay}${o.no?' · #'+esc(o.no):''}</small></div><span class="bkst ${cl}">${lb}</span></div>${X.length?`<div class="bkcr">${X.join('')}</div>`:''}</div>`};
+/* bloquear horario a elegir: turno para una clienta (con servicio) o solo bloquear */
+function bkTimes(k){const c=BKC(),dw=kD(k).getUTCDay(),D=c.days[dw]||c.days[String(dw)]||{from:'08:00',to:'20:00'},fr=toMin(D.from||'08:00'),to=toMin(D.to||'20:00'),st=Math.max(5,+c.step||30),o=[];for(let m=fr;m<=to;m+=st)o.push(m);return o}
+let BKBF={k:null,m:null,p:'',e:null};
+bkBlockF=function(){const el=$('#bkbf');if(!el)return;if(el.innerHTML&&!BKBF._keep){el.innerHTML='';return}BKBF._keep=0;if(!BKBF.k)BKBF.k=arKey(Date.now());
+const T=bkTimes(BKBF.k);if(BKBF.m==null||!T.includes(BKBF.m))BKBF.m=T[0];const P=db.products.filter(p=>p.on!==false),pp=P.find(p=>p.id===BKBF.p),dur=pp?bkDur(pp):null;
+if(!pp&&(BKBF.e==null||BKBF.e<=BKBF.m))BKBF.e=Math.min(T[T.length-1],BKBF.m+60);
+const opt=(a,sel)=>a.map(m=>`<option value="${m}" ${m===sel?'selected':''}>${bkHm(m)} h</option>`).join('');
+const D=new Date(BKBF.k+'T12:00:00Z'),closed=(()=>{const c=BKC(),d=c.days[D.getUTCDay()]||{};return !d.on||c.off.includes(BKBF.k)})();
+el.innerHTML=`<div class="card shc bkfm"><h3>${I('ban',20)} Bloquear horario a elegir</h3><p class="lbl">Reservale un turno a una clienta (elegí el servicio) o bloqueá un horario para que nadie lo pueda tomar.</p>
+<label class="lbl">Servicio<select onchange="BKBF.p=this.value;BKBF._keep=1;bkBlockF()"><option value="">— Solo bloquear el horario (sin servicio) —</option>${P.map(p=>`<option value="${p.id}" ${p.id===BKBF.p?'selected':''}>${esc(p.name)} · ${fDur(bkDur(p))}</option>`).join('')}</select></label>
+<div class="bk3"><label class="lbl">Día<input type="date" value="${BKBF.k}" min="${arKey(Date.now())}" onchange="if(this.value){BKBF.k=this.value;BKBF._keep=1;bkBlockF()}"></label><label class="lbl">Desde<select onchange="BKBF.m=+this.value;BKBF._keep=1;bkBlockF()">${opt(T,BKBF.m)}</select></label></div>
+${pp?`<p class="lbl bkdu">⏱ ${esc(pp.name)} dura ${fDur(dur)}: de ${bkHm(BKBF.m)} a ${bkHm(BKBF.m+dur)} h.</p>`:`<label class="lbl">Hasta<select onchange="BKBF.e=+this.value">${opt(T.filter(m=>m>BKBF.m),BKBF.e)}</select></label>`}
+${closed?'<p class="lbl bkwn">⚠️ Ese día el studio figura cerrado. Igual podés bloquearlo.</p>':''}
+${pp?`<div class="bk3"><label class="lbl">Clienta<input id="bk_cn" maxlength="60" placeholder="Nombre" value="${esc(BKBF.cn||'')}" oninput="BKBF.cn=this.value"></label><label class="lbl">WhatsApp<input id="bk_ct" type="tel" maxlength="20" placeholder="11 2233-4455" value="${esc(BKBF.ct||'')}" oninput="BKBF.ct=this.value"></label></div>`:''}
+<label class="lbl">Nota (opcional)<input id="bk_nt" maxlength="120" placeholder="${pp?'Ej: paga en el studio':'Ej: curso, médico, trámite'}" value="${esc(BKBF.nt||'')}" oninput="BKBF.nt=this.value"></label>
+<div id="bkcf"></div><div class="row" style="gap:8px;margin-top:6px"><button class="btn s" onclick="bkBlock()">${pp?'Reservar este turno':'Bloquear horario'}</button><button class="btn s o" onclick="BKBF={k:null,m:null,p:'',e:null};$('#bkbf').innerHTML=''">Cancelar</button></div></div>`};
+bkBlock=async function(){const pp=db.products.find(p=>p.id===BKBF.p),s=bkMs(BKBF.k,BKBF.m),e=pp?s+bkDur(pp)*6e4:bkMs(BKBF.k,BKBF.e);
+if(!(e>s))return toast('Elegí un horario de fin posterior al inicio.');if(e<=Date.now())return toast('Ese horario ya pasó.');
+await bkLoad();const C=(BKL||[]).map(b=>({...b,st:bkStOf(b)})).filter(b=>['pendiente','reservado','bloqueado','asignado'].includes(b.st)&&Date.parse(b.starts_at)<e&&Date.parse(b.ends_at)>s);
+const cf=$('#bkcf');
+if(C.length){if(cf)cf.innerHTML=`<div class="bkcfl"><b>⚠️ No se puede bloquear: ese horario ya está reservado.</b><p>Resolvelo con la clienta: escribile y preguntale si es posible reprogramar el turno.</p>${C.map(b=>{const c=b.customer||{};return`<div class="bkcfi"><span><b>${esc(b.st==='bloqueado'?'Horario bloqueado':b.service)}</b><br>${esc(cap1(fWhen(Date.parse(b.starts_at),Math.round((Date.parse(b.ends_at)-Date.parse(b.starts_at))/6e4))))}${c.n?'<br>'+esc(c.n)+(c.te?' · '+esc(c.te):''):''}<br><small>${(BKST[b.st]||[b.st])[0]}</small></span>${c.te?`<a class="bkch rp" href="${bkWa(c.te,bkFill('reprog',b))}" target="_blank" rel="noopener"><span>🔄</span>Pedir reprogramar</a>`:''}</div>`}).join('')}</div>`;return}
+const cust=pp&&(BKBF.cn||BKBF.ct)?{n:String(BKBF.cn||'').trim(),te:String(BKBF.ct||'').trim()}:null;
+const r=await sb.rpc('bk_block',{p_start:new Date(s).toISOString(),p_end:new Date(e).toISOString(),p_note:BKBF.nt||'',p_product:pp?pp.id:null,p_cust:cust});
+if(r.error)return toast(String(r.error.message).includes('TURNO_OCUPADO')?'Ese horario se acaba de ocupar. Probá de nuevo.':'No se pudo bloquear.');
+toast(pp?'Turno reservado para la clienta ✓':'Horario bloqueado ✓');BKBF={k:null,m:null,p:'',e:null};BKB.t=0;await bkLoad();bkAg()};
 
 svMark();
 bootApp();
@@ -2500,6 +2569,53 @@ html.srv .cartb,html.srv .rb,html.srv .pdq,html.srv .pdk{display:none!important}
 .bkch{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,255,255,.05);color:inherit;font:600 12.5px Inter,system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer}
 .bkch.ok{background:#22c55e;border-color:#22c55e;color:#04210f}.bkch.w{border-color:rgba(37,211,102,.55);background:rgba(37,211,102,.1)}.bkch.x{color:#fca5a5;border-color:rgba(239,68,68,.45)}
 .bkmt{display:block;margin-top:10px}.bkmt textarea{margin-top:4px}
+
+/* v3: calendario más bajo (-45%) y color por mes */
+.bkc{padding:10px 10px 12px;margin:10px 0}
+.bkh{font-size:15px;margin-bottom:6px}
+.bkd{gap:6px;padding:2px 2px 6px}
+.bkdc{width:46px;padding:4px 0;border-radius:12px;gap:0}
+.bkdc small{font-size:9.5px}.bkdc b{font-size:16px;line-height:1.15}
+.bkdc.m1{border-color:rgba(255,92,170,.55)}.bkdc.m1 small{color:#ffb3d9}
+.bkdc.m1.on{background:linear-gradient(160deg,#db2777,#ff5caa);box-shadow:0 0 12px rgba(255,92,170,.55)}
+.bkms{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:0 2px;color:#dd9bff}.bkms.m1{color:#ff8fc6}
+.bkdl{margin:2px 0;font-size:14px}
+.bkg{margin:4px 0}.bkg>small{font-size:10.5px;margin-bottom:4px}
+.bkt{grid-template-columns:repeat(5,1fr);gap:6px}
+@media(min-width:520px){.bkt{grid-template-columns:repeat(7,1fr)}}
+.bks{padding:6px 0;border-radius:10px;font-size:13.5px}
+.bksum{margin:8px 0 2px;padding:6px 10px;border-radius:12px;font-size:13px}
+.bkc .pdbuy,.bkc .pdadd{margin-top:8px;min-height:0!important;height:42px!important;padding:0 14px!important;font-size:15px!important}
+.bkc .pdadd{height:38px!important}
+/* v3: checkout más compacto, mismo estilo */
+.ckb img.ckl{height:clamp(58px,17vw,82px)!important}
+.ov.ck .ckh{font-size:24px;margin:8px 16px 2px}
+.ov.ck .okh .ckh{font-size:22px}
+.ov.ck .cks{font-size:14px;margin-bottom:4px}
+.ov.ck .stp{margin-top:2px;margin-bottom:2px}
+.ov.ck .ckc{padding:10px 12px;margin:8px 14px;border-radius:16px}
+.ov.ck .ckt{font-size:16px}
+.ov.ck .rw{padding:5px 0;gap:0 10px}.ov.ck .rw .lb{font-size:11.5px}.ov.ck .rw b{font-size:14px}
+.ov.ck .cpy{padding:4px 10px;font-size:12.5px;border-radius:10px}
+.ov.ck .amt{padding:8px 14px;margin:8px 14px;border-radius:14px;gap:10px}.ov.ck .amt b{font-size:24px}.ov.ck .amt small{font-size:12.5px}.ov.ck .amt .coin svg{width:26px;height:26px}
+.ov.ck .okh{margin:8px 16px 2px;gap:10px}.ov.ck .okb{width:46px;height:46px;border-radius:16px}.ov.ck .okb svg{width:26px;height:26px}
+.ov.ck .pill{padding:6px 14px;margin:6px auto;font-size:14px}
+.ov.ck .nxi{gap:3px}.ov.ck .nxi svg{width:24px;height:24px}.ov.ck .nxi p{font-size:12px}.ov.ck .nxi .nn{transform:scale(.82)}
+.ov.ck .cbtn{min-height:0;padding:12px 16px;font-size:16px;margin-top:10px}
+.ov.ck .cbo{padding:11px;font-size:15px;margin-top:8px}
+.ov.ck .mnl{margin:4px 16px 6px;font-size:12.5px}
+.ov.ck .bkok{padding:5px 0;font-size:14px}
+.ov.ck .ri{padding:5px 0}.ov.ck .tot b{font-size:22px}
+/* v3: agenda */
+.bkn button{padding:8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--ln);text-align:center;color:inherit;cursor:pointer;font:inherit}.bkn button b{display:block;font-size:22px}.bkn button small{font-size:12px;opacity:.8}
+.bkn button.w{border-color:#f59e0b;background:rgba(245,158,11,.14)}.bkn button.on{border-color:var(--pk);box-shadow:0 0 0 2px color-mix(in srgb,var(--pk) 45%,transparent);background:rgba(193,60,255,.18)}
+.bktt{margin:12px 0 6px;font-size:16px}.bkem{text-align:center;padding:14px 0}
+.bkhd{margin:6px 0;border:1px solid var(--ln);border-radius:14px;background:rgba(255,255,255,.03)}.bkhd summary{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer;font-weight:600}.bkhd summary em{font-style:normal;font-size:12px;opacity:.75}.bkhd[open]{padding:0 8px 4px}
+.bkit.past{opacity:.75}.bkit.as{border-left-color:#a855f7}.bkst.as{background:#7e22ce;color:#f3e8ff}
+.bkch.rp{border-color:rgba(221,155,255,.6);background:rgba(193,60,255,.14)}
+.bkfm select{margin:3px 0 8px}.bkdu{margin:-2px 0 8px;color:#d7ffe5}.bkwn{color:#fde68a}
+.bkcfl{margin:8px 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12)}.bkcfl p{margin:4px 0 8px;font-size:13px}
+.bkcfi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
 
 .dmr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:9999;padding:3px 10px;border-radius:999px;background:#f59e0b;color:#231400;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;opacity:.9}body.adm .dmr{bottom:auto;top:calc(4px + env(safe-area-inset-top,0px))}
 </style><div class="dmr">DEMO · datos de prueba</div></body></html>

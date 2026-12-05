@@ -35,6 +35,11 @@ add({order_id:'od2',product_id:'s2',service:'Lifting de pestañas',starts_at:new
 add({order_id:'od3',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(iso(2,'09:00')).toISOString(),ends_at:new Date(iso(2,'09:45')).toISOString(),status:'reservado',pay_mode:'sena',price:9000,due:2700,customer:{n:'Carolina Díaz',te:'1144556677'}});
 add({order_id:'od4',product_id:'s3',service:'Técnica tradicional',starts_at:new Date(iso(2,'11:00')).toISOString(),ends_at:new Date(iso(2,'12:30')).toISOString(),status:'pendiente',pay_mode:'vip',price:18000,due:0,customer:{n:'Clienta Fiel',te:'1155667788'}});
 add({service:'Horario bloqueado',starts_at:new Date(iso(3,'13:00')).toISOString(),ends_at:new Date(iso(3,'15:00')).toISOString(),status:'bloqueado',pay_mode:'bloqueo',price:0,due:0,customer:{},note:'Curso de perfeccionamiento'});
+const tk=new Date(Date.now()-3*36e5).toISOString().slice(0,10),yk=new Date(Date.now()-3*36e5-864e5).toISOString().slice(0,10);
+add({order_id:'od5',product_id:'s2',service:'Lifting de pestañas',starts_at:new Date(tk+'T17:00:00-03:00').toISOString(),ends_at:new Date(tk+'T18:00:00-03:00').toISOString(),status:'reservado',pay_mode:'sena',price:15000,due:4500,customer:{n:'Martina López',te:'1166778899'}});
+add({order_id:'od6',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(tk+'T09:00:00-03:00').toISOString(),ends_at:new Date(tk+'T09:45:00-03:00').toISOString(),status:'reservado',pay_mode:'total',price:9000,due:9000,customer:{n:'Julieta Ramos',te:'1177889900'}});
+add({order_id:'od7',product_id:'s1',service:'Extensiones de pestañas',starts_at:new Date(yk+'T10:00:00-03:00').toISOString(),ends_at:new Date(yk+'T12:00:00-03:00').toISOString(),status:'reservado',pay_mode:'sena',price:20000,due:6000,customer:{n:'Valentina Sosa',te:'1188990011'}});
+window.__ORD.od5={no:'999',pay:'transfer'};window.__ORD.od6={no:'994',pay:'mp'};window.__ORD.od7={no:'993',pay:'transfer'};
 Object.assign(window.__ORD,{od1:{no:'995',pay:'transfer'},od2:{no:'996',pay:'mp'},od3:{no:'997',pay:'transfer'},od4:{no:'998',pay:'vip'}})})();
 '''
 shim=shim.replace('return m}};','window.__seed&&0;return m}};')
