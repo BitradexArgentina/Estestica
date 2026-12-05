@@ -1,4 +1,4 @@
-/* Rogi Creative Store - avisos push de pedidos nuevos */
+/* Luciana Moyano Studio - avisos push del panel */
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{
@@ -7,7 +7,7 @@ self.addEventListener('push',e=>{
   e.waitUntil(self.registration.showNotification(d.title||'🔔 Nuevo pedido',{
     body:d.body||'Entró un pedido nuevo',
     icon:'icon.png',badge:'badge.png',
-    tag:d.tag||'rogi-pedido',renotify:true,requireInteraction:true,silent:false,
+    tag:d.tag||'lm-pedido',renotify:true,requireInteraction:true,silent:false,
     vibrate:d.vibrate||[300,120,300,120,300],
     data:{url:d.url||'/#admin'}
   }));

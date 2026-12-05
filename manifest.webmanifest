@@ -1,11 +1,11 @@
 {
- "name": "Rogi Creative Store - Panel",
- "short_name": "Rogi",
+ "name": "Luciana Moyano Studio - Panel",
+ "short_name": "LM Studio",
  "start_url": "/#admin",
  "scope": "/",
  "display": "browser",
- "background_color": "#12041f",
- "theme_color": "#12041f",
+ "background_color": "#0e0614",
+ "theme_color": "#0e0614",
  "icons": [
   {
    "src": "icon-192.png",
