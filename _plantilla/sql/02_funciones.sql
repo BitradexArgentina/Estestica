@@ -1,5 +1,7 @@
 -- ===== Funciones de la plantilla (ejecutar después de 01 y antes de 03) =====
 
+create sequence if not exists public.orders_no_seq start 1000;
+
 CREATE OR REPLACE FUNCTION public.ack_notices()
  RETURNS boolean
  LANGUAGE plpgsql
@@ -11,8 +13,6 @@ begin
   update public.panel_notices set read_at=now() where read_at is null; return true;
 end $function$
 ;
-revoke all on function public.ack_notices() from public; grant execute on function public.ack_notices() to authenticated;
-revoke all on function public.ack_notices() from public; grant execute on function public.ack_notices() to service_role;
 
 CREATE OR REPLACE FUNCTION public.adjust_stock(p_items jsonb, p_sign integer)
  RETURNS void
@@ -41,7 +41,6 @@ begin
  end loop;
 end $function$
 ;
-revoke all on function public.adjust_stock(p_items jsonb, p_sign integer) from public; grant execute on function public.adjust_stock(p_items jsonb, p_sign integer) to service_role;
 
 CREATE OR REPLACE FUNCTION public.assign_order(p_order uuid, p_courier uuid, p_paid boolean)
  RETURNS boolean
@@ -67,8 +66,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.assign_order(p_order uuid, p_courier uuid, p_paid boolean) from public; grant execute on function public.assign_order(p_order uuid, p_courier uuid, p_paid boolean) to authenticated;
-revoke all on function public.assign_order(p_order uuid, p_courier uuid, p_paid boolean) from public; grant execute on function public.assign_order(p_order uuid, p_courier uuid, p_paid boolean) to service_role;
 
 CREATE OR REPLACE FUNCTION public.backup_data()
  RETURNS jsonb
@@ -89,7 +86,6 @@ AS $function$
     'admins',coalesce((select jsonb_agg(jsonb_build_object('email',u.email,'rol',o.rol,'since',o.created_at)) from public.owners o join auth.users u on u.id=o.user_id),'[]')
   ) $function$
 ;
-revoke all on function public.backup_data() from public; grant execute on function public.backup_data() to service_role;
 
 CREATE OR REPLACE FUNCTION public.backup_now()
  RETURNS jsonb
@@ -103,8 +99,6 @@ begin
   return public.backup_data();
 end $function$
 ;
-revoke all on function public.backup_now() from public; grant execute on function public.backup_now() to authenticated;
-revoke all on function public.backup_now() from public; grant execute on function public.backup_now() to service_role;
 
 CREATE OR REPLACE FUNCTION public.claim_owner(p_code text)
  RETURNS boolean
@@ -121,8 +115,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.claim_owner(p_code text) from public; grant execute on function public.claim_owner(p_code text) to authenticated;
-revoke all on function public.claim_owner(p_code text) from public; grant execute on function public.claim_owner(p_code text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.confirm_order_wa(p_no text)
  RETURNS boolean
@@ -136,10 +128,6 @@ begin
   return found;
 end $function$
 ;
-revoke all on function public.confirm_order_wa(p_no text) from public; grant execute on function public.confirm_order_wa(p_no text) to anon;
-revoke all on function public.confirm_order_wa(p_no text) from public; grant execute on function public.confirm_order_wa(p_no text) to authenticated;
-revoke all on function public.confirm_order_wa(p_no text) from public; grant execute on function public.confirm_order_wa(p_no text) to public;
-revoke all on function public.confirm_order_wa(p_no text) from public; grant execute on function public.confirm_order_wa(p_no text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.courier_action(p_order uuid, p_action text)
  RETURNS boolean
@@ -164,8 +152,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.courier_action(p_order uuid, p_action text) from public; grant execute on function public.courier_action(p_order uuid, p_action text) to authenticated;
-revoke all on function public.courier_action(p_order uuid, p_action text) from public; grant execute on function public.courier_action(p_order uuid, p_action text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.create_courier(p_name text, p_phone text, p_user text, p_pass text)
  RETURNS boolean
@@ -190,8 +176,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.create_courier(p_name text, p_phone text, p_user text, p_pass text) from public; grant execute on function public.create_courier(p_name text, p_phone text, p_user text, p_pass text) to authenticated;
-revoke all on function public.create_courier(p_name text, p_phone text, p_user text, p_pass text) from public; grant execute on function public.create_courier(p_name text, p_phone text, p_user text, p_pass text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.delete_delivery(p_order uuid)
  RETURNS boolean
@@ -206,8 +190,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.delete_delivery(p_order uuid) from public; grant execute on function public.delete_delivery(p_order uuid) to authenticated;
-revoke all on function public.delete_delivery(p_order uuid) from public; grant execute on function public.delete_delivery(p_order uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.delete_order(p_order uuid)
  RETURNS boolean
@@ -225,8 +207,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.delete_order(p_order uuid) from public; grant execute on function public.delete_order(p_order uuid) to authenticated;
-revoke all on function public.delete_order(p_order uuid) from public; grant execute on function public.delete_order(p_order uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.delivery_log()
  RETURNS jsonb
@@ -241,8 +221,6 @@ begin
   'events',coalesce((select jsonb_agg(jsonb_build_object('order_id',order_id,'courier_id',courier_id,'courier_name',courier_name,'action',action,'at',at,'text',note) order by at) from public.delivery_events),'[]'::jsonb));
 end $function$
 ;
-revoke all on function public.delivery_log() from public; grant execute on function public.delivery_log() to authenticated;
-revoke all on function public.delivery_log() from public; grant execute on function public.delivery_log() to service_role;
 
 CREATE OR REPLACE FUNCTION public.drop_push_sub(p_endpoint text)
  RETURNS boolean
@@ -256,8 +234,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.drop_push_sub(p_endpoint text) from public; grant execute on function public.drop_push_sub(p_endpoint text) to authenticated;
-revoke all on function public.drop_push_sub(p_endpoint text) from public; grant execute on function public.drop_push_sub(p_endpoint text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.enforce_product_limit()
  RETURNS trigger
@@ -270,10 +246,6 @@ begin
   return new;
 end $function$
 ;
-revoke all on function public.enforce_product_limit() from public; grant execute on function public.enforce_product_limit() to anon;
-revoke all on function public.enforce_product_limit() from public; grant execute on function public.enforce_product_limit() to authenticated;
-revoke all on function public.enforce_product_limit() from public; grant execute on function public.enforce_product_limit() to public;
-revoke all on function public.enforce_product_limit() from public; grant execute on function public.enforce_product_limit() to service_role;
 
 CREATE OR REPLACE FUNCTION public.get_snap(p_id bigint)
  RETURNS jsonb
@@ -286,8 +258,6 @@ begin
   return (select data from public.backup_snaps where id=p_id);
 end $function$
 ;
-revoke all on function public.get_snap(p_id bigint) from public; grant execute on function public.get_snap(p_id bigint) to authenticated;
-revoke all on function public.get_snap(p_id bigint) from public; grant execute on function public.get_snap(p_id bigint) to service_role;
 
 CREATE OR REPLACE FUNCTION public.get_support()
  RETURNS jsonb
@@ -300,8 +270,6 @@ begin
   return jsonb_build_object('tel', coalesce((select value from public.platform_cfg where key='support_tel'),''));
 end $function$
 ;
-revoke all on function public.get_support() from public; grant execute on function public.get_support() to authenticated;
-revoke all on function public.get_support() from public; grant execute on function public.get_support() to service_role;
 
 CREATE OR REPLACE FUNCTION public.guard_invite_rol()
  RETURNS trigger
@@ -314,10 +282,6 @@ begin
   return new;
 end $function$
 ;
-revoke all on function public.guard_invite_rol() from public; grant execute on function public.guard_invite_rol() to anon;
-revoke all on function public.guard_invite_rol() from public; grant execute on function public.guard_invite_rol() to authenticated;
-revoke all on function public.guard_invite_rol() from public; grant execute on function public.guard_invite_rol() to public;
-revoke all on function public.guard_invite_rol() from public; grant execute on function public.guard_invite_rol() to service_role;
 
 CREATE OR REPLACE FUNCTION public.guard_settings_admin()
  RETURNS trigger
@@ -331,10 +295,6 @@ begin
   return new;
 end $function$
 ;
-revoke all on function public.guard_settings_admin() from public; grant execute on function public.guard_settings_admin() to anon;
-revoke all on function public.guard_settings_admin() from public; grant execute on function public.guard_settings_admin() to authenticated;
-revoke all on function public.guard_settings_admin() from public; grant execute on function public.guard_settings_admin() to public;
-revoke all on function public.guard_settings_admin() from public; grant execute on function public.guard_settings_admin() to service_role;
 
 CREATE OR REPLACE FUNCTION public.is_owner()
  RETURNS boolean
@@ -344,10 +304,6 @@ CREATE OR REPLACE FUNCTION public.is_owner()
 AS $function$
   select exists(select 1 from public.owners where user_id=auth.uid()) or exists(select 1 from public.platform_admins where user_id=auth.uid()) $function$
 ;
-revoke all on function public.is_owner() from public; grant execute on function public.is_owner() to anon;
-revoke all on function public.is_owner() from public; grant execute on function public.is_owner() to authenticated;
-revoke all on function public.is_owner() from public; grant execute on function public.is_owner() to public;
-revoke all on function public.is_owner() from public; grant execute on function public.is_owner() to service_role;
 
 CREATE OR REPLACE FUNCTION public.join_as_admin()
  RETURNS boolean
@@ -365,8 +321,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.join_as_admin() from public; grant execute on function public.join_as_admin() to authenticated;
-revoke all on function public.join_as_admin() from public; grant execute on function public.join_as_admin() to service_role;
 
 CREATE OR REPLACE FUNCTION public.list_admins()
  RETURNS TABLE(user_id uuid, email text, role text)
@@ -381,8 +335,6 @@ AS $function$
     and (exists(select 1 from public.platform_admins pa where pa.user_id=auth.uid())
          or not exists(select 1 from public.platform_admins pb where pb.user_id=o.user_id)) $function$
 ;
-revoke all on function public.list_admins() from public; grant execute on function public.list_admins() to authenticated;
-revoke all on function public.list_admins() from public; grant execute on function public.list_admins() to service_role;
 
 CREATE OR REPLACE FUNCTION public.list_couriers()
  RETURNS jsonb
@@ -395,8 +347,6 @@ begin
  return coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name,'phone',phone,'user',username,'username',username,'active',active) order by created_at) from public.couriers),'[]'::jsonb);
 end $function$
 ;
-revoke all on function public.list_couriers() from public; grant execute on function public.list_couriers() to authenticated;
-revoke all on function public.list_couriers() from public; grant execute on function public.list_couriers() to service_role;
 
 CREATE OR REPLACE FUNCTION public.list_snaps()
  RETURNS TABLE(id bigint, taken_at timestamp with time zone, kind text, bytes integer)
@@ -409,8 +359,6 @@ begin
   return query select b.id,b.taken_at,b.kind,pg_column_size(b.data) from public.backup_snaps b order by b.taken_at desc,b.id desc;
 end $function$
 ;
-revoke all on function public.list_snaps() from public; grant execute on function public.list_snaps() to authenticated;
-revoke all on function public.list_snaps() from public; grant execute on function public.list_snaps() to service_role;
 
 CREATE OR REPLACE FUNCTION public.log_notice(p_order uuid, p_text text)
  RETURNS boolean
@@ -428,8 +376,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.log_notice(p_order uuid, p_text text) from public; grant execute on function public.log_notice(p_order uuid, p_text text) to authenticated;
-revoke all on function public.log_notice(p_order uuid, p_text text) from public; grant execute on function public.log_notice(p_order uuid, p_text text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.log_order_event(p_order uuid, p_action text, p_detail text DEFAULT ''::text)
  RETURNS boolean
@@ -445,8 +391,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.log_order_event(p_order uuid, p_action text, p_detail text) from public; grant execute on function public.log_order_event(p_order uuid, p_action text, p_detail text) to authenticated;
-revoke all on function public.log_order_event(p_order uuid, p_action text, p_detail text) from public; grant execute on function public.log_order_event(p_order uuid, p_action text, p_detail text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.my_deliveries()
  RETURNS jsonb
@@ -471,8 +415,6 @@ begin
   where d.courier_id=c.id and (d.status<>'entregado' or d.done_at>now()-interval '30 days')),'[]'::jsonb));
 end $function$
 ;
-revoke all on function public.my_deliveries() from public; grant execute on function public.my_deliveries() to authenticated;
-revoke all on function public.my_deliveries() from public; grant execute on function public.my_deliveries() to service_role;
 
 CREATE OR REPLACE FUNCTION public.my_notices()
  RETURNS jsonb
@@ -485,8 +427,6 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object('id',id,'action',action,'actor',actor,'actor_role',actor_role,'at',at,'read_at',read_at) order by at desc) from (select * from public.panel_notices where at>now()-interval '30 days' order by at desc limit 50) x),'[]'::jsonb);
 end $function$
 ;
-revoke all on function public.my_notices() from public; grant execute on function public.my_notices() to authenticated;
-revoke all on function public.my_notices() from public; grant execute on function public.my_notices() to service_role;
 
 CREATE OR REPLACE FUNCTION public.my_role()
  RETURNS text
@@ -503,10 +443,6 @@ AS $function$
     when exists(select 1 from public.couriers where auth_user=auth.uid() and active) then 'repartidor'
     else null end $function$
 ;
-revoke all on function public.my_role() from public; grant execute on function public.my_role() to anon;
-revoke all on function public.my_role() from public; grant execute on function public.my_role() to authenticated;
-revoke all on function public.my_role() from public; grant execute on function public.my_role() to public;
-revoke all on function public.my_role() from public; grant execute on function public.my_role() to service_role;
 
 CREATE OR REPLACE FUNCTION public.order_log()
  RETURNS jsonb
@@ -519,8 +455,6 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object('order_id',order_id,'action',action,'detail',detail,'actor',actor,'at',at) order by at) from (select * from public.order_events where at>now()-interval '40 days' order by at desc limit 2000) x),'[]'::jsonb);
 end $function$
 ;
-revoke all on function public.order_log() from public; grant execute on function public.order_log() to authenticated;
-revoke all on function public.order_log() from public; grant execute on function public.order_log() to service_role;
 
 CREATE OR REPLACE FUNCTION public.perm_on(k text)
  RETURNS boolean
@@ -538,10 +472,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.perm_on(k text) from public; grant execute on function public.perm_on(k text) to anon;
-revoke all on function public.perm_on(k text) from public; grant execute on function public.perm_on(k text) to authenticated;
-revoke all on function public.perm_on(k text) from public; grant execute on function public.perm_on(k text) to public;
-revoke all on function public.perm_on(k text) from public; grant execute on function public.perm_on(k text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb)
  RETURNS jsonb
@@ -578,10 +508,6 @@ begin
  return jsonb_build_object('ok',true,'total',total,'no',v_no);
 end $function$
 ;
-revoke all on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) from public; grant execute on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) to anon;
-revoke all on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) from public; grant execute on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) to authenticated;
-revoke all on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) from public; grant execute on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) to public;
-revoke all on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) from public; grant execute on function public.place_order(p_no text, p_pay text, p_customer jsonb, p_items jsonb) to service_role;
 
 CREATE OR REPLACE FUNCTION public.recent_purchases()
  RETURNS TABLE(n text, l text, p text, i text)
@@ -595,10 +521,6 @@ AS $function$
  where o.pay_status='pagado' and coalesce(trim(o.customer->>'n'),'')<>'' and coalesce(trim(o.customer->>'lo'),'')<>''
  order by o.created_at desc limit 20 $function$
 ;
-revoke all on function public.recent_purchases() from public; grant execute on function public.recent_purchases() to anon;
-revoke all on function public.recent_purchases() from public; grant execute on function public.recent_purchases() to authenticated;
-revoke all on function public.recent_purchases() from public; grant execute on function public.recent_purchases() to public;
-revoke all on function public.recent_purchases() from public; grant execute on function public.recent_purchases() to service_role;
 
 CREATE OR REPLACE FUNCTION public.remove_admin(p_user uuid)
  RETURNS boolean
@@ -617,8 +539,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.remove_admin(p_user uuid) from public; grant execute on function public.remove_admin(p_user uuid) to authenticated;
-revoke all on function public.remove_admin(p_user uuid) from public; grant execute on function public.remove_admin(p_user uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.revoke_courier(p_id uuid)
  RETURNS boolean
@@ -636,8 +556,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.revoke_courier(p_id uuid) from public; grant execute on function public.revoke_courier(p_id uuid) to authenticated;
-revoke all on function public.revoke_courier(p_id uuid) from public; grant execute on function public.revoke_courier(p_id uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.save_push_sub(p_endpoint text, p_p256dh text, p_auth text)
  RETURNS boolean
@@ -653,8 +571,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.save_push_sub(p_endpoint text, p_p256dh text, p_auth text) from public; grant execute on function public.save_push_sub(p_endpoint text, p_p256dh text, p_auth text) to authenticated;
-revoke all on function public.save_push_sub(p_endpoint text, p_p256dh text, p_auth text) from public; grant execute on function public.save_push_sub(p_endpoint text, p_p256dh text, p_auth text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_admin_role(p_user uuid, p_rol text)
  RETURNS boolean
@@ -670,8 +586,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.set_admin_role(p_user uuid, p_rol text) from public; grant execute on function public.set_admin_role(p_user uuid, p_rol text) to authenticated;
-revoke all on function public.set_admin_role(p_user uuid, p_rol text) from public; grant execute on function public.set_admin_role(p_user uuid, p_rol text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_courier(p_id uuid, p_active boolean)
  RETURNS boolean
@@ -685,8 +599,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.set_courier(p_id uuid, p_active boolean) from public; grant execute on function public.set_courier(p_id uuid, p_active boolean) to authenticated;
-revoke all on function public.set_courier(p_id uuid, p_active boolean) from public; grant execute on function public.set_courier(p_id uuid, p_active boolean) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_invite_role(p_email text, p_rol text)
  RETURNS boolean
@@ -701,8 +613,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.set_invite_role(p_email text, p_rol text) from public; grant execute on function public.set_invite_role(p_email text, p_rol text) to authenticated;
-revoke all on function public.set_invite_role(p_email text, p_rol text) from public; grant execute on function public.set_invite_role(p_email text, p_rol text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_pay_status(p_order uuid, p_status text)
  RETURNS boolean
@@ -739,8 +649,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.set_pay_status(p_order uuid, p_status text) from public; grant execute on function public.set_pay_status(p_order uuid, p_status text) to authenticated;
-revoke all on function public.set_pay_status(p_order uuid, p_status text) from public; grant execute on function public.set_pay_status(p_order uuid, p_status text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_perms(p_perms jsonb)
  RETURNS boolean
@@ -761,8 +669,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.set_perms(p_perms jsonb) from public; grant execute on function public.set_perms(p_perms jsonb) to authenticated;
-revoke all on function public.set_perms(p_perms jsonb) from public; grant execute on function public.set_perms(p_perms jsonb) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_product_limit(p_limit integer)
  RETURNS boolean
@@ -778,8 +684,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.set_product_limit(p_limit integer) from public; grant execute on function public.set_product_limit(p_limit integer) to authenticated;
-revoke all on function public.set_product_limit(p_limit integer) from public; grant execute on function public.set_product_limit(p_limit integer) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_ship_pay(p_order uuid, p_paid boolean)
  RETURNS boolean
@@ -793,8 +697,6 @@ begin
  return true;
 end $function$
 ;
-revoke all on function public.set_ship_pay(p_order uuid, p_paid boolean) from public; grant execute on function public.set_ship_pay(p_order uuid, p_paid boolean) to authenticated;
-revoke all on function public.set_ship_pay(p_order uuid, p_paid boolean) from public; grant execute on function public.set_ship_pay(p_order uuid, p_paid boolean) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_store_mode(p_mode text)
  RETURNS boolean
@@ -811,8 +713,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.set_store_mode(p_mode text) from public; grant execute on function public.set_store_mode(p_mode text) to authenticated;
-revoke all on function public.set_store_mode(p_mode text) from public; grant execute on function public.set_store_mode(p_mode text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.set_support(p_tel text)
  RETURNS boolean
@@ -827,8 +727,6 @@ begin
   return true;
 end $function$
 ;
-revoke all on function public.set_support(p_tel text) from public; grant execute on function public.set_support(p_tel text) to authenticated;
-revoke all on function public.set_support(p_tel text) from public; grant execute on function public.set_support(p_tel text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.store_open()
  RETURNS boolean
@@ -849,10 +747,6 @@ begin
   return n::time>=(d->>'from')::time and n::time<(d->>'to')::time;
 end $function$
 ;
-revoke all on function public.store_open() from public; grant execute on function public.store_open() to anon;
-revoke all on function public.store_open() from public; grant execute on function public.store_open() to authenticated;
-revoke all on function public.store_open() from public; grant execute on function public.store_open() to public;
-revoke all on function public.store_open() from public; grant execute on function public.store_open() to service_role;
 
 CREATE OR REPLACE FUNCTION public.sync_stock()
  RETURNS trigger
@@ -866,10 +760,6 @@ begin
  return new;
 end $function$
 ;
-revoke all on function public.sync_stock() from public; grant execute on function public.sync_stock() to anon;
-revoke all on function public.sync_stock() from public; grant execute on function public.sync_stock() to authenticated;
-revoke all on function public.sync_stock() from public; grant execute on function public.sync_stock() to public;
-revoke all on function public.sync_stock() from public; grant execute on function public.sync_stock() to service_role;
 
 CREATE OR REPLACE FUNCTION public.sys_health()
  RETURNS jsonb
@@ -889,8 +779,6 @@ begin
     'products',(select count(*) from public.products),'orders',(select count(*) from public.orders),'push_devices',(select count(*) from public.push_subs));
 end $function$
 ;
-revoke all on function public.sys_health() from public; grant execute on function public.sys_health() to authenticated;
-revoke all on function public.sys_health() from public; grant execute on function public.sys_health() to service_role;
 
 CREATE OR REPLACE FUNCTION public.take_snapshot(p_kind text DEFAULT 'auto'::text)
  RETURNS bigint
@@ -905,7 +793,6 @@ begin
   return i;
 end $function$
 ;
-revoke all on function public.take_snapshot(p_kind text) from public; grant execute on function public.take_snapshot(p_kind text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.test_push()
  RETURNS boolean
@@ -923,8 +810,6 @@ begin
   return (select count(*)>0 from public.push_subs where user_id=auth.uid());
 end $function$
 ;
-revoke all on function public.test_push() from public; grant execute on function public.test_push() to authenticated;
-revoke all on function public.test_push() from public; grant execute on function public.test_push() to service_role;
 
 CREATE OR REPLACE FUNCTION public.track_order(p_no text, p_tel4 text)
  RETURNS jsonb
@@ -942,9 +827,6 @@ begin
   return r;
 end $function$
 ;
-revoke all on function public.track_order(p_no text, p_tel4 text) from public; grant execute on function public.track_order(p_no text, p_tel4 text) to anon;
-revoke all on function public.track_order(p_no text, p_tel4 text) from public; grant execute on function public.track_order(p_no text, p_tel4 text) to authenticated;
-revoke all on function public.track_order(p_no text, p_tel4 text) from public; grant execute on function public.track_order(p_no text, p_tel4 text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.trg_order_events()
  RETURNS trigger
@@ -960,7 +842,6 @@ begin
 exception when others then return new;
 end $function$
 ;
-revoke all on function public.trg_order_events() from public; grant execute on function public.trg_order_events() to service_role;
 
 CREATE OR REPLACE FUNCTION public.trg_push_notice()
  RETURNS trigger
@@ -979,7 +860,6 @@ begin
 exception when others then return new;
 end $function$
 ;
-revoke all on function public.trg_push_notice() from public; grant execute on function public.trg_push_notice() to service_role;
 
 CREATE OR REPLACE FUNCTION public.trg_push_order()
  RETURNS trigger
@@ -1004,4 +884,9 @@ exception when others then
   return new;
 end $function$
 ;
-revoke all on function public.trg_push_order() from public; grant execute on function public.trg_push_order() to service_role;
+
+-- Permisos de ejecución
+revoke all on all functions in schema public from public, anon, authenticated;
+grant execute on all functions in schema public to service_role;
+grant execute on function public.confirm_order_wa(text), public.enforce_product_limit(), public.guard_invite_rol(), public.guard_settings_admin(), public.is_owner(), public.my_role(), public.perm_on(text), public.place_order(text,text,jsonb,jsonb), public.recent_purchases(), public.store_open(), public.sync_stock(), public.track_order(text,text) to anon, authenticated;
+grant execute on function public.ack_notices(), public.assign_order(uuid,uuid,boolean), public.backup_now(), public.claim_owner(text), public.courier_action(uuid,text), public.create_courier(text,text,text,text), public.delete_delivery(uuid), public.delete_order(uuid), public.delivery_log(), public.drop_push_sub(text), public.get_snap(bigint), public.get_support(), public.join_as_admin(), public.list_admins(), public.list_couriers(), public.list_snaps(), public.log_notice(uuid,text), public.log_order_event(uuid,text,text), public.my_deliveries(), public.my_notices(), public.order_log(), public.remove_admin(uuid), public.revoke_courier(uuid), public.save_push_sub(text,text,text), public.set_admin_role(uuid,text), public.set_courier(uuid,boolean), public.set_invite_role(text,text), public.set_pay_status(uuid,text), public.set_perms(jsonb), public.set_product_limit(integer), public.set_ship_pay(uuid,boolean), public.set_store_mode(text), public.set_support(text), public.sys_health(), public.test_push() to authenticated;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://liniryfelnuixwcuxtcz.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://ydwbqbrdejtghydpczas.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Rogi Creative Store</title><link rel="preload" as="image" href="img/0a317a91e8.webp"><link rel="preload" as="image" href="img/dfd3462a98.webp" fetchpriority="high"><meta name="theme-color" content="#12041f"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -929,7 +929,7 @@ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.shar
 const a=$('#wal');a.href=wa(tx);a.style.display='block';toast('Tocá "Abrir WhatsApp con el pedido", enviá el mensaje y adjuntá el comprobante en el chat.')}
 </script>
 <script>
-const SB_URL='https://liniryfelnuixwcuxtcz.supabase.co',SB_KEY='sb_publishable_aUIl7BYiKY6ro_sHbOSiWA_2PHxP10z';
+const SB_URL='https://ydwbqbrdejtghydpczas.supabase.co',SB_KEY='sb_publishable_vdfLyPVC6mMqrBBrN9Wh-g_JwIn7j6z';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 window._sess=null;window._rec=0;let amode='login';
 const fromRow=r=>({id:r.id,name:r.name,cat:r.cat,desc:r.descr||'',short:r.short||'',price:+r.price,old:+r.old_price||0,label:r.label||'',colors:r.colors||'',variants:r.variants||[],stock:r.stock,on:r.active,media:r.media||[],img:((r.media||[]).find(x=>x.t==='i')||{}).src||'',sort:r.sort});
@@ -1579,7 +1579,7 @@ function shZonas(){const S=SH();if(S.mode!=='km'){shZonas0();const sg=$('#shb .s
 $('#shb').innerHTML=`<div class="card shc"><h3>Cómo cobrás el envío</h3><div class="seg"><button onclick="shMode('zone')">Por zona o localidad</button><button onclick="shMode('dist')">Por distancia</button><button class="on" onclick="shMode('km')">Base + por km</button></div><p class="lbl">Solo una modalidad está activa a la vez, así una dirección nunca tiene dos tarifas. Al cambiar no se borran las de las otras.</p></div>${kmCard()}`;kmPrev()}
 
 /* ===== Notificaciones push reales (aviso de pedido nuevo con el celular bloqueado) ===== */
-const VAPID_PUB='BEwDAq4mUSp1IE-tA4TskMn3M49aR3nWlyxStOMBirYbnlhbSAgN0RgnHu5EPJNRr_qAOnAFsPhuzdcK-C7A2Ow';
+const VAPID_PUB='BBEFwie-SYefX0gb-eh0HkEDK0EUvWpLVnB3xBrK_LQ7hTFGYE21hk5Jo-gQB2SIBT4I8DVI9JLrw27B_4orCFc';
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const _tmo=(p,ms,m)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(m)),ms))]);
 function ntfDbg(t,bad){let d=$('#ntfdbg');if(!d){d=document.createElement('div');d.id='ntfdbg';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#12121a;color:#fff;border:1px solid #ff3d8b;border-radius:14px;padding:12px 14px;font:13px/1.45 system-ui;box-shadow:0 8px 30px #000a;white-space:pre-wrap';d.onclick=()=>d.remove();document.body.appendChild(d)}d.style.borderColor=bad?'#ff5252':'#ff3d8b';d.textContent=t+(bad?'\n\n(tocá para cerrar)':'')}
