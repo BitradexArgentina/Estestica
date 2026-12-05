@@ -14,7 +14,7 @@ P=[('s1','Extensiones de pestañas','Pestañas','Extensiones de pestañas aplica
    ('s3','Técnica tradicional','Pestañas','Pestañas con técnica tradicional, prolijas y naturales para el día a día.','img/svc-tradicional.webp',18000,''),
    ('s4','Estilismo de cejas','Cejas','Diseño y perfilado de cejas según las facciones de tu rostro, para enmarcar tu mirada.','img/svc-cejas.webp',9000,''),
    ('s5','Academia: formación inicial de lashistas','Academia','Formación inicial para futuras lashistas. Consultanos por fechas, modalidad y contenido del curso.','img/svc-academia.webp',120000,'NUEVO')]
-PRO=dict(s1='Luciana Moyano',s2='Xoana Ríos',s3='Luciana Moyano',s4='Xoana Ríos',s5='Luciana Moyano')
+PRO=dict(s1='Luciana Moyano',s2='Luciana Moyano',s3='Luciana Moyano',s4='Luciana Moyano',s5='Luciana Moyano')
 rows=[dict(id=i,name=n,cat=c,descr=d,short='',price=pr,old_price=0,label=lb,colors='',variants=[],stock=999,active=True,sort=k,media=[dict(t='i',src=img)],pro=PRO[i],created_at='2026-12-0%dT10:00:00Z'%(k+1)) for k,(i,n,c,d,img,pr,lb) in enumerate(P)]
 a,b=span(m,m.index('const T={products:'))
 m=m[:a]+json.dumps(rows,ensure_ascii=False)+m[b:]
@@ -24,13 +24,13 @@ works=[dict(id='w1',t='v',src='img/demo/v1.mp4',po='img/demo/v1p.jpg',cap='Exten
        dict(id='w3',t='v',src='img/demo/v2.mp4',po='img/demo/v2p.jpg',cap='Antes y después ✨'),dict(id='w4',t='i',src='img/demo/w2.jpg',cap='Diseño de cejas'),dict(id='w5',t='i',src='img/demo/w3.jpg',cap='Técnica tradicional')]
 biz=dict(bk=bk,works=works,name='Luciana Moyano Studio',desc='Bienvenidas a LUCIANA MOYANO | Studio ✨ Extensiones de pestañas, lifting, técnica tradicional y estilismo de cejas. También somos una academia de formación inicial para futuras lashistas.',
          wa='5491140991982',tel='+54 9 11 4099-1982',dir='Martín García Merou 7010, B1757 Gregorio de Laferrere, Buenos Aires',hor='08:00 a 18:00',theme='luciana',ptheme='luciana')
-perms=dict(envios=False,talles=False,pedidos=False,stats=False,seguimiento=False,postcompra=False,exportar=False,stockbajo=False)
+perms=dict(mensajes=False,envios=False,talles=False,pedidos=False,stats=False,seguimiento=False,postcompra=False,exportar=False,stockbajo=False)
 a,b=span(m,m.index('settings:['))
 m=m[:a]+json.dumps([dict(id=1,perms=perms,product_limit=29,bank=dict(titular='Luciana Moyano',banco='Banco de ejemplo',alias='LUCIANA.STUDIO',cbu='0000003100012345678901',mplink='https://www.mercadopago.com.ar',instr='Enviá el comprobante por WhatsApp.'),biz=biz)],ensure_ascii=False)+m[b:]
 m=m.replace('rogi.com','demo.com').replace('Rogi Creative Store (ejemplo)','Luciana Moyano (ejemplo)').replace('Rogi Creative Store.','Luciana Moyano Studio.').replace('ROGI.EJEMPLO','LUCIANA.EJEMPLO')
 shim=open(R+'_plantilla/next/shim.js').read()
 seed=r'''
-(function(){const B=window.__BK;const od=[];for(let i=1;od.length<4;i++){if(new Date(Date.now()-3*36e5+i*864e5).getUTCDay()!==0)od.push(i)}const iso=(d,hm)=>{const n=new Date(Date.now()-3*36e5+od[d-1]*864e5);return n.toISOString().slice(0,10)+'T'+hm+':00-03:00'};const PR={s1:'luciana moyano',s2:'xoana ríos',s3:'luciana moyano',s4:'xoana ríos',s5:'luciana moyano'};const add=(o)=>B.push({pro:o.product_id?PR[o.product_id]:'*',id:'seed'+B.length,created_at:new Date(Date.now()-36e5).toISOString(),...o});
+(function(){if(window.__BKSEEDED)return;const B=window.__BK;const od=[];for(let i=1;od.length<4;i++){if(new Date(Date.now()-3*36e5+i*864e5).getUTCDay()!==0)od.push(i)}const iso=(d,hm)=>{const n=new Date(Date.now()-3*36e5+od[d-1]*864e5);return n.toISOString().slice(0,10)+'T'+hm+':00-03:00'};const PR={s1:'luciana moyano',s2:'xoana ríos',s3:'luciana moyano',s4:'xoana ríos',s5:'luciana moyano'};const add=(o)=>B.push({pro:o.product_id?PR[o.product_id]:'*',id:'seed'+B.length,created_at:new Date(Date.now()-36e5).toISOString(),...o});
 add({order_id:'od1',product_id:'s1',service:'Extensiones de pestañas',starts_at:new Date(iso(1,'10:00')).toISOString(),ends_at:new Date(iso(1,'12:00')).toISOString(),status:'pendiente',pay_mode:'sena',price:20000,due:6000,customer:{n:'Ana Pérez',te:'1122334455'}});
 add({order_id:'od2',product_id:'s2',service:'Lifting de pestañas',starts_at:new Date(iso(1,'14:00')).toISOString(),ends_at:new Date(iso(1,'15:00')).toISOString(),status:'reservado',pay_mode:'total',price:15000,due:15000,customer:{n:'Sofía Gómez',te:'1133445566'}});
 add({order_id:'od3',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(iso(2,'09:00')).toISOString(),ends_at:new Date(iso(2,'09:45')).toISOString(),status:'reservado',pay_mode:'sena',price:9000,due:2700,customer:{n:'Carolina Díaz',te:'1144556677'}});
@@ -40,7 +40,7 @@ const tk=new Date(Date.now()-3*36e5).toISOString().slice(0,10),yk=new Date(Date.
 add({order_id:'od5',product_id:'s2',service:'Lifting de pestañas',starts_at:new Date(tk+'T17:00:00-03:00').toISOString(),ends_at:new Date(tk+'T18:00:00-03:00').toISOString(),status:'reservado',pay_mode:'sena',price:15000,due:4500,customer:{n:'Martina López',te:'1166778899'}});
 add({order_id:'od6',product_id:'s4',service:'Estilismo de cejas',starts_at:new Date(tk+'T09:00:00-03:00').toISOString(),ends_at:new Date(tk+'T09:45:00-03:00').toISOString(),status:'reservado',pay_mode:'total',price:9000,due:9000,customer:{n:'Julieta Ramos',te:'1177889900'}});
 add({order_id:'od7',product_id:'s1',service:'Extensiones de pestañas',starts_at:new Date(yk+'T10:00:00-03:00').toISOString(),ends_at:new Date(yk+'T12:00:00-03:00').toISOString(),status:'reservado',pay_mode:'sena',price:20000,due:6000,customer:{n:'Valentina Sosa',te:'1188990011'}});
-window.__ORD.od5={no:'999',pay:'transfer'};window.__ORD.od6={no:'994',pay:'mp'};window.__ORD.od7={no:'993',pay:'transfer'};
+window.__ORD.od5={no:'999',pay:'transfer'};setTimeout(()=>window.__bkSave&&window.__bkSave(),0);window.__ORD.od6={no:'994',pay:'mp'};window.__ORD.od7={no:'993',pay:'transfer'};
 Object.assign(window.__ORD,{od1:{no:'995',pay:'transfer'},od2:{no:'996',pay:'mp'},od3:{no:'997',pay:'transfer'},od4:{no:'998',pay:'vip'}})})();
 '''
 shim=shim.replace('return m}};','window.__seed&&0;return m}};')

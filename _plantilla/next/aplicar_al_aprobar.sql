@@ -118,3 +118,35 @@ begin
   update public.orders set wa_sent_at=now() where id=oid;
   return jsonb_build_object('ok',true,'no',v_no,'full',full_t,'due',due_t,'hold',coalesce(nullif(c->>'hold','')::numeric,24));
 end $$;
+
+-- ===== v5: horario propio de cada profesional (settings.biz.bk.pro[clave] = {own:true, days:{...}}) =====
+create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default '') returns boolean
+language plpgsql stable security definer set search_path to 'public' as $$
+declare c jsonb := public.bk_cfg(); l timestamp := p_start at time zone 'America/Argentina/Buenos_Aires';
+  le timestamp := p_end at time zone 'America/Argentina/Buenos_Aires'; d jsonb; days jsonb; px jsonb;
+  st int := greatest(5,coalesce(nullif(c->>'step','')::int,30)); fr time; t2 time; mins int;
+begin
+  if p_start < now() + make_interval(mins => (coalesce(nullif(c->>'lead','')::numeric,2)*60)::int) then return false; end if;
+  if p_start > now() + make_interval(days => coalesce(nullif(c->>'ahead','')::int,30)+1) then return false; end if;
+  if le::date <> l::date then return false; end if;
+  if c->'off' ? to_char(l::date,'YYYY-MM-DD') then return false; end if;
+  days := c->'days';
+  px := c->'pro'->coalesce(p_pro,'');
+  if coalesce(p_pro,'') not in ('','*') and px is not null and coalesce(px->>'own','false')='true' and px->'days' is not null then days := px->'days'; end if;
+  d := days->(extract(dow from l)::int::text);
+  if d is null or coalesce(d->>'on','false')<>'true' then return false; end if;
+  fr := (d->>'from')::time; t2 := (d->>'to')::time;
+  if l::time < fr or le::time > t2 then return false; end if;
+  mins := (extract(epoch from (l::time - fr))/60)::int;
+  if mins % st <> 0 then return false; end if;
+  return true;
+end $$;
+revoke all on function public.bk_slot_ok(timestamptz,timestamptz,text) from public, anon, authenticated;
+drop function if exists public.bk_slot_ok(timestamptz,timestamptz);
+-- en place_booking (versión v4 de arriba) cambiar la validación por la que mira la profesional:
+--   if not public.bk_slot_ok(s,e,public.bk_pk(pr.pro)) then raise exception 'TURNO_NO_DISPONIBLE: %',pr.name; end if;
+
+-- permisos del studio al aprobar: mensajes de pedidos y compra mínima apagados
+begin; select set_config('rogi.adm','1',true);
+update public.settings set perms = coalesce(perms,'{}'::jsonb) || '{"mensajes":false}'::jsonb where id=1;
+commit;
