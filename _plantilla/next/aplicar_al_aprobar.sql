@@ -162,3 +162,54 @@ begin
 end $$;
 revoke all on function public.bk_rest(uuid,text,numeric) from public, anon;
 grant execute on function public.bk_rest(uuid,text,numeric) to authenticated;
+
+-- ===== v7: lista de espera, ficha de clientas, Academia =====
+create table if not exists public.waitlist(id uuid primary key default gen_random_uuid(), name text not null, tel text not null, product_id uuid, service text not null default '', day date, slot text not null default 'cualquiera', status text not null default 'espera' check (status in ('espera','avisada','cerrada')), created_at timestamptz not null default now());
+alter table public.waitlist enable row level security;
+drop policy if exists wl_read on public.waitlist; create policy wl_read on public.waitlist for select to authenticated using (public.is_owner());
+create table if not exists public.clients(tel text primary key, name text not null default '', data jsonb not null default '{}'::jsonb, photos jsonb not null default '[]'::jsonb, updated_at timestamptz not null default now());
+alter table public.clients enable row level security;
+drop policy if exists cli_read on public.clients; create policy cli_read on public.clients for select to authenticated using (public.is_owner());
+create table if not exists public.aca_insc(id uuid primary key default gen_random_uuid(), course text not null, name text not null, tel text not null, email text not null default '', mode text not null check (mode in ('sena','total','aviso')), due numeric not null default 0, status text not null default 'pendiente' check (status in ('pendiente','confirmada','cancelada')), created_at timestamptz not null default now());
+alter table public.aca_insc enable row level security;
+drop policy if exists aca_read on public.aca_insc; create policy aca_read on public.aca_insc for select to authenticated using (public.is_owner());
+grant select on public.waitlist, public.clients, public.aca_insc to authenticated;
+
+create or replace function public.wl_add(p_name text, p_tel text, p_product uuid, p_day date, p_slot text) returns boolean language plpgsql security definer set search_path to 'public' as $$
+declare pr public.products%rowtype;
+begin
+  if length(trim(coalesce(p_name,'')))<2 or length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  if (select count(*) from public.waitlist where created_at>now()-interval '1 hour')>60 then raise exception 'DEMASIADOS'; end if;
+  select * into pr from public.products where id=p_product;
+  insert into public.waitlist(name,tel,product_id,service,day,slot) values(left(trim(p_name),60),left(p_tel,20),pr.id,coalesce(pr.name,''),p_day,case when p_slot in ('mañana','tarde','noche') then p_slot else 'cualquiera' end);
+  return true;
+end $$;
+create or replace function public.wl_set(p_id uuid, p_status text) returns boolean language plpgsql security definer set search_path to 'public' as $$
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if; update public.waitlist set status=p_status where id=p_id; return found; end $$;
+create or replace function public.cli_save(p_tel text, p_name text, p_data jsonb, p_photos jsonb) returns boolean language plpgsql security definer set search_path to 'public' as $$
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  insert into public.clients(tel,name,data,photos,updated_at) values(left(p_tel,20),left(coalesce(p_name,''),60),coalesce(p_data,'{}'),coalesce(p_photos,'[]'),now())
+  on conflict (tel) do update set name=excluded.name,data=excluded.data,photos=excluded.photos,updated_at=now();
+  return true; end $$;
+create or replace function public.aca_join(p_course text, p_name text, p_tel text, p_email text, p_mode text) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare c jsonb; n int; due numeric;
+begin
+  select x into c from public.settings s, jsonb_array_elements(coalesce(s.biz->'aca'->'items','[]')) x where s.id=1 and x->>'id'=p_course;
+  if c is null then raise exception 'CURSO_INEXISTENTE'; end if;
+  if p_mode not in ('sena','total','aviso') or length(trim(coalesce(p_name,'')))<2 or length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_mode<>'aviso' then
+    if coalesce(c->>'s','')<>'abierto' then raise exception 'NO_ABIERTO'; end if;
+    perform pg_advisory_xact_lock(7012);
+    select count(*) into n from public.aca_insc where course=p_course and mode<>'aviso' and status<>'cancelada';
+    if coalesce(nullif(c->>'cup','')::int,0)>0 and n>=(c->>'cup')::int then raise exception 'SIN_CUPO'; end if;
+  end if;
+  due := case p_mode when 'total' then coalesce(nullif(c->>'pr','')::numeric,0) when 'sena' then ceil(coalesce(nullif(c->>'pr','')::numeric,0)*coalesce(nullif(c->>'dep','')::numeric,0)/100) else 0 end;
+  insert into public.aca_insc(course,name,tel,email,mode,due) values(p_course,left(trim(p_name),60),left(p_tel,20),left(coalesce(p_email,''),80),p_mode,due);
+  return jsonb_build_object('ok',true,'due',due);
+end $$;
+create or replace function public.aca_set(p_id uuid, p_status text) returns boolean language plpgsql security definer set search_path to 'public' as $$
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if; update public.aca_insc set status=p_status where id=p_id; return found; end $$;
+revoke all on function public.wl_set(uuid,text), public.cli_save(text,text,jsonb,jsonb), public.aca_set(uuid,text) from public, anon;
+grant execute on function public.wl_add(text,text,uuid,date,text), public.aca_join(text,text,text,text,text) to anon, authenticated;
+grant execute on function public.wl_set(uuid,text), public.cli_save(text,text,jsonb,jsonb), public.aca_set(uuid,text) to authenticated;
+-- backup_data: sumar waitlist, clients y aca_insc (mismo formato que bookings)

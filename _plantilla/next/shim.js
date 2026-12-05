@@ -7,6 +7,12 @@ const sv=()=>LS.set('bk',{bk:BKS_,ord,vip:VIP});window.__bkSave=sv;ld();
 const fixSet=r=>{try{const o=LS.get('set');if(o&&r&&r.data){const f=x=>{if(o.biz)x.biz=o.biz;if(o.bank)x.bank=o.bank;if(o.perms)x.perms=o.perms;if(o.lim)x.product_limit=o.lim;return x};r.data=Array.isArray(r.data)?r.data.map(f):f(r.data)}}catch(e){}return r};
 const rpc0=m.rpc.bind(m);
 m.rpc=async(fn,a)=>{ld();const R=await (async()=>{
+ const X=LS.get('ext')||{wl:[],cli:{},ins:[]};const xs=()=>LS.set('ext',X);
+ if(fn==='wl_add'){const p=db.products.find(x=>x.id===a.p_product);X.wl.unshift({id:'w'+Date.now(),name:a.p_name,tel:a.p_tel,product_id:a.p_product,service:p?p.name:'',day:a.p_day,slot:a.p_slot,status:'espera',created_at:new Date().toISOString()});xs();return{data:true,error:null}}
+ if(fn==='wl_set'){const w=X.wl.find(x=>x.id===a.p_id);if(w)w.status=a.p_status;xs();return{data:true,error:null}}
+ if(fn==='cli_save'){X.cli[a.p_tel]={tel:a.p_tel,name:a.p_name,data:a.p_data,photos:a.p_photos,updated_at:new Date().toISOString()};xs();return{data:true,error:null}}
+ if(fn==='aca_join'){const c=((db.biz.aca||{}).items||[]).find(x=>x.id===a.p_course)||{pr:0,dep:0,cup:0};const n=X.ins.filter(x=>x.course===a.p_course&&x.mode!=='aviso'&&x.status!=='cancelada').length;if(a.p_mode!=='aviso'&&+c.cup>0&&n>=+c.cup)return{error:{message:'SIN_CUPO'}};const due=a.p_mode==='total'?+c.pr:a.p_mode==='sena'?Math.ceil(c.pr*(+c.dep||0)/100):0;X.ins.unshift({id:'i'+Date.now(),course:a.p_course,name:a.p_name,tel:a.p_tel,email:a.p_email,mode:a.p_mode,due,status:'pendiente',created_at:new Date().toISOString()});xs();return{data:{ok:true,due},error:null}}
+ if(fn==='aca_set'){const w=X.ins.find(x=>x.id===a.p_id);if(w)w.status=a.p_status;xs();return{data:true,error:null}}
  if(fn==='bk_busy')return{data:BKS_.filter(act).map(b=>({s:b.starts_at,e:b.ends_at,pro:b.pro||''})),error:null};
  if(fn==='vip_check'){const v=VIP.find(x=>x.token===a.p_token&&x.active);return{data:v?v.name:null,error:null}}
  if(fn==='place_booking'){if(!['sena','total','vip'].includes(a.p_mode))return{error:{message:'ELEGI_PAGO'}};
@@ -25,5 +31,6 @@ m.rpc=async(fn,a)=>{ld();const R=await (async()=>{
  return rpc0(fn,a)})();if(['place_booking','bk_set','bk_block','vip_create','vip_set','bk_rest'].includes(fn)&&!(R&&R.error))sv();if(fn==='set_perms'&&!(R&&R.error)){const o=LS.get('set')||{};o.perms=a.p_perms;LS.set('set',o)}if(fn==='set_product_limit'&&!(R&&R.error)){const o=LS.get('set')||{};o.lim=a.p_limit||a.p_n||a.n;LS.set('set',o)}return R};
 const from0=m.from.bind(m);
 m.from=t=>{if(t==='settings'){const q=from0(t),up=q.update,ms=q.maybeSingle,sg=q.single,th=q.then;if(up)q.update=function(p){const o=LS.get('set')||{};if(p&&p.biz)o.biz=p.biz;if(p&&p.bank)o.bank=p.bank;LS.set('set',o);return up.apply(this,arguments)};if(ms)q.maybeSingle=function(){return ms.apply(this,arguments).then(fixSet)};if(sg)q.single=function(){return sg.apply(this,arguments).then(fixSet)};q.then=function(a,c){return th.call(this,x=>x,c).then(fixSet).then(a,c)};return q}
+if(t==='waitlist'||t==='clients'||t==='aca_insc'){const X=LS.get('ext')||{wl:[],cli:{},ins:[]},arr=t==='waitlist'?X.wl:t==='clients'?Object.values(X.cli):X.ins,b={select:()=>b,order:()=>b,limit:()=>b,eq:()=>b,gte:()=>b,then:(a,c)=>Promise.resolve({data:arr,error:null}).then(a,c)};return b}
 if(t!=='bookings'&&t!=='vip_links')return from0(t);ld();const arr=t==='bookings'?BKS_:VIP;let rows=()=>arr.slice();const b={select:()=>b,gte:(k,v)=>{const pr=rows;rows=()=>pr().filter(r=>r[k]>=v);return b},order:()=>b,limit:()=>b,then:(a,c)=>Promise.resolve({data:rows().sort((x,y)=>t==='bookings'?(x.starts_at<y.starts_at?-1:1):0).map(r=>({...r,orders:r.order_id?ord[r.order_id]:null})),error:null}).then(a,c)};return b};
 return m}};
