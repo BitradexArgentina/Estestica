@@ -72,31 +72,6 @@ end $$;
 revoke all on function public.bk_block(timestamptz,timestamptz,text,uuid,jsonb,text) from public, anon;
 grant execute on function public.bk_block(timestamptz,timestamptz,text,uuid,jsonb,text) to authenticated;
 -- place_booking: guarda la profesional de cada servicio (se aplica con el mismo cuerpo vigente, agregando pro)
--- v5: horario de trabajo por profesional (config bk.pros[clave] = {custom, days}) validado en el servidor
-drop function if exists public.bk_slot_ok(timestamptz,timestamptz);
-create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default null)
-returns boolean language plpgsql stable security definer set search_path to 'public' as $$
-declare c jsonb := public.bk_cfg(); l timestamp := p_start at time zone 'America/Argentina/Buenos_Aires';
-  le timestamp := p_end at time zone 'America/Argentina/Buenos_Aires'; d jsonb; d2 jsonb; st int := greatest(5,coalesce(nullif(c->>'step','')::int,30));
-  fr time; t2 time; mins int;
-begin
-  if p_start < now() + make_interval(mins => (coalesce(nullif(c->>'lead','')::numeric,2)*60)::int) then return false; end if;
-  if p_start > now() + make_interval(days => coalesce(nullif(c->>'ahead','')::int,30)+1) then return false; end if;
-  if le::date <> l::date and le::time <> '00:00'::time then return false; end if;
-  if c->'off' ? to_char(l::date,'YYYY-MM-DD') then return false; end if;
-  d := c->'days'->(extract(dow from l)::int::text);
-  if d is null or coalesce(d->>'on','false')<>'true' then return false; end if;
-  fr := (d->>'from')::time; t2 := (d->>'to')::time;
-  if l::time < fr or le::time > t2 or le::date <> l::date then return false; end if;
-  mins := (extract(epoch from (l::time - fr))/60)::int;
-  if mins % st <> 0 then return false; end if;
-  if p_pro is not null and p_pro<>'' and coalesce(c->'pros'->p_pro->>'custom','false')='true' then
-    d2 := c->'pros'->p_pro->'days'->(extract(dow from l)::int::text);
-    if d2 is null or coalesce(d2->>'on','false')<>'true' then return false; end if;
-    if l::time < (d2->>'from')::time or le::time > (d2->>'to')::time then return false; end if;
-  end if;
-  return true;
-end $$;
 create or replace function public.place_booking(p_pay text, p_mode text, p_customer jsonb, p_items jsonb, p_vip text default null)
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare c jsonb := public.bk_cfg(); it jsonb; pr public.products%rowtype; s timestamptz; e timestamptz; dur int;
