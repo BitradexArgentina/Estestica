@@ -494,3 +494,27 @@ end $$;
 grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text,text), public.gc_view(text), public.aca_join(text,text,text,text,text,text) to anon, authenticated;
 revoke all on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text,text,int), public.gc_exp(uuid,int) from public, anon;
 grant execute on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text,text,int), public.gc_exp(uuid,int) to authenticated;
+
+-- ===================== v10: costo de la gift card impresa + academia con galería =====================
+-- (la galería de cada curso se guarda en settings.biz.aca.items[].imgs; las fotos van al bucket media/academia/<curso>/)
+alter table public.gift_cards add column if not exists charge numeric;
+drop function if exists public.gc_buy(text,uuid,numeric,text,text,text,text,text,text,text);
+create or replace function public.gc_buy(p_kind text, p_product uuid, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text, p_pay text, p_course text default null, p_charge numeric default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare cf jsonb := public.gc_cfg(); r jsonb; fc numeric := 0;
+begin
+  if not public.gc_on() then raise exception 'DESACTIVADAS'; end if;
+  if p_pay not in ('transfer','mp') or (p_pay='mp' and not public.perm_on('mp')) then raise exception 'DATOS_INVALIDOS'; end if;
+  if length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  if length(coalesce(p_msg,''))>60 or length(coalesce(p_de,''))>22 or length(coalesce(p_para,''))>22 then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_fmt='fisica' and coalesce((cf->>'fis')::boolean,true)=false then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind in ('servicio','curso') and coalesce((cf->>'svc')::boolean,true)=false then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind='monto' and not (round(p_amount) in (select jsonb_array_elements_text(coalesce(cf->'montos','[15000,25000,40000]'))::numeric)
+     or (coalesce((cf->>'libre')::boolean,true) and round(p_amount)>=coalesce(nullif(cf->>'min','')::numeric,10000))) then raise exception 'MONTO'; end if;
+  r := public.gc_new_(p_kind,p_product,p_course,p_amount,p_de,p_para,p_msg,p_tel,p_fmt,p_pay,false);
+  if p_fmt='fisica' then fc := greatest(0,round(coalesce(nullif(cf->>'fisCost','')::numeric,2000))); end if;
+  update public.gift_cards set charge=amount+fc where code=r->>'code';
+  return r||jsonb_build_object('charge',(r->>'amount')::numeric+fc);
+end $$;
+grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text,text,numeric) to anon, authenticated;
+-- Reseñas: el studio todavía no tiene ficha en Google Maps. Cuando la tenga, cargar el link de reseñas en Negocio → Página del studio → Reseñas.
