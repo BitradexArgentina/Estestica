@@ -1,0 +1,23 @@
+window.supabase={createClient:()=>{const m=mockSb();const BKS_=window.__BK=[],VIP=window.__VIP=[{token:'TOKENPRUEBA123',name:'Clienta Fiel',active:true,uses:0,created_at:new Date().toISOString()}];let no=1000;const ord={};window.__ORD=ord;
+const act=b=>['pendiente','reservado','bloqueado'].includes(b.status);
+const overl=(s,e,skip)=>BKS_.some(b=>b!==skip&&act(b)&&Date.parse(b.starts_at)<e&&Date.parse(b.ends_at)>s);
+const rpc0=m.rpc.bind(m);
+m.rpc=async(fn,a)=>{
+ if(fn==='bk_busy')return{data:BKS_.filter(act).map(b=>({s:b.starts_at,e:b.ends_at})),error:null};
+ if(fn==='vip_check'){const v=VIP.find(x=>x.token===a.p_token&&x.active);return{data:v?v.name:null,error:null}}
+ if(fn==='place_booking'){if(!['sena','total','vip'].includes(a.p_mode))return{error:{message:'ELEGI_PAGO'}};
+  if(a.p_mode==='vip'&&!VIP.find(x=>x.token===a.p_vip&&x.active))return{error:{message:'LINK_INVALIDO'}};
+  const c=db.biz.bk,dep=+c.dep;let full=0,due=0;const tmp=[],oid='ord'+(no+1);
+  for(const it of a.p_items){const p=db.products.find(x=>x.id===it.id);const s=Date.parse(it.s),e=s+(+c.dur[p.id]||60)*6e4;
+   if(overl(s,e)||tmp.some(b=>Date.parse(b.starts_at)<e&&Date.parse(b.ends_at)>s))return{error:{message:'TURNO_OCUPADO: '+p.name}};
+   const d=a.p_mode==='total'?p.price:a.p_mode==='sena'?Math.ceil(p.price*dep/100):0;full+=p.price;due+=d;
+   tmp.push({id:'b'+Math.random().toString(36).slice(2),order_id:oid,product_id:p.id,service:p.name,starts_at:new Date(s).toISOString(),ends_at:new Date(e).toISOString(),status:'pendiente',pay_mode:a.p_mode,price:p.price,due:d,customer:{n:a.p_customer.n+' '+a.p_customer.a,te:a.p_customer.te,em:a.p_customer.em},created_at:new Date().toISOString()})}
+  no++;ord[oid]={no:String(no),pay:a.p_mode==='vip'?'vip':a.p_pay};BKS_.push(...tmp);window.__LASTPB=a;return{data:{ok:true,no:String(no),full,due,hold:+c.hold},error:null}}
+ if(fn==='bk_set'){const b=BKS_.find(x=>x.id===a.p_id);if(!b)return{data:false,error:null};if(['pendiente','reservado'].includes(a.p_status)&&!act(b)&&overl(Date.parse(b.starts_at),Date.parse(b.ends_at),b))return{error:{message:'TURNO_OCUPADO'}};b.status=a.p_status;return{data:true,error:null}}
+ if(fn==='bk_block'){const s=Date.parse(a.p_start),e=Date.parse(a.p_end);if(overl(s,e))return{error:{message:'TURNO_OCUPADO'}};BKS_.push({id:'k'+Date.now(),service:'Horario bloqueado',starts_at:new Date(s).toISOString(),ends_at:new Date(e).toISOString(),status:'bloqueado',pay_mode:'bloqueo',price:0,due:0,customer:{},note:a.p_note,created_at:new Date().toISOString()});return{data:'x',error:null}}
+ if(fn==='vip_create'){const t='T'+Math.random().toString(36).slice(2,14);VIP.unshift({token:t,name:a.p_name,active:true,uses:0,created_at:new Date().toISOString()});return{data:t,error:null}}
+ if(fn==='vip_set'){const i=VIP.findIndex(x=>x.token===a.p_token);if(i<0)return{data:false,error:null};if(a.p_active===null)VIP.splice(i,1);else VIP[i].active=a.p_active;return{data:true,error:null}}
+ return rpc0(fn,a)};
+const from0=m.from.bind(m);
+m.from=t=>{if(t!=='bookings'&&t!=='vip_links')return from0(t);const arr=t==='bookings'?BKS_:VIP;let rows=()=>arr.slice();const b={select:()=>b,gte:(k,v)=>{const pr=rows;rows=()=>pr().filter(r=>r[k]>=v);return b},order:()=>b,limit:()=>b,then:(a,c)=>Promise.resolve({data:rows().sort((x,y)=>t==='bookings'?(x.starts_at<y.starts_at?-1:1):0).map(r=>({...r,orders:r.order_id?ord[r.order_id]:null})),error:null}).then(a,c)};return b};
+return m}};
