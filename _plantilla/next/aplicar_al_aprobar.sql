@@ -382,7 +382,7 @@ begin
   end loop;
   v_no := nextval('public.orders_no_seq')::text;
   if g.id is not null then
-    G := least(g.balance, full_t); R := full_t - G;
+    G := least(full_t, greatest(g.balance, case when g.kind='servicio' then coalesce((select max(price) from public.bookings where order_id=oid and product_id=g.product_id),0) else 0 end)); R := full_t - G;
     if p_mode='gift' and R>0 then raise exception 'GIFT_NO_ALCANZA'; end if;
     due_t := case p_mode when 'total' then R when 'sena' then ceil(R*pct/100) else 0 end;
     left_g := G; left_d := due_t;
@@ -390,7 +390,7 @@ begin
       update public.bookings set gc=g.code, gca=least(left_g,b.price), due=least(left_d, b.price-least(left_g,b.price)) where id=b.id;
       left_d := left_d - least(left_d, b.price-least(left_g,b.price)); left_g := left_g - least(left_g,b.price);
     end loop;
-    update public.gift_cards set balance=balance-G, uses=uses||jsonb_build_array(jsonb_build_object('a',G,'no',v_no,'at',now())) where id=g.id;
+    update public.gift_cards set balance=greatest(0,balance-G), uses=uses||jsonb_build_array(jsonb_build_object('a',G,'no',v_no,'at',now())) where id=g.id;
   end if;
   update public.orders set no=v_no, total=due_t, items=lines,
     customer=p_customer||jsonb_build_object('bk',jsonb_build_object('mode',p_mode,'full',full_t,'due',due_t,'vip',vipname,'gc',g.code,'gca',G))
@@ -404,3 +404,93 @@ revoke all on function public.gc_admin_new(text,uuid,numeric,text,text,text,text
 grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text), public.gc_view(text) to anon, authenticated;
 grant execute on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text), public.gc_set(uuid,text), public.gc_use(text,numeric,text) to authenticated;
 -- TODO al aprobar: verificar check de orders.total (>=0 ya aplicado), sumar gift_cards a backup_data, push de nueva gift card (trigger en gift_cards → notify-order kind 'gift')
+
+-- ===================== v9: gift card de cursos, vencimiento por tarjeta, servicio regalado cubre el servicio =====================
+alter table public.gift_cards drop constraint if exists gift_cards_kind_check;
+alter table public.gift_cards add constraint gift_cards_kind_check check (kind in ('monto','servicio','curso'));
+alter table public.gift_cards add column if not exists course text;
+alter table public.aca_insc add column if not exists gc text, add column if not exists gca numeric not null default 0;
+alter table public.aca_insc drop constraint if exists aca_insc_mode_check;
+
+drop function if exists public.gc_new_(text,uuid,numeric,text,text,text,text,text,text,boolean);
+create or replace function public.gc_new_(p_kind text, p_product uuid, p_course text, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text, p_pay text, p_active boolean, p_days int default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare pr public.products%rowtype; cu jsonb; amt numeric := round(coalesce(p_amount,0)); nm text := ''; g public.gift_cards%rowtype;
+  dias int := coalesce(p_days, nullif(public.gc_cfg()->>'dias','')::int, 180);
+begin
+  if p_kind not in ('monto','servicio','curso') or p_fmt not in ('digital','fisica') then raise exception 'DATOS_INVALIDOS'; end if;
+  if length(trim(coalesce(p_de,'')))<1 or length(trim(coalesce(p_para,'')))<1 then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind='servicio' then select * into pr from public.products where id=p_product and active; if not found or pr.price<=0 then raise exception 'MONTO'; end if; amt := pr.price; nm := pr.name; end if;
+  if p_kind='curso' then
+    select x into cu from public.settings s, jsonb_array_elements(coalesce(s.biz->'aca'->'items','[]')) x where s.id=1 and x->>'id'=p_course;
+    if cu is null or coalesce(nullif(cu->>'pr','')::numeric,0)<=0 then raise exception 'MONTO'; end if; amt := (cu->>'pr')::numeric; nm := cu->>'t';
+  end if;
+  if amt<=0 or amt>5000000 then raise exception 'MONTO'; end if;
+  insert into public.gift_cards(code,kind,product_id,course,svc,amount,balance,de,para,msg,tel,fmt,pay,status,active_at,expires_at)
+  values(public.gc_code(),p_kind,pr.id,case when p_kind='curso' then p_course end,coalesce(nm,''),amt,amt,left(trim(p_de),40),left(trim(p_para),40),left(coalesce(p_msg,''),90),left(coalesce(p_tel,''),30),p_fmt,p_pay,
+         case when p_active then 'activa' else 'pendiente' end, case when p_active then now() end, case when p_active and dias>0 then now()+make_interval(days=>dias) end)
+  returning * into g;
+  return jsonb_build_object('code',g.code,'amount',g.amount,'expires_at',g.expires_at);
+end $$;
+revoke all on function public.gc_new_(text,uuid,text,numeric,text,text,text,text,text,text,boolean,int) from public, anon, authenticated;
+
+drop function if exists public.gc_buy(text,uuid,numeric,text,text,text,text,text,text);
+create or replace function public.gc_buy(p_kind text, p_product uuid, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text, p_pay text, p_course text default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare cf jsonb := public.gc_cfg();
+begin
+  if not public.gc_on() then raise exception 'DESACTIVADAS'; end if;
+  if p_pay not in ('transfer','mp') or (p_pay='mp' and not public.perm_on('mp')) then raise exception 'DATOS_INVALIDOS'; end if;
+  if length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_fmt='fisica' and coalesce((cf->>'fis')::boolean,true)=false then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind in ('servicio','curso') and coalesce((cf->>'svc')::boolean,true)=false then raise exception 'DATOS_INVALIDOS'; end if;
+  if p_kind='monto' and not (round(p_amount) in (select jsonb_array_elements_text(coalesce(cf->'montos','[15000,25000,40000]'))::numeric)
+     or (coalesce((cf->>'libre')::boolean,true) and round(p_amount)>=coalesce(nullif(cf->>'min','')::numeric,10000))) then raise exception 'MONTO'; end if;
+  return public.gc_new_(p_kind,p_product,p_course,p_amount,p_de,p_para,p_msg,p_tel,p_fmt,p_pay,false);
+end $$;
+drop function if exists public.gc_admin_new(text,uuid,numeric,text,text,text,text,text);
+create or replace function public.gc_admin_new(p_kind text, p_product uuid, p_amount numeric, p_de text, p_para text, p_msg text, p_tel text, p_fmt text, p_course text default null, p_days int default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if; return public.gc_new_(p_kind,p_product,p_course,p_amount,p_de,p_para,p_msg,p_tel,p_fmt,'studio',true,greatest(0,coalesce(p_days,0))); end $$;
+
+create or replace function public.gc_view(p_code text) returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object('code',code,'kind',kind,'svc',svc,'product_id',product_id,'course',course,'amount',amount,'balance',balance,'de',de,'para',para,'msg',msg,'fmt',fmt,'expires_at',expires_at,
+    'status',case when status='activa' and expires_at is not null and expires_at<now() then 'vencida' else status end)
+  from public.gift_cards where code=upper(trim(p_code)) $$;
+
+create or replace function public.gc_exp(p_id uuid, p_days int) returns boolean language plpgsql security definer set search_path to 'public' as $$
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  update public.gift_cards set expires_at=case when coalesce(p_days,0)>0 then now()+make_interval(days=>p_days) end where id=p_id; return found; end $$;
+
+-- place_booking: un servicio regalado cubre ese servicio completo (aunque haya cambiado el precio)
+-- (ya aplicado arriba en place_booking FINAL)
+
+-- aca_join con gift card
+drop function if exists public.aca_join(text,text,text,text,text);
+create or replace function public.aca_join(p_course text, p_name text, p_tel text, p_email text, p_mode text, p_gc text default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare c jsonb; n int; due numeric; pr numeric; dep numeric; g public.gift_cards%rowtype; G numeric := 0;
+begin
+  select x into c from public.settings s, jsonb_array_elements(coalesce(s.biz->'aca'->'items','[]')) x where s.id=1 and x->>'id'=p_course;
+  if c is null then raise exception 'CURSO_INEXISTENTE'; end if;
+  if p_mode not in ('sena','total','aviso','gift') or length(trim(coalesce(p_name,'')))<2 or length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  pr := coalesce(nullif(c->>'pr','')::numeric,0); dep := coalesce(nullif(c->>'dep','')::numeric,0);
+  if p_mode<>'aviso' then
+    if coalesce(c->>'s','')<>'abierto' then raise exception 'NO_ABIERTO'; end if;
+    perform pg_advisory_xact_lock(7012);
+    select count(*) into n from public.aca_insc where course=p_course and mode<>'aviso' and status<>'cancelada';
+    if coalesce(nullif(c->>'cup','')::int,0)>0 and n>=(c->>'cup')::int then raise exception 'SIN_CUPO'; end if;
+    if p_gc is not null then
+      select * into g from public.gift_cards where code=upper(trim(p_gc)) for update;
+      if not found or g.status<>'activa' or g.balance<=0 or (g.expires_at is not null and g.expires_at<now()) then raise exception 'GIFT_INVALIDA'; end if;
+      G := least(pr, case when g.kind='curso' and g.course=p_course then pr else g.balance end);
+    end if;
+  end if;
+  if p_mode='gift' and G<pr then raise exception 'GIFT_INVALIDA'; end if;
+  due := case p_mode when 'total' then pr-G when 'sena' then ceil((pr-G)*dep/100) else 0 end;
+  insert into public.aca_insc(course,name,tel,email,mode,due,gc,gca) values(p_course,left(trim(p_name),60),left(p_tel,20),left(coalesce(p_email,''),80),p_mode,due,g.code,G);
+  if G>0 then update public.gift_cards set balance=greatest(0,balance-G), uses=uses||jsonb_build_array(jsonb_build_object('a',G,'note','Academia: '||coalesce(c->>'t',''),'at',now())) where id=g.id; end if;
+  return jsonb_build_object('ok',true,'due',due);
+end $$;
+grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text,text), public.gc_view(text), public.aca_join(text,text,text,text,text,text) to anon, authenticated;
+revoke all on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text,text,int), public.gc_exp(uuid,int) from public, anon;
+grant execute on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text,text,int), public.gc_exp(uuid,int) to authenticated;
