@@ -518,3 +518,6 @@ begin
 end $$;
 grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text,text,numeric) to anon, authenticated;
 -- Reseñas: el studio todavía no tiene ficha en Google Maps. Cuando la tenga, cargar el link de reseñas en Negocio → Página del studio → Reseñas.
+-- ===================== v11 (archivos, no SQL) =====================
+-- Íconos nuevos con el logo de letras: lm2-icon-512.png, lm2-icon-192.png, lm2-icon-maskable.png, lm2-apple.png, lm2-favicon.png, lm2-badge.png, manifest2.webmanifest.
+-- Al aprobar: en sw.js cambiar icon:'icon.png',badge:'badge.png' por icon:'lm2-icon-192.png',badge:'lm2-badge.png'.
