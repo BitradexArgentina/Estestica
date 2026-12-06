@@ -1,3 +1,4 @@
+-- APLICADO EN LA REAL el 2026-12-06 05:15 (migración studio_v918_cambios_limitados). El bloque v9.18 de abajo ya está aplicado.
 -- PENDIENTE (demo v9.18): la clienta puede cambiar su turno hasta N veces (bk.self.mx, 0 = sin límite, por defecto 1)
 alter table public.bookings add column if not exists moves int not null default 0;
 update public.bookings set moves=1 where moved_at is not null and moves=0;

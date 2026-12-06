@@ -3679,7 +3679,7 @@ try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(
 /* ==== v10: descargar la gift card como imagen (para imprimir fácil) ==== */
 async function gcPng(g,ret){if(!g)return;toast('Preparando la imagen…');
  const bg=new Image();bg.src='img/gc-card.webp';try{await Promise.all([bg.decode(),document.fonts.load('80px "Great Vibes"'),document.fonts.load('700 60px Poppins'),document.fonts.load('600 60px Poppins'),document.fonts.load('italic 500 40px Poppins')])}catch(e){}
- const W=3100,H=2028,k=W/100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const W=2400,H=1570,k=W/100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
  x.save();const r=4.2*k;x.beginPath();x.moveTo(r,0);x.arcTo(W,0,W,H,r);x.arcTo(W,H,0,H,r);x.arcTo(0,H,0,0,r);x.arcTo(0,0,W,0,r);x.closePath();x.clip();x.drawImage(bg,0,0,W,H);x.restore();
  x.fillStyle='#fff';x.textBaseline='alphabetic';
  const fit=(t,font,size,maxW)=>{let s=size;x.font=font.replace('S',s*k+'px');while(x.measureText(t).width>maxW&&s>.5){s*=.95;x.font=font.replace('S',s*k+'px')}return s};
@@ -3703,9 +3703,9 @@ async function gcPng(g,ret){if(!g)return;toast('Preparando la imagen…');
   let L=g.msg?lines(fs):[];const sig=g.de?(g.msg?'':'De ')+g.de:'';const hh=f=>(g.msg?lines(f).length*f*1.28*k:0)+(sig?f*1.75*k*1.15:0);while(hh(fs)>bh&&fs>.8)fs*=.95;L=g.msg?lines(fs):[];
   let y=by+(bh-hh(fs))/2;x.fillStyle='#f6eaff';x.font='italic 500 '+fs*k+'px Poppins';L.forEach(l=>{y+=fs*1.28*k;x.fillText(l,ccx,y-fs*.3*k)});
   if(sig){glow(1);x.fillStyle='#fff';let sf=fs*1.75;x.font=sf*k+'px "Great Vibes"';while(x.measureText(sig).width>bw&&sf>.8){sf*=.95;x.font=sf*k+'px "Great Vibes"'}y+=sf*1.15*k;x.fillText(sig,ccx,y-sf*.25*k);glow(0)}}
- const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(ret)return blob;
- const name='Gift card '+String(g.code||'')+' - '+String(g.para||'').replace(/[^\p{L}\p{N} ]/gu,'')+'.png',url=URL.createObjectURL(blob);
- try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:'Gift card'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));if(ret)return blob;
+ const name='Gift card '+String(g.code||'')+' - '+String(g.para||'').replace(/[^\p{L}\p{N} ]/gu,'')+'.jpg',url=URL.createObjectURL(blob);
+ try{const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:'Gift card'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Gift card descargada ✓ La encontrás en Descargas, lista para imprimir.')}
 /* ==== v10: Academia premium (encabezado, tarjetas con galería) + galería editable en el panel ==== */
 const ACI={lap:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',clk:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lay:'<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>',usr:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',arr:'<path d="m9 6 6 6-6 6"/>',cap:'<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',shr:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'};

@@ -1518,6 +1518,99 @@ body:not(.adm) .lmaura-off,body:not(.adm) .pcd .tag:not(.d){animation:wig 4.5s i
 .wafab::before{content:'';position:absolute;inset:0;border-radius:50%;background:#25d366;opacity:.55;z-index:-1;animation:wapls 2.2s ease-out infinite;pointer-events:none}
 @keyframes wapls{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.45);opacity:0}}
 body.ovo .wafab::before{animation-play-state:paused}
+/* ===== v27 panel ordenado (celular y PC) ===== */
+body.adm .am{display:flex;flex-direction:column}
+body.adm .am>.ah{order:0}body.adm .am>.aw{order:1}body.adm .am>.atw{order:2}body.adm .am>.aq{order:3}body.adm #avc{order:4}body.adm #o3box{order:5}body.adm #am{order:6}body.adm #tb{order:7}
+body.pv-sec #avc,body.pv-sec #o3box,body.pv-sec .am>.aq{display:none!important}
+body.pv-ini #tb,body.pv-ini #am{display:none!important}
+body[data-pv="Productos"] #am{display:none!important}
+body[data-pv="Estadísticas"] #tb{display:none!important}
+/* encabezado de cada sección */
+#sech{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+.schb{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:600 15px Poppins,sans-serif;cursor:pointer}
+.schm{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 30%,transparent),rgba(255,255,255,.03));border:1.5px solid color-mix(in srgb,var(--sc) 60%,transparent)}
+.scti{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 55%,#000));box-shadow:0 6px 18px color-mix(in srgb,var(--sc) 40%,transparent)}
+.sctt{display:flex;flex-direction:column;min-width:0;text-align:left}
+.sctt b{font:700 20px Poppins,sans-serif;color:#fff;line-height:1.2}
+.sctt small{font:500 13.5px Poppins,sans-serif;color:rgba(255,255,255,.78);line-height:1.3;margin-top:2px}
+/* mosaico de secciones */
+.scg{margin:4px 0 16px}
+.sch3{font:700 13px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);margin:16px 2px 10px}
+.scw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sct{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--sc) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 22%,transparent),rgba(255,255,255,.03));color:#fff;cursor:pointer;min-height:132px;text-align:left}
+.sct .scti{width:48px;height:48px;border-radius:14px}
+.sct .sctt b{font-size:16.5px}.sct .sctt small{font-size:12.5px}
+.sct:active{transform:scale(.97)}
+.sctn{position:absolute;top:10px;right:10px;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:#ef4444;color:#fff;font:700 14px Poppins,sans-serif;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.schub .schh{margin:6px 0 0;font:700 22px Poppins,sans-serif}
+/* campana de novedades */
+.avbell{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.avbell em,.nav2 .nvb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font:700 11.5px Poppins,sans-serif;font-style:normal;display:grid;place-items:center}
+.avbell em:empty{display:none}
+/* novedades en Inicio */
+.avnone{display:flex;align-items:center;gap:10px;padding:14px 16px!important;animation:none!important}
+.avnone b{font:600 15px Poppins,sans-serif}
+.avc .avh b{font-size:18px}
+.avc .avver,.avc .avok{min-height:38px;padding:0 14px;font-size:14px}
+/* barra de abajo más grande y clara */
+body.adm .nav2{padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important}
+body.adm .nav2 button{position:relative;height:auto!important;min-height:54px;font-size:12px!important;line-height:14px!important;gap:3px!important;padding:6px 2px!important;border-radius:16px!important}
+body.adm .nav2 button svg{width:24px!important;height:24px!important}
+body.adm .am{padding-bottom:92px}
+/* Turnos: pestañas internas como botones grandes */
+.bkv{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important;overflow:visible!important;margin:0 0 14px!important;padding:0!important}
+.bkv button{flex-direction:column;justify-content:center;gap:4px!important;min-height:64px;padding:8px 4px!important;border-radius:16px!important;font-size:13px!important;line-height:1.15;text-align:center;white-space:normal}
+.bkv button svg{width:22px;height:22px}
+.bkn{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+.bkn>*{min-width:0}
+.bkn small{font-size:11.5px!important;line-height:1.2}
+.bkn .bkcx b{color:#fda4af}
+.bkfl{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+.bkfl button{min-height:44px;border-radius:14px!important;font-size:14px!important;font-weight:600;white-space:normal;line-height:1.2}
+.bkav button{min-height:42px}
+.bkac{flex-wrap:wrap!important;overflow:visible!important}
+.bkac>*{flex:1 1 auto;justify-content:center;min-height:40px}
+.cxfl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.4);margin:0 0 10px;font-size:14px}
+.cxfl button{flex:none;border:0;background:none;color:#fff;font:700 14px Poppins,sans-serif;cursor:pointer;white-space:nowrap}
+/* cambio de turno una sola vez */
+.mv1{margin-bottom:10px}
+.bkcr{flex-wrap:wrap!important;overflow:visible!important}
+@media(max-width:760px){body.adm .am>.aw{flex-direction:column;align-items:stretch;gap:4px!important}body.adm .aw .bag{order:-1;width:min(250px,70vw)!important;height:auto!important;aspect-ratio:auto!important;margin:0 auto -4px!important}body.adm .aw h1{text-align:center}body.adm .aw .awt>p{text-align:center}body.adm .awr{justify-content:center}}
+@media(max-width:760px){body.adm .ah .at .sub,body.adm .ah .at .sep{display:none!important}}
+.bkfl>*{margin:0!important}
+@media(min-width:1100px){.bkfl{grid-template-columns:repeat(4,1fr)}}
+.atw .atabs button{position:relative}
+.atn{position:absolute;top:-5px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font:700 11.5px Poppins,sans-serif;font-style:normal;display:grid;place-items:center}
+.atw .atabs{padding-top:6px}
+/* frase del día: cálida y con energía */
+body.adm .am>.aq{position:relative;overflow:hidden;border-radius:24px!important;padding:16px 12px 14px!important;margin:4px 0 14px!important;background:linear-gradient(135deg,rgba(255,163,82,.30),rgba(236,72,153,.30) 48%,rgba(168,85,247,.34))!important;border:1.5px solid rgba(255,196,140,.5)!important;box-shadow:0 10px 30px rgba(236,72,153,.22)!important;flex-wrap:wrap}
+.aq .aqh{flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;font:700 12.5px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffe4c4;margin:0 0 6px}
+.aq .qb svg{color:#ffd28a;filter:drop-shadow(0 0 10px rgba(255,190,90,.7))}
+.aq #qt{font-family:'Cormorant Garamond',Georgia,serif!important;font-style:italic;font-weight:600;font-size:23px!important;line-height:1.22!important;color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.aq .qa{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important}
+.aq .qd i.on{background:#ffd28a!important}
+.aqs{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3d6;box-shadow:0 0 10px #ffd28a;pointer-events:none;opacity:0;animation:aqtw 3.6s ease-in-out infinite}
+.aqs.a{top:14px;left:12%}.aqs.b{top:12px;right:14%;animation-delay:1.2s}.aqs.c{bottom:14px;left:46%;animation-delay:2.4s}
+@keyframes aqtw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+body.ovo .aqs{animation-play-state:paused}
+.bkch.dl{background:linear-gradient(135deg,var(--pk),var(--pu))!important;color:#fff!important;border-color:transparent!important;font-weight:700}
+.gcdl{margin:10px 0 4px}
+/* ===== v29: grupos de la botonera de Turnos ===== */
+.bkgrp{position:relative;border-radius:22px;padding:12px 12px 12px;margin:0 0 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--pk) 9%,rgba(255,255,255,.03)),rgba(255,255,255,.015));border:1px solid color-mix(in srgb,var(--pk) 22%,rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.bkgrp::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pk) 70%,transparent),transparent)}
+.bkgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;min-height:30px}
+.bkgh>b{display:flex;align-items:center;gap:7px;font:700 12.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--pk) 55%,#fff)}
+.bkgh>b svg{flex:none;opacity:.9}
+.bkgrp .bkv,.bkgrp .bkn,.bkgrp .bkfl{margin:0!important}
+/* Lista / Semana: interruptor chico en el título del grupo */
+.bkgh .bkav{flex:none;display:flex;gap:0!important;margin:0!important;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12)}
+.bkgh .bkav button{flex:none!important;min-height:32px!important;padding:0 12px!important;border:0!important;border-radius:999px!important;font-size:13px!important;background:transparent!important;white-space:nowrap}
+.bkgh .bkav button.on{background:linear-gradient(135deg,var(--pk),color-mix(in srgb,var(--pk) 60%,var(--pu,#7c3aed)))!important;color:#fff!important;box-shadow:0 2px 10px color-mix(in srgb,var(--pk) 40%,transparent)}
+.bkg1 .bkv button:not(.on){background:rgba(0,0,0,.18)}
+.bkg3 .bkfl button:not(.on){background:rgba(0,0,0,.18)}
+@media(max-width:380px){.bkgh>b{font-size:11.5px;letter-spacing:.06em}.bkgh .bkav button{padding:0 9px!important;font-size:12px!important}}
+@media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
 <template id="spt"><div id="spl" aria-hidden="true"><div class="sp-bg"></div><div class="sp-beams"></div>
 <div class="sp-wv"><svg viewBox="0 0 400 400" fill="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c13cff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><g stroke="url(#spg)" stroke-width="1.1"><ellipse cx="200" cy="200" rx="190" ry="118" transform="rotate(-24 200 200)" opacity=".75"/><ellipse cx="200" cy="200" rx="176" ry="96" transform="rotate(-24 200 200)" opacity=".4"/><ellipse cx="200" cy="200" rx="150" ry="150" opacity=".25"/></g></svg><svg viewBox="0 0 400 400" fill="none"><g stroke="url(#spg)" stroke-width="1"><ellipse cx="200" cy="200" rx="188" ry="108" transform="rotate(34 200 200)" opacity=".6"/><ellipse cx="200" cy="200" rx="170" ry="84" transform="rotate(34 200 200)" opacity=".35"/></g></svg></div>
@@ -3491,7 +3584,7 @@ d.style.cssText='display:block;position:fixed;left:-10000px;top:0;width:624px';g
 let GCL=[];
 async function gcLoad(){try{const r=await sb.from('gift_cards').select('*').order('created_at',{ascending:false}).limit(500);GCL=r.data||[]}catch(e){GCL=[]}}
 async function gcTab(){const tb=$('#tb');if(!tb||tab!=='Gift cards')return;await gcLoad();if(tab!=='Gift cards')return;const c=GCC(),on=MOD('gc'),pend=GCL.filter(g=>gcSt(g)==='pendiente'),act=GCL.filter(g=>gcSt(g)==='activa'),old=GCL.filter(g=>!['pendiente','activa'].includes(gcSt(g))),saldo=act.reduce((a,g)=>a+(+g.balance||0),0);
-const it=g=>{const s=gcSt(g),sv=gcGift(g);return`<div class="bkit${s==='activa'?' ok':s==='pendiente'?' w':' x'}" id="gci-${g.id}"><div class="bkit1"><div class="bkit2"><b onclick="gcDet('${esc(g.code)}')" style="cursor:pointer">🎁 ${esc(g.para)} <small>de ${esc(g.de)} · ver detalle ›</small></b><span>${sv?(g.kind==='curso'?'🎓 ':'💅 ')+esc(g.svc)+' · ':''}${s==='activa'&&+g.balance!==+g.amount?'Saldo '+$$(+g.balance)+' de '+$$(+g.amount):$$(+g.amount)} · <code>${esc(g.code)}</code></span><small>${g.fmt==='fisica'?'🎀 Impresa':'📲 Digital'} · ${g.pay==='studio'?'Vendida en el studio':g.pay==='mp'?'Mercado Pago':'Transferencia'}${+g.charge>+g.amount?' · cobrado '+$$(+g.charge)+' (con impresa)':''} · ${(GCS[s]||[''])[0]}${s==='activa'&&g.expires_at?' · vence '+gcFD(g.expires_at):''}</small>${(g.uses||[]).length?`<small>Usos: ${(g.uses||[]).map(u=>$$(+u.a)+(u.no?' (reserva #'+esc(u.no)+')':u.note?' ('+esc(u.note)+')':'')).join(' · ')}</small>`:''}</div></div><div class="bkcr">${s==='pendiente'?`<button class="bkch ok" onclick="gcSet('${g.id}','activa')">✓ Pago recibido</button><a class="bkch" href="${bkWa(g.tel,'¡Hola '+String(g.de||'').split(' ')[0]+'! 💜 Recibimos tu pedido de gift card para '+g.para+'.')}" target="_blank" rel="noopener">WhatsApp</a><button class="bkch x" onclick="gcSet('${g.id}','anulada')">Anular</button>`:s==='activa'?`<a class="bkch ok" href="${bkWa(g.tel,gcMsgSend(g))}" target="_blank" rel="noopener">📲 Enviar</a><button class="bkch" onclick="gcPrint(GCL.find(x=>x.id==='${g.id}'))">🖨️ Imprimir</button><button class="bkch w" onclick="gcUseOv('${esc(g.code)}')">🎟️ Descontar</button><button class="bkch" onclick="gcExpOv('${g.id}')">📅 Vence</button><button class="bkch x" onclick="gcSet('${g.id}','anulada')">Anular</button>`:''}</div></div>`};
+const it=g=>{const s=gcSt(g),sv=gcGift(g);return`<div class="bkit${s==='activa'?' ok':s==='pendiente'?' w':' x'}" id="gci-${g.id}"><div class="bkit1"><div class="bkit2"><b onclick="gcDet('${esc(g.code)}')" style="cursor:pointer">🎁 ${esc(g.para)} <small>de ${esc(g.de)} · ver detalle ›</small></b><span>${sv?(g.kind==='curso'?'🎓 ':'💅 ')+esc(g.svc)+' · ':''}${s==='activa'&&+g.balance!==+g.amount?'Saldo '+$$(+g.balance)+' de '+$$(+g.amount):$$(+g.amount)} · <code>${esc(g.code)}</code></span><small>${g.fmt==='fisica'?'🎀 Impresa':'📲 Digital'} · ${g.pay==='studio'?'Vendida en el studio':g.pay==='mp'?'Mercado Pago':'Transferencia'}${+g.charge>+g.amount?' · cobrado '+$$(+g.charge)+' (con impresa)':''} · ${(GCS[s]||[''])[0]}${s==='activa'&&g.expires_at?' · vence '+gcFD(g.expires_at):''}</small>${(g.uses||[]).length?`<small>Usos: ${(g.uses||[]).map(u=>$$(+u.a)+(u.no?' (reserva #'+esc(u.no)+')':u.note?' ('+esc(u.note)+')':'')).join(' · ')}</small>`:''}</div></div><div class="bkcr">${s==='pendiente'?`<button class="bkch ok" onclick="gcSet('${g.id}','activa')">✓ Pago recibido</button><a class="bkch" href="${bkWa(g.tel,'¡Hola '+String(g.de||'').split(' ')[0]+'! 💜 Recibimos tu pedido de gift card para '+g.para+'.')}" target="_blank" rel="noopener">WhatsApp</a><button class="bkch x" onclick="gcSet('${g.id}','anulada')">Anular</button>`:s==='activa'?`<a class="bkch ok" href="${bkWa(g.tel,gcMsgSend(g))}" target="_blank" rel="noopener">📲 Enviar</a><button class="bkch dl" onclick="gcPng(GCL.find(x=>x.id==='${g.id}'))">⬇️ Descargar</button><button class="bkch" onclick="gcPrint(GCL.find(x=>x.id==='${g.id}'))">🖨️ Imprimir</button><button class="bkch w" onclick="gcUseOv('${esc(g.code)}')">🎟️ Descontar</button><button class="bkch" onclick="gcExpOv('${g.id}')">📅 Vence</button><button class="bkch x" onclick="gcSet('${g.id}','anulada')">Anular</button>`:''}</div></div>`};
 const cf=(k,l,ty,ph)=>`<label class="lbl">${l}<input ${ty?`type="${ty}"`:''} placeholder="${ph||''}" value="${esc(k==='montos'?(c.montos||[]).join(', '):c[k]??'')}" onchange="gcCfg('${k}',${k==='montos'?"this.value.split(/[,;\\s]+/).map(x=>+x.replace(/\\D/g,'')).filter(x=>x>0)":ty==='number'?'+this.value||0':'this.value'});gcTab()"></label>`;
 const sw=(k,l)=>`<label class="stsw"><input type="checkbox" class="swc" ${c[k]?'checked':''} onchange="gcCfg('${k}',this.checked);gcTab()"><i class="swt"></i><span>${l}</span></label>`;
 tb.innerHTML=`<div class="card shc"><h3>🎁 Gift cards</h3><p class="lbl">Tus clientas compran una gift card para regalar (un monto o un servicio). Vos confirmás el pago y se activa con un código. La pueden usar al reservar online o en el studio.</p><label class="stsw"><input type="checkbox" class="swc" ${on?'checked':''} onchange="modSet('gc',this.checked);gcTab()"><i class="swt"></i><span>Mostrar gift cards en la página</span></label>${on&&!gcPayOk()?'<p class="stpl wn">⚠️ Cargá tus datos de pago (Negocio → Pagos) para que se muestren en la página.</p>':''}</div>
@@ -3570,7 +3663,7 @@ async function gcDet(code){if(!GCL.length)await gcLoad();const g=GCL.find(x=>x.c
  const row=(l,v)=>v?`<div class="rw"><span class="lb">${l}</span><b>${v}</b></div>`:'';
  ov(`<div class="sh"><h2>🎁 Gift card ${esc(g.code)}</h2>${gcCard(g,1,1)}<section class="ckc">${row('Estado',(GCS[s]||[s])[0])}${row('Regalo',gcGift(g)?(g.kind==='curso'?'Curso: ':'Servicio: ')+esc(g.svc):'Monto')}${row('Valor',$$(+g.amount))}${row('Saldo',$$(+g.balance))}${row('Para',esc(g.para))}${row('De',esc(g.de))}${row('WhatsApp de quien la compró',g.tel?`<a href="${bkWa(g.tel,'¡Hola! 💜')}" target="_blank" rel="noopener">${esc(g.tel)}</a>`:'')}${row('Formato',g.fmt==='fisica'?'🎀 Impresa':'📲 Digital')}${row('Pago',g.pay==='studio'?'Vendida en el studio':g.pay==='mp'?'Mercado Pago':'Transferencia')}${row('Creada',gcFD(g.created_at))}${row('Vence',g.expires_at?gcFD(g.expires_at):s==='activa'?'Sin vencimiento':'Se define al activarla')}</section>
  ${(g.uses||[]).length?`<section class="ckc"><div class="ckt">🧾 Usos</div>${g.uses.map(u=>`<div class="rw"><span class="lb">${u.at?gcFD(u.at):''}${u.no?' · reserva #'+esc(u.no):''}${u.note?' · '+esc(u.note):''}</span><b>${+u.a<0?'+'+$$(-u.a)+' devuelto':'−'+$$(+u.a)}</b></div>`).join('')}</section>`:''}
- <div class="bkcr" style="flex-wrap:wrap">${s==='pendiente'?`<button class="bkch ok" onclick="closeOv();gcSet('${g.id}','activa')">✓ Pago recibido</button>`:''}${s==='activa'?`<a class="bkch ok" href="${bkWa(g.tel,gcMsgSend(g))}" target="_blank" rel="noopener">📲 Enviar</a><button class="bkch" onclick="gcPrint(GCL.find(x=>x.id==='${g.id}'))">🖨️ Imprimir</button><button class="bkch w" onclick="gcUseOv('${esc(g.code)}')">🎟️ Descontar</button>`:''}${['pendiente','activa','vencida'].includes(s)?`<button class="bkch" onclick="gcExpOv('${g.id}')">📅 Vencimiento</button>`:''}</div>
+ <div class="bkcr" style="flex-wrap:wrap">${s==='pendiente'?`<button class="bkch ok" onclick="closeOv();gcSet('${g.id}','activa')">✓ Pago recibido</button>`:''}${s==='activa'?`<a class="bkch ok" href="${bkWa(g.tel,gcMsgSend(g))}" target="_blank" rel="noopener">📲 Enviar</a><button class="bkch dl" onclick="gcPng(GCL.find(x=>x.id==='${g.id}'))">⬇️ Descargar</button><button class="bkch" onclick="gcPrint(GCL.find(x=>x.id==='${g.id}'))">🖨️ Imprimir</button><button class="bkch w" onclick="gcUseOv('${esc(g.code)}')">🎟️ Descontar</button>`:''}${['pendiente','activa','vencida'].includes(s)?`<button class="bkch" onclick="gcExpOv('${g.id}')">📅 Vencimiento</button>`:''}</div>
  <button class="btn o" style="width:100%;margin-top:12px" onclick="closeOv()">Cerrar</button></div>`)}
 function gcExpOv(id){const g=GCL.find(x=>x.id===id);if(!g)return;const left=g.expires_at?Math.max(0,Math.ceil((Date.parse(g.expires_at)-Date.now())/864e5)):0;
  ov(`<div class="sh"><h2>📅 Vencimiento</h2><p class="lbl">Elegí cuántos días más se puede usar esta gift card desde hoy. Con 0 no vence nunca.</p><p class="lbl">Ahora: <b>${g.expires_at?'vence el '+gcFD(g.expires_at)+' ('+left+' días)':'sin vencimiento'}</b></p><div class="gcam">${[30,60,90,180,365].map(d=>`<button onclick="gcExpSet('${id}',${d})">${d} días</button>`).join('')}<button onclick="gcExpSet('${id}',0)">Sin vencimiento</button></div><label class="lbl">Otra cantidad de días<input id="gx_d" type="number" inputmode="numeric" min="0" placeholder="Ej: 45"></label><button class="btn" style="width:100%;margin-top:8px" onclick="gcExpSet('${id}',Math.max(0,Math.round(+$('#gx_d').value||0)))">Guardar</button><button class="btn o" style="width:100%;margin-top:8px" onclick="closeOv()">Cancelar</button></div>`)}
@@ -3586,7 +3679,7 @@ try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(
 /* ==== v10: descargar la gift card como imagen (para imprimir fácil) ==== */
 async function gcPng(g,ret){if(!g)return;toast('Preparando la imagen…');
  const bg=new Image();bg.src='img/gc-card.webp';try{await Promise.all([bg.decode(),document.fonts.load('80px "Great Vibes"'),document.fonts.load('700 60px Poppins'),document.fonts.load('600 60px Poppins'),document.fonts.load('italic 500 40px Poppins')])}catch(e){}
- const W=3100,H=2028,k=W/100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const W=2400,H=1570,k=W/100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
  x.save();const r=4.2*k;x.beginPath();x.moveTo(r,0);x.arcTo(W,0,W,H,r);x.arcTo(W,H,0,H,r);x.arcTo(0,H,0,0,r);x.arcTo(0,0,W,0,r);x.closePath();x.clip();x.drawImage(bg,0,0,W,H);x.restore();
  x.fillStyle='#fff';x.textBaseline='alphabetic';
  const fit=(t,font,size,maxW)=>{let s=size;x.font=font.replace('S',s*k+'px');while(x.measureText(t).width>maxW&&s>.5){s*=.95;x.font=font.replace('S',s*k+'px')}return s};
@@ -3610,10 +3703,10 @@ async function gcPng(g,ret){if(!g)return;toast('Preparando la imagen…');
   let L=g.msg?lines(fs):[];const sig=g.de?(g.msg?'':'De ')+g.de:'';const hh=f=>(g.msg?lines(f).length*f*1.28*k:0)+(sig?f*1.75*k*1.15:0);while(hh(fs)>bh&&fs>.8)fs*=.95;L=g.msg?lines(fs):[];
   let y=by+(bh-hh(fs))/2;x.fillStyle='#f6eaff';x.font='italic 500 '+fs*k+'px Poppins';L.forEach(l=>{y+=fs*1.28*k;x.fillText(l,ccx,y-fs*.3*k)});
   if(sig){glow(1);x.fillStyle='#fff';let sf=fs*1.75;x.font=sf*k+'px "Great Vibes"';while(x.measureText(sig).width>bw&&sf>.8){sf*=.95;x.font=sf*k+'px "Great Vibes"'}y+=sf*1.15*k;x.fillText(sig,ccx,y-sf*.25*k);glow(0)}}
- const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(ret)return blob;
- const name='Gift card '+String(g.code||'')+' - '+String(g.para||'').replace(/[^\p{L}\p{N} ]/gu,'')+'.png',url=URL.createObjectURL(blob);
- try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){await navigator.share({files:[f],title:'Gift card'});return}}catch(e){if(e&&e.name==='AbortError')return}
- const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Gift card descargada ✓')}
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));if(ret)return blob;
+ const name='Gift card '+String(g.code||'')+' - '+String(g.para||'').replace(/[^\p{L}\p{N} ]/gu,'')+'.jpg',url=URL.createObjectURL(blob);
+ try{const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:'Gift card'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Gift card descargada ✓ La encontrás en Descargas, lista para imprimir.')}
 /* ==== v10: Academia premium (encabezado, tarjetas con galería) + galería editable en el panel ==== */
 const ACI={lap:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',clk:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lay:'<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>',usr:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',arr:'<path d="m9 6 6 6-6 6"/>',cap:'<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',shr:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'};
 const AI=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACI[n]||''}</svg>`;
@@ -3965,6 +4058,85 @@ gcFitEl=function(card){try{const W=card.clientWidth;if(!W)return;[['.gcn span','
  const x=GCB.k==='servicio'?gcSel():null,t=document.createElement('div');t.innerHTML=gcCard({kind:x?x.kind:GCB.k==='servicio'?'servicio':'monto',svc:x?x.name:'Elegí qué regalar',amount:gcAmt(),para:GCB.para,de:GCB.de,msg:GCB.msg,fmt:GCB.f});const nw=t.firstElementChild;if(!nw){_gp();return}
  [...old.children].forEach(k=>{if(!k.classList.contains('gcbg'))k.remove()});[...nw.children].forEach(k=>{if(!k.classList.contains('gcbg'))old.appendChild(k)});old.className=nw.className;gcFitEl(old)}catch(err){_gp()}}),110)}}
 try{new MutationObserver(()=>{document.body.classList.toggle('ovo',!!document.querySelector('#ov>*'))}).observe(document.getElementById('ov'),{childList:true})}catch(e){}
+/* ===== v26: carrito sincronizado entre pestañas/app y sin turnos que ya reservaste ===== */
+{const KM='lm_mine',rd=()=>{try{return JSON.parse(localStorage.getItem(KM))||[]}catch(e){return[]}};
+const isMine=c=>c&&c.s&&rd().some(x=>x.id===c.id&&Date.parse(x.s)===Date.parse(c.s));
+window.cartClean=function(){const n=cart.length;cart=cart.filter(c=>!isMine(c));if(cart.length!==n){saveC();try{upBadge()}catch(e){}}return n-cart.length};
+const reload=()=>{try{cart=JSON.parse(localStorage.getItem(KC))||[]}catch(e){cart=[]}cartClean();try{upBadge()}catch(e){};const o=document.querySelector('#ov .sh.cart');if(o&&BK())try{bkCart()}catch(e){}};
+window.addEventListener('storage',e=>{if(e.key===KC||e.key===KM)reload()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reload()});
+const _p=bkPlace;bkPlace=async function(){const it=lines().filter(c=>c.s).map(c=>({id:c.id,s:c.s}));const r=await _p.apply(this,arguments);
+ try{if(it.length&&!cart.length&&typeof CK3!=='undefined'&&CK3&&CK3.bk){const now=Date.now(),L=rd().filter(x=>Date.parse(x.s)>now).concat(it).slice(-40);localStorage.setItem(KM,JSON.stringify(L))}}catch(e){}return r};
+const _oc=openCart;openCart=function(){cartClean();return _oc.apply(this,arguments)};
+const _ck=openCheckout;openCheckout=function(){cartClean();return _ck.apply(this,arguments)};
+cartClean()}
+
+/* ===== v27a: la clienta puede cambiar su turno hasta N veces (lo elige la dueña) ===== */
+const mvMax=b=>{const s=(b&&b.self)||{};return s.mx===undefined||s.mx===null||s.mx===''?1:+s.mx};
+const mvUsed=b=>b?(b.moves!=null?+b.moves:(b.moved?1:0)):0;
+const mvLeft=b=>mvMax(b)===0?99:mvMax(b)-mvUsed(b);
+const mvWa=b=>wa('¡Hola! Ya cambié mi turno de '+b.service+' ('+cap1(fWhen(Date.parse(b.starts_at)))+') y necesito cambiarlo de nuevo. ¿Me ayudás?');
+const mvMsg=b=>{const m=mvMax(b);return m===1?'Ya cambiaste este turno una vez.':'Ya cambiaste este turno '+m+' veces, que es el máximo permitido.'};
+{const _m=bkMy;bkMy=async function(tok){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(!b)return r;const B=[...document.querySelectorAll('#ov .ttb')],bt=B.find(x=>(x.getAttribute('onclick')||'').includes('bkMoveStart'));
+ if(bt&&mvLeft(b)<=0){const bs=bt.closest('.ttbs');bs&&bs.insertAdjacentHTML('beforebegin',`<div class="ttl w mv1">${TS('hg',24)}<span><b>${mvMsg(b)}</b><br>Si necesitás otro cambio, comunicate con el studio.</span></div>`);bt.insertAdjacentHTML('beforebegin',ttBtn('p',WAI(26),'Consultar con el studio','',mvWa(b)));bt.remove();const gen=B.find(x=>x.tagName==='A'&&/Escribir al Studio/.test(x.textContent));gen&&gen.remove();const tl=document.querySelector('#ov .ttl:not(.w) span');if(tl)tl.innerHTML=tl.innerHTML.replace('cambiarlo o cancelarlo','cancelarlo')}
+ else if(bt&&mvMax(b)>0){const n=mvLeft(b),bs=bt.closest('.ttbs');bs&&bs.insertAdjacentHTML('beforebegin',`<div class="ttl mv1">${TS('cal',24)}<span>${n===1?'Te queda <b>1 cambio</b> de día u horario.':'Te quedan <b>'+n+' cambios</b> de día u horario.'}</span></div>`)}}catch(e){console.error(e)}return r}}
+{const _s=bkMoveStart;bkMoveStart=function(){const b=window._bkMy;if(b&&mvLeft(b)<=0){toast(mvMsg(b)+' Para otro cambio, comunicate con el studio.');return}return _s.apply(this,arguments)}}
+{const _r=sb.rpc.bind(sb);sb.rpc=async function(fn,a){const r=await _r(fn,a);if(fn==='bk_move_my'&&r&&r.error&&/YA_CAMBIADO/.test(String(r.error.message))){r.error.message='FUERA_DE_PLAZO_YA_CAMBIADO';setTimeout(()=>toast('Ya usaste los cambios permitidos. Para otro cambio, comunicate con el studio.'),30)}return r}}
+/* panel: la dueña elige cuántas veces se puede cambiar */
+{const _c=bkCfg;bkCfg=function(){const r=_c.apply(this,arguments);try{const w=$('#bkw'),c=w&&w.querySelector('.selfc');if(!c||c.querySelector('.mxsel'))return r;const S=SELF();if(!S.on||!S.mv)return r;const mx=S.mx===undefined?1:+S.mx;const lab=[...c.querySelectorAll('label.stsw')].find(x=>/cambiar el día/.test(x.textContent));
+ const h=`<label class="lbl mxsel">Cuántas veces puede cambiar cada turno<select onchange="selfSet('mx',+this.value)">${[[1,'1 vez'],[2,'2 veces'],[3,'3 veces'],[5,'5 veces'],[0,'Sin límite']].map(([v,l])=>`<option value="${v}" ${mx===v?'selected':''}>${l}</option>`).join('')}</select><small style="display:block;margin-top:4px">Cuando llega al límite, la página le pide que se comunique con el studio por WhatsApp.</small></label>`;lab?lab.insertAdjacentHTML('afterend',h):c.insertAdjacentHTML('beforeend',h)}catch(e){console.error(e)}return r}}
+/* ===== v27b: panel ordenado y fácil de usar (celular y PC) ===== */
+IP.grid=IP.grid||'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>';
+IP.settings=IP.settings||IP.gear;
+IP.bell='<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+const SECM={Turnos:{c:'#c13cff',ic:'cal',d:'Tu agenda, clientas y horarios'},Productos:{c:'#8b5cf6',ic:'box',d:'Precios, fotos y duración'},'Estadísticas':{c:'#06b6d4',ic:'bars',d:'Cómo le va a tu studio'},Academia:{c:'#f59e0b',ic:'star',d:'Cursos e inscripciones'},'Gift cards':{c:'#ec4899',ic:'gift',d:'Tarjetas de regalo'},Pedidos:{c:'#22c55e',ic:'cart',d:'Compras de la tienda'},'Envíos':{c:'#14b8a6',ic:'truck',d:'Zonas y costos de envío'},Pagos:{c:'#10b981',ic:'card',d:'Banco y Mercado Pago'},Negocio:{c:'#3b82f6',ic:'store',d:'Datos, horarios y mensajes'},'Diseño':{c:'#f97316',ic:'palette',d:'Colores y fotos de la página'},Administradores:{c:'#0ea5e9',ic:'users',d:'Quién puede entrar al panel'},Seguridad:{c:'#ef4444',ic:'shield',d:'Cambiar tu clave'},Permisos:{c:'#94a3b8',ic:'lock',d:'Prender o apagar funciones'},Mensajes:{c:'#a855f7',ic:'msg',d:'Textos automáticos'}};
+const SECDAY=['Turnos','Productos','Pedidos','Academia','Gift cards','Estadísticas'];
+const secName=t=>t==='Productos'?TL('Productos'):t;
+const secGo=t=>t==='Productos'?"admTab('Productos','productos')":t==='Estadísticas'?"admTab('Productos','stats')":`admTab('${t}')`;
+function secList(){const T=tabsFor().slice();if(can('stats')&&!T.includes('Estadísticas')){const i=T.indexOf('Productos');T.splice(i+1,0,'Estadísticas')}return T}
+function secBadge(t){try{if(t==='Turnos')return(BKL||[]).filter(b=>bkStOf(b)==='pendiente'&&Date.parse(b.ends_at)>Date.now()).length;if(t==='Gift cards')return(typeof GCL!=='undefined'&&GCL||[]).filter(g=>gcSt(g)==='pendiente').length}catch(e){}return 0}
+function secTile(t){const m=SECM[t]||{c:'#a855f7',ic:'gear',d:''},n=secBadge(t);return`<button class="sct" style="--sc:${m.c}" onclick="${secGo(t)}"><span class="scti">${I(m.ic,28)}</span><span class="sctt"><b>${esc(secName(t))}</b><small>${m.d}</small></span>${n?`<em class="sctn">${n}</em>`:''}</button>`}
+function secGrid(){const L=secList(),A=L.filter(t=>SECDAY.includes(t)).sort((a,b)=>SECDAY.indexOf(a)-SECDAY.indexOf(b)),B=L.filter(t=>!SECDAY.includes(t));return`<section class="scg"><h3 class="sch3">Lo de todos los días</h3><div class="scw">${A.map(secTile).join('')}</div>${B.length?`<h3 class="sch3">Ajustes de tu studio</h3><div class="scw">${B.map(secTile).join('')}</div>`:''}</section>`}
+function secHub(){ov(`<div class="sh schub"><div class="sb"><button class="btn o s" onclick="closeOv()">← Volver</button></div><h2 class="schh">¿A dónde querés ir?</h2>${secGrid()}</div>`)}
+function pvKey(){if(tab==='Productos')return _nv==='productos'?'Productos':_nv==='stats'?'Estadísticas':'ini';return tab}
+function navBuild(){const n=$('.nav2');if(!n)return;const k=pvKey(),b=(on,ic,l,js,id)=>`<button class="${on?'on':''}" onclick="${js}"${id?` id="${id}"`:''}>${I(ic,24)}<span>${l}</span></button>`,H=[b(k==='ini','home','Inicio',"admTab('Productos','inicio')",'nvini')];
+ if(BK())H.push(b(k==='Turnos','cal','Turnos',"admTab('Turnos')"));H.push(b(k==='Productos','box',TL('Productos'),"admTab('Productos','productos')"));if(can('pedidos'))H.push(b(k==='Pedidos','cart','Pedidos',"admTab('Pedidos')"));if(can('stats'))H.push(b(k==='Estadísticas','bars','Estadísticas',"admTab('Productos','stats')"));
+ if(can('negocio'))H.push(b(!['ini','Turnos','Productos','Pedidos','Estadísticas'].includes(k),'gear','Configuración',"admTab('Negocio')"));n.innerHTML=H.join('')}
+function avBadge(){const n=(typeof AVL!=='undefined'&&AVL||[]).length;const e=$('#avbn');if(e){e.textContent=n||'';e.style.display=n?'':'none'}const h=$('#nvini');if(h){let x=h.querySelector('em');if(n){if(!x){h.insertAdjacentHTML('beforeend','<em class="nvb"></em>');x=h.querySelector('em')}x.textContent=n}else if(x)x.remove()}}
+function avBell(){if(pvKey()!=='ini')admTab('Productos','inicio');setTimeout(()=>{scrollTo({top:0,behavior:'smooth'})},80)}
+function secOrd(){const L=secList(),A=L.filter(t=>SECDAY.includes(t)).sort((a,b)=>SECDAY.indexOf(a)-SECDAY.indexOf(b)),B=L.filter(t=>!SECDAY.includes(t));return[...A,...B]}
+function atBuild(k){const e=$('#atabs');if(!e)return;const L=[['ini','Inicio','home',"admTab('Productos','inicio')"],...secOrd().map(t=>[t,secName(t),(SECM[t]||{}).ic||'gear',secGo(t)])];
+ e.innerHTML=L.map(([key,l,ic,js])=>{const n=key==='ini'?0:secBadge(key);return`<button class="${key===k?'on':''}" onclick="${js}">${I(ic,20)}<span>${esc(l)}</span>${n?`<em class="atn">${n}</em>`:''}</button>`}).join('');
+ setTimeout(()=>{const b=e.querySelector('.on');if(b)e.scrollLeft=Math.max(0,b.offsetLeft-e.clientWidth/2+b.offsetWidth/2);atUpd()},30)}
+function aqBoost(){const q=$('.am>.aq');if(!q||q.querySelector('.aqh'))return;q.insertAdjacentHTML('afterbegin','<div class="aqh"><span>☀️</span>Tu energía de hoy</div><i class="aqs a"></i><i class="aqs b"></i><i class="aqs c"></i>');let x0=null;q.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});q.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)qMove(d<0?1:-1,1);x0=null},{passive:true})}
+function pvApply(){const k=pvKey(),B=document.body,am=$('.am');if(!am)return;B.classList.remove('pv-ini','pv-sec');B.classList.add(k==='ini'?'pv-ini':'pv-sec');B.dataset.pv=k;
+ const ah=am.querySelector('.ah');if(ah&&!$('#avbell')){const lo=ah.querySelector('.pb2');lo&&lo.insertAdjacentHTML('beforebegin',`<button class="avbell" id="avbell" aria-label="Novedades" onclick="avBell()">${I('bell',22)}<em id="avbn"></em></button>`)}
+ ['#sech','#scgrid'].forEach(x=>{const o=$(x);o&&o.remove()});atBuild(k);aqBoost();navBuild();avBadge()}
+{const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{if(window._sess&&$('.am'))pvApply()}catch(e){console.error(e)}return r}}
+/* novedades: solo en Inicio; «Ver» marca como leído y lleva a donde corresponde */
+function avOpen(k){const x=AVL.find(y=>y.k===k);if(!x)return;avRead(k);try{(new Function(x.go))()}catch(e){console.error(e)}}
+avRender=function(){const tb=$('#tb');if(!tb)return;let w=$('#avc');if(!w){tb.insertAdjacentHTML('beforebegin','<div id="avc"></div>');w=$('#avc')}avBadge();const ini=document.body.classList.contains('pv-ini');
+ if(!ini){w.innerHTML='';return}if(!AVL.length){w.innerHTML=`<section class="avc avnone"><span class="avic">✅</span><b>Estás al día. No hay novedades.</b></section>`;return}
+ w.innerHTML=`<section class="avc"><div class="avh"><span class="avdot"></span><b>Novedades (${AVL.length})</b>${AVL.length>1?'<button class="avall" onclick="avReadAll()">✓ Marcar todas como leídas</button>':''}</div>${AVL.slice(0,8).map(x=>`<div class="avi t-${x.t}"><span class="avic">${x.ic}</span><div class="avtx" onclick="avOpen('${x.k}')"><b>${x.h}</b><small>${x.d}</small></div><div class="avac"><button class="avver" onclick="avOpen('${x.k}')">Ver</button><button class="avok" aria-label="Marcar como leído" onclick="avRead('${x.k}')">✓ Leído</button></div></div>`).join('')}${AVL.length>8?`<p class="avmas">y ${AVL.length-8} más…</p>`:''}</section>`;
+ try{atBuild(pvKey())}catch(e){}};
+{const _g=avGo;avGo=function(w){if(w==='cxl'){admTab('Turnos');setTimeout(()=>{try{BKV='agenda';BKF='cxl';bkTab()}catch(e){}},80);return}return _g.apply(this,arguments)}}
+/* Turnos: «Cancelados» pasa a ser un número más de la franja (filtra la lista) */
+{const _ag=bkAg;bkAg=function(){let r;if(BKF==='cxl'){BKF='prox';r=_ag.apply(this,arguments);BKF='cxl'}else r=_ag.apply(this,arguments);
+ try{const w=$('#bkw');if(!w||BKV!=='agenda')return r;const now=Date.now(),C=(BKL||[]).filter(b=>b.status==='cancelado'&&Date.parse(b.starts_at)>now-30*864e5).sort((a,b)=>a.starts_at<b.starts_at?1:-1);
+  w.querySelectorAll('.cxld,.cxlb').forEach(x=>x.remove());const bn=w.querySelector('.bkn');
+  if(bn&&!bn.querySelector('.bkcx'))bn.insertAdjacentHTML('beforeend',`<button class="bkcx${BKF==='cxl'?' on':''}" onclick="BKF='cxl';bkAg()"><b>${C.length}</b><small>Cancelados</small></button>`);
+  if(BKF==='cxl'){bn&&bn.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.classList.contains('bkcx')));w.querySelectorAll('.bkfl button.on').forEach(x=>x.classList.remove('on'));const tt=w.querySelector('.bktt');
+   if(tt){tt.textContent='Turnos cancelados · últimos 30 días';let n=tt.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x}tt.insertAdjacentHTML('afterend',`<div class="cxfl"><span>Mostrando solo los <b>cancelados</b></span><button onclick="BKF='prox';bkAg()">✕ Ver todos</button></div>`+(C.length?C.map(b=>`<div class="cxlr"><span class="cxlw">${b.cxl_by==='clienta'?'🙋 Canceló la clienta':'✖️ Cancelado por el studio'}</span>${bkItem({...b,st:'cancelado'})}</div>`).join(''):'<p class="lbl bkem">No hay turnos cancelados en los últimos 30 días.</p>'))}}
+ }catch(e){console.error(e)}return r}}
+
+/* ===== v28: gift card fácil de descargar para imprimir ===== */
+{const _g=gcShow;gcShow=async function(){const r=await _g.apply(this,arguments);try{const g=window._gcV,sh=document.querySelector('#ov .gcshow');if(g&&sh&&gcSt(g)==='activa'&&!sh.querySelector('.gcdl')){const cd=sh.querySelector('.gcc,.gcw,.gccard')||sh.querySelector('.ckh');const b=`<button class="cbtn gcdl" style="width:100%" onclick="gcPng(window._gcV)">⬇️ Descargar mi gift card</button>`;const ac=sh.querySelector('.acai');(ac||cd).insertAdjacentHTML('afterend',b)}}catch(e){console.error(e)}return r}}
+/* ===== v29: Turnos con la botonera separada por grupos ===== */
+function bkGrp(w,cls,title,ic,els,head){els=els.filter(Boolean);if(!w||!els.length||els[0].closest('.bkgrp'))return;const g=document.createElement('section');g.className='bkgrp '+cls;g.innerHTML=`<div class="bkgh"><b>${ic}<span>${title}</span></b></div>`;els[0].before(g);if(head)g.querySelector('.bkgh').appendChild(head);els.forEach(e=>g.appendChild(e))}
+{const _t=bkTab;bkTab=function(){const r=_t.apply(this,arguments);try{const tb=$('#tb'),v=tb&&tb.querySelector('.bkv');if(v&&!v.closest('.bkgrp'))bkGrp(tb,'bkg1','Secciones de Turnos',I('grid',16),[v])}catch(e){console.error(e)}return r}}
+{const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(!w||BKV!=='agenda')return r;const av=w.querySelector(':scope>.bkav'),bn=w.querySelector(':scope>.bkn'),fl=w.querySelector(':scope>.bkfl');
+ bkGrp(w,'bkg2','Tu agenda',I('cal',16),[bn],av);if(!bn&&av)bkGrp(w,'bkg2','Tu agenda',I('cal',16),[av]);
+ bkGrp(w,'bkg3','Mostrar y acciones',I('filter',16),[fl])}catch(e){console.error(e)}return r}}
 svMark();
 bootApp();
 </script></body></html>
