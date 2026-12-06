@@ -568,3 +568,10 @@ create trigger push_new_wl after insert on public.waitlist for each row execute 
 -- gift_cards: el cargo (charge) se completa después del insert, por eso el aviso va en update de charge o en insert si ya viene
 drop trigger if exists push_new_gift on public.gift_cards;
 create trigger push_new_gift after insert on public.gift_cards for each row execute function public.trg_push_new();
+
+-- ===================== PRÓXIMA APROBACIÓN (v13): permisos del Propietario también en el servidor =====================
+create or replace function public.gc_on() returns boolean language sql stable security definer set search_path to 'public' as $$
+  select public.perm_on('gc') and coalesce((select (biz->'mods'->>'gc')::boolean from public.settings where id=1),true) $$;
+-- en aca_join agregar al inicio:  if not public.perm_on('aca') then raise exception 'DESACTIVADO'; end if;
+-- en wl_add agregar al inicio:    if not public.perm_on('wl') or not public.perm_on('turnos') then raise exception 'DESACTIVADO'; end if;
+-- en place_booking: si p_mode='vip' y not perm_on('vip') -> raise 'LINK_INVALIDO'
