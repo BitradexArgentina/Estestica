@@ -1,3 +1,4 @@
+-- APLICADO EN LA REAL el 2026-12-06 (migración studio_v13_v24_aprobado_0612 + notify-order v4 con avisos de cancelación y cambio). Todo lo de abajo ya está aplicado.
 -- APLICADO EN LA REAL el 2026-12-05 (migraciones studio_v4_v6…, studio_v7…, studio_v8_v10…, studio_v12…). place_booking final usa variables gamt/rest_t.
 -- Aplicar en Supabase (estetica-tienda) cuando se apruebe la demo v3
 -- bk_block: permite reservarle un turno a una clienta (servicio + datos) además de bloquear un horario
