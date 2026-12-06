@@ -3530,6 +3530,19 @@ body:not(.adm) #stmap>summary b{flex:none;font-size:14px}
 body:not(.adm) #stmap>summary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}
 body:not(.adm) #stmap>summary svg{width:18px;height:18px}
 }
+
+/* v20: PC sin márgenes vacíos a los costados */
+@media (min-width:1100px){
+body:not(.adm) .wrap{max-width:min(1680px,96vw)!important;padding-left:24px!important;padding-right:24px!important}
+body:not(.adm) .bn4,body:not(.adm) .acx-s,body:not(.adm) .gcs,body:not(.adm) .stw{max-width:calc(min(1680px,96vw) - 48px)!important;margin-left:auto!important;margin-right:auto!important}
+body:not(.adm) .acx-s,body:not(.adm) .gcs,body:not(.adm) .stw{padding-left:0!important;padding-right:0!important}
+body:not(.adm) .hero{margin-left:-24px!important;margin-right:-24px!important}
+body:not(.adm) .wk{margin-left:-24px!important;margin-right:-24px!important}
+body:not(.adm) .gcsw{grid-template-columns:1.4fr 1fr!important}
+body:not(.adm) .gcsv{max-width:440px;justify-self:center;width:100%}
+}
+@media (min-width:1280px){body:not(.adm) .grid{grid-template-columns:repeat(5,1fr)!important}}
+@media (min-width:1700px){body:not(.adm) .grid{grid-template-columns:repeat(6,1fr)!important}}
 /* ===== Academia premium ===== */
 .acx-s{scroll-margin-top:130px;max-width:1000px;margin:26px auto 10px;padding:0 14px;display:flex;flex-direction:column;gap:14px}
 .acxh{position:relative;container-type:inline-size;border-radius:clamp(14px,2.2cqw,22px);overflow:hidden;box-shadow:0 10px 40px rgba(147,51,234,.25)}
