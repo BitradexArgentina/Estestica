@@ -3321,6 +3321,8 @@ const stHoy=()=>{try{const c=BKC(),now=Date.now(),k=arKey(now),dw=kD(k).getUTCDa
  if(D&&D.on&&!(c.off||[]).includes(k)){const f=toMin(D.from||'08:00'),t=toMin(D.to||'18:00');if(m>=f&&m<t)return{on:true,tx:'Abierto ahora',sub:'Hoy de '+D.from+' a '+D.to+' h'};if(m<f)return{on:false,tx:'Cerrado ahora',sub:'Hoy abre a las '+D.from+' h'}}
  for(let i=1;i<=7;i++){const kk=arKey(now+i*864e5),d2=kD(kk).getUTCDay(),X=c.days[d2]||c.days[String(d2)];if(X&&X.on&&!(c.off||[]).includes(kk))return{on:false,tx:'Cerrado ahora',sub:'Abre '+(i===1?'mañana':'el '+DN[d2])+' a las '+X.from+' h'}}}catch(e){}return null};
 /* (sección final nueva retirada a pedido: vuelve la versión anterior) */
+/* franja de cierre fina (75% más baja) */
+{const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const w=document.querySelector('.stw');if(w&&!w.querySelector('.stct')){const soc=w.querySelector('.stsoc'),h=`<div class="stct"><b>¿Lista para tu nueva mirada?</b><button class="stctb" onclick="goCat()">${I('cal',18)}Reservar turno</button></div>`;soc?soc.insertAdjacentHTML('beforebegin',h):w.insertAdjacentHTML('beforeend',h)}}catch(e){}return r}}
 svMark();
 bootApp();
 </script><style id="lmcss">
@@ -3636,12 +3638,14 @@ body:not(.adm) footer .ftl.wm{width:170px!important;height:auto!important}
 
 /* ===== v22 (celular y PC) ===== */
 /* fondo con aura en movimiento */
-@keyframes aur1{0%{transform:translate3d(-8%,-4%,0) scale(1)}50%{transform:translate3d(10%,6%,0) scale(1.15)}100%{transform:translate3d(-4%,12%,0) scale(1.05)}}
-@keyframes aur2{0%{transform:translate3d(8%,10%,0) scale(1.1)}50%{transform:translate3d(-10%,-6%,0) scale(.95)}100%{transform:translate3d(6%,-10%,0) scale(1.12)}}
-body:not(.adm)::before,body:not(.adm)::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vmax;height:80vmax;border-radius:50%;will-change:transform}
-body:not(.adm)::before{left:-25vmax;top:-20vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--pu) 30%,transparent),transparent 70%);animation:aur1 38s ease-in-out infinite alternate}
-body:not(.adm)::after{right:-30vmax;bottom:-30vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 18%,transparent),transparent 70%);animation:aur2 46s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:reduce){body:not(.adm)::before,body:not(.adm)::after{animation:none}}
+@keyframes aur1{0%{transform:translate3d(-10%,-6%,0) scale(1)}50%{transform:translate3d(22%,14%,0) scale(1.2)}100%{transform:translate3d(-6%,30%,0) scale(1.05)}}
+@keyframes aur2{0%{transform:translate3d(12%,14%,0) scale(1.1)}50%{transform:translate3d(-20%,-12%,0) scale(.9)}100%{transform:translate3d(8%,-24%,0) scale(1.15)}}
+@keyframes aur3{0%{transform:translate3d(0,0,0) scale(.9);opacity:.55}50%{transform:translate3d(-30%,18%,0) scale(1.15);opacity:.95}100%{transform:translate3d(25%,-15%,0) scale(1);opacity:.65}}
+body:not(.adm)::before,body:not(.adm)::after,html:has(body:not(.adm))::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;will-change:transform}
+body:not(.adm)::before{width:70vmax;height:70vmax;left:-22vmax;top:-18vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--pu) 70%,transparent),color-mix(in srgb,var(--pu) 25%,transparent) 55%,transparent 75%);animation:aur1 26s ease-in-out infinite alternate}
+body:not(.adm)::after{width:60vmax;height:60vmax;right:-22vmax;bottom:-22vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),color-mix(in srgb,var(--pk) 14%,transparent) 55%,transparent 75%);animation:aur2 32s ease-in-out infinite alternate}
+html:has(body:not(.adm))::after{width:42vmax;height:42vmax;left:35%;top:40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 30%,transparent),transparent 72%);animation:aur3 22s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){body:not(.adm)::before,body:not(.adm)::after,html:has(body:not(.adm))::after{animation:none}}
 /* encabezado */
 body:not(.adm) header{border-bottom:0!important;box-shadow:0 1px 0 color-mix(in srgb,var(--pk) 22%,transparent),0 10px 30px -18px color-mix(in srgb,var(--pk) 60%,transparent)}
 body:not(.adm) .hd>button.ic[aria-label="Menú"]{width:40px!important;height:40px!important;border-radius:13px!important}
@@ -3726,6 +3730,12 @@ body:not(.adm) .stx{display:flex!important;flex-direction:column;gap:14px!import
  .stmp{height:190px}.stfg{grid-template-columns:1fr 1fr}
  .stcta{padding:30px}.stcta h3{font-size:48px}.stcta p{font-size:16px}
 }
+
+.stct{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;padding:10px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--pk) 45%,transparent);background:radial-gradient(80% 160% at 50% 0%,color-mix(in srgb,var(--pk) 24%,transparent),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--pu) 30%,transparent),rgba(255,255,255,.02))}
+.stct b{font:600 21px/1.1 "Cormorant Garamond",Georgia,serif;color:#fff}
+.stctb{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;color:#fff;font:700 13.5px Poppins,sans-serif;background:linear-gradient(135deg,var(--pk),var(--pu));animation:wkgl 3s ease-in-out infinite}
+@media (max-width:760px){.stct{flex-wrap:nowrap;gap:10px;padding:8px 10px 8px 14px}.stct b{font-size:18px;white-space:nowrap}.stctb{min-height:34px;padding:0 12px;font-size:12.5px;white-space:nowrap}}
+@media (min-width:1100px){.stct{padding:8px 18px;gap:24px}.stct b{font-size:28px}.stctb{min-height:42px;font-size:14.5px;padding:0 22px}}
 /* ===== Academia premium ===== */
 .acx-s{scroll-margin-top:130px;max-width:1000px;margin:26px auto 10px;padding:0 14px;display:flex;flex-direction:column;gap:14px}
 .acxh{position:relative;container-type:inline-size;border-radius:clamp(14px,2.2cqw,22px);overflow:hidden;box-shadow:0 10px 40px rgba(147,51,234,.25)}
