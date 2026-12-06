@@ -1,3 +1,26 @@
+-- PENDIENTE (demo v9.18): el turno se puede cambiar una sola vez desde el link de la clienta
+create or replace function public.bk_move_my(p_tok text, p_start timestamp with time zone)
+ returns boolean language plpgsql security definer set search_path to 'public','extensions' as $function$
+declare b public.bookings%rowtype; e timestamptz; c record;
+begin
+  select * into b from public.bookings where mtok=upper(trim(p_tok)) for update;
+  if not found then raise exception 'NO_EXISTE'; end if;
+  perform public.bk_self_ok(b,'mv');
+  if b.moved_at is not null then raise exception 'YA_CAMBIADO'; end if;
+  e := p_start + (b.ends_at - b.starts_at);
+  if not public.bk_slot_ok(p_start,e,b.pro) then raise exception 'TURNO_NO_DISPONIBLE'; end if;
+  begin
+    update public.bookings set starts_at=p_start, ends_at=e, moved_at=now() where id=b.id;
+  exception when exclusion_violation then raise exception 'TURNO_OCUPADO';
+  end;
+  begin select * into c from public.push_cfg where id=1;
+    if found then perform net.http_post(url:=c.url, headers:=jsonb_build_object('Content-Type','application/json','x-push-secret',c.secret),
+      body:=jsonb_build_object('kind','move','name',b.customer->>'n','service',b.service,'when',to_char(p_start at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'))); end if;
+  exception when others then null; end;
+  return true;
+end $function$;
+-- FIN PENDIENTE v9.18
+
 -- APLICADO EN LA REAL el 2026-12-06 (migración studio_v13_v24_aprobado_0612 + notify-order v4 con avisos de cancelación y cambio). Todo lo de abajo ya está aplicado.
 -- APLICADO EN LA REAL el 2026-12-05 (migraciones studio_v4_v6…, studio_v7…, studio_v8_v10…, studio_v12…). place_booking final usa variables gamt/rest_t.
 -- Aplicar en Supabase (estetica-tienda) cuando se apruebe la demo v3
