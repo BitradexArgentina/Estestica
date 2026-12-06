@@ -6,7 +6,7 @@ self.addEventListener('push',e=>{
   try{d=e.data?e.data.json():{}}catch(_){d={title:'🔔 Nuevo pedido',body:e.data?e.data.text():''}}
   e.waitUntil(self.registration.showNotification(d.title||'🔔 Nuevo pedido',{
     body:d.body||'Entró un pedido nuevo',
-    icon:'icon.png',badge:'badge.png',
+    icon:'lm2-icon-192.png',badge:'lm2-badge.png',
     tag:d.tag||'lm-pedido',renotify:true,requireInteraction:true,silent:false,
     vibrate:d.vibrate||[300,120,300,120,300],
     data:{url:d.url||'/#admin'}

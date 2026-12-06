@@ -1,3 +1,4 @@
+-- APLICADO EN LA REAL el 2026-12-05 (migraciones studio_v4_v6…, studio_v7…, studio_v8_v10…, studio_v12…). place_booking final usa variables gamt/rest_t.
 -- Aplicar en Supabase (estetica-tienda) cuando se apruebe la demo v3
 -- bk_block: permite reservarle un turno a una clienta (servicio + datos) además de bloquear un horario
 drop function if exists public.bk_block(timestamptz,timestamptz,text);
@@ -341,7 +342,7 @@ create or replace function public.place_booking(p_pay text, p_mode text, p_custo
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare c jsonb := public.bk_cfg(); it jsonb; pr public.products%rowtype; s timestamptz; e timestamptz; dur int;
   pct numeric := least(100,greatest(0,coalesce(nullif(c->>'dep','')::numeric,30))); full_t numeric := 0; due_t numeric := 0; d numeric;
-  lines jsonb := '[]'::jsonb; v_no text; oid uuid; vipname text; n int := 0; g public.gift_cards%rowtype; G numeric := 0; R numeric; left_g numeric; left_d numeric; b record;
+  lines jsonb := '[]'::jsonb; v_no text; oid uuid; vipname text; n int := 0; g public.gift_cards%rowtype; gamt numeric := 0; R numeric; left_g numeric; left_d numeric; b record;
 begin
   if not public.perm_on('turnos') then raise exception 'TURNOS_DESACTIVADOS'; end if;
   if p_mode not in ('sena','total','vip','gift') then raise exception 'ELEGI_PAGO'; end if;
@@ -382,22 +383,22 @@ begin
   end loop;
   v_no := nextval('public.orders_no_seq')::text;
   if g.id is not null then
-    G := least(full_t, greatest(g.balance, case when g.kind='servicio' then coalesce((select max(price) from public.bookings where order_id=oid and product_id=g.product_id),0) else 0 end)); R := full_t - G;
+    gamt := least(full_t, greatest(g.balance, case when g.kind='servicio' then coalesce((select max(price) from public.bookings where order_id=oid and product_id=g.product_id),0) else 0 end)); R := full_t - gamt;
     if p_mode='gift' and R>0 then raise exception 'GIFT_NO_ALCANZA'; end if;
     due_t := case p_mode when 'total' then R when 'sena' then ceil(R*pct/100) else 0 end;
-    left_g := G; left_d := due_t;
+    left_g := gamt; left_d := due_t;
     for b in select id, price from public.bookings where order_id=oid order by starts_at loop
       update public.bookings set gc=g.code, gca=least(left_g,b.price), due=least(left_d, b.price-least(left_g,b.price)) where id=b.id;
       left_d := left_d - least(left_d, b.price-least(left_g,b.price)); left_g := left_g - least(left_g,b.price);
     end loop;
-    update public.gift_cards set balance=greatest(0,balance-G), uses=uses||jsonb_build_array(jsonb_build_object('a',G,'no',v_no,'at',now())) where id=g.id;
+    update public.gift_cards set balance=greatest(0,balance-gamt), uses=uses||jsonb_build_array(jsonb_build_object('a',gamt,'no',v_no,'at',now())) where id=g.id;
   end if;
   update public.orders set no=v_no, total=due_t, items=lines,
-    customer=p_customer||jsonb_build_object('bk',jsonb_build_object('mode',p_mode,'full',full_t,'due',due_t,'vip',vipname,'gc',g.code,'gca',G))
+    customer=p_customer||jsonb_build_object('bk',jsonb_build_object('mode',p_mode,'full',full_t,'due',due_t,'vip',vipname,'gc',g.code,'gca',gamt))
   where id=oid;
   if p_mode='vip' then update public.vip_links set uses=uses+1 where token=p_vip; end if;
   update public.orders set wa_sent_at=now() where id=oid;
-  return jsonb_build_object('ok',true,'no',v_no,'full',full_t,'due',due_t,'gc',G,'hold',coalesce(nullif(c->>'hold','')::numeric,24));
+  return jsonb_build_object('ok',true,'no',v_no,'full',full_t,'due',due_t,'gc',gamt,'hold',coalesce(nullif(c->>'hold','')::numeric,24));
 end $$;
 grant execute on function public.place_booking(text,text,jsonb,jsonb,text,text) to anon, authenticated;
 revoke all on function public.gc_admin_new(text,uuid,numeric,text,text,text,text,text), public.gc_set(uuid,text), public.gc_use(text,numeric,text) from public, anon;
@@ -468,7 +469,7 @@ begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
 -- aca_join con gift card
 drop function if exists public.aca_join(text,text,text,text,text);
 create or replace function public.aca_join(p_course text, p_name text, p_tel text, p_email text, p_mode text, p_gc text default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
-declare c jsonb; n int; due numeric; pr numeric; dep numeric; g public.gift_cards%rowtype; G numeric := 0;
+declare c jsonb; n int; due numeric; pr numeric; dep numeric; g public.gift_cards%rowtype; gamt numeric := 0;
 begin
   select x into c from public.settings s, jsonb_array_elements(coalesce(s.biz->'aca'->'items','[]')) x where s.id=1 and x->>'id'=p_course;
   if c is null then raise exception 'CURSO_INEXISTENTE'; end if;
@@ -482,13 +483,13 @@ begin
     if p_gc is not null then
       select * into g from public.gift_cards where code=upper(trim(p_gc)) for update;
       if not found or g.status<>'activa' or g.balance<=0 or (g.expires_at is not null and g.expires_at<now()) then raise exception 'GIFT_INVALIDA'; end if;
-      G := least(pr, case when g.kind='curso' and g.course=p_course then pr else g.balance end);
+      gamt := least(pr, case when g.kind='curso' and g.course=p_course then pr else g.balance end);
     end if;
   end if;
-  if p_mode='gift' and G<pr then raise exception 'GIFT_INVALIDA'; end if;
-  due := case p_mode when 'total' then pr-G when 'sena' then ceil((pr-G)*dep/100) else 0 end;
-  insert into public.aca_insc(course,name,tel,email,mode,due,gc,gca) values(p_course,left(trim(p_name),60),left(p_tel,20),left(coalesce(p_email,''),80),p_mode,due,g.code,G);
-  if G>0 then update public.gift_cards set balance=greatest(0,balance-G), uses=uses||jsonb_build_array(jsonb_build_object('a',G,'note','Academia: '||coalesce(c->>'t',''),'at',now())) where id=g.id; end if;
+  if p_mode='gift' and gamt<pr then raise exception 'GIFT_INVALIDA'; end if;
+  due := case p_mode when 'total' then pr-gamt when 'sena' then ceil((pr-gamt)*dep/100) else 0 end;
+  insert into public.aca_insc(course,name,tel,email,mode,due,gc,gca) values(p_course,left(trim(p_name),60),left(p_tel,20),left(coalesce(p_email,''),80),p_mode,due,g.code,gamt);
+  if gamt>0 then update public.gift_cards set balance=greatest(0,balance-gamt), uses=uses||jsonb_build_array(jsonb_build_object('a',gamt,'note','Academia: '||coalesce(c->>'t',''),'at',now())) where id=g.id; end if;
   return jsonb_build_object('ok',true,'due',due);
 end $$;
 grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,text,text,text), public.gc_view(text), public.aca_join(text,text,text,text,text,text) to anon, authenticated;
@@ -521,3 +522,49 @@ grant execute on function public.gc_buy(text,uuid,numeric,text,text,text,text,te
 -- ===================== v11 (archivos, no SQL) =====================
 -- Íconos nuevos con el logo de letras: lm2-icon-512.png, lm2-icon-192.png, lm2-icon-maskable.png, lm2-apple.png, lm2-favicon.png, lm2-badge.png, manifest2.webmanifest.
 -- Al aprobar: en sw.js cambiar icon:'icon.png',badge:'badge.png' por icon:'lm2-icon-192.png',badge:'lm2-badge.png'.
+
+-- ===================== v12: copia de seguridad + avisos push de las novedades =====================
+create or replace function public.backup_data() returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object(
+    'version',2,'generated_at',now(),
+    'products',coalesce((select jsonb_agg(to_jsonb(t)) from public.products t),'[]'),
+    'settings',coalesce((select jsonb_agg(to_jsonb(t)) from public.settings t),'[]'),
+    'orders',coalesce((select jsonb_agg(to_jsonb(t)) from public.orders t),'[]'),
+    'order_events',coalesce((select jsonb_agg(to_jsonb(t)) from public.order_events t),'[]'),
+    'couriers',coalesce((select jsonb_agg(to_jsonb(t)) from public.couriers t),'[]'),
+    'deliveries',coalesce((select jsonb_agg(to_jsonb(t)) from public.deliveries t),'[]'),
+    'delivery_events',coalesce((select jsonb_agg(to_jsonb(t)) from public.delivery_events t),'[]'),
+    'panel_notices',coalesce((select jsonb_agg(to_jsonb(t)) from public.panel_notices t),'[]'),
+    'bookings',coalesce((select jsonb_agg(to_jsonb(t)) from public.bookings t),'[]'),
+    'vip_links',coalesce((select jsonb_agg(to_jsonb(t)) from public.vip_links t),'[]'),
+    'waitlist',coalesce((select jsonb_agg(to_jsonb(t)) from public.waitlist t),'[]'),
+    'clients',coalesce((select jsonb_agg(to_jsonb(t)) from public.clients t),'[]'),
+    'aca_insc',coalesce((select jsonb_agg(to_jsonb(t)) from public.aca_insc t),'[]'),
+    'gift_cards',coalesce((select jsonb_agg(to_jsonb(t)) from public.gift_cards t),'[]'),
+    'admins',coalesce((select jsonb_agg(jsonb_build_object('email',u.email,'rol',o.rol,'since',o.created_at)) from public.owners o join auth.users u on u.id=o.user_id),'[]')
+  ) $$;
+
+create or replace function public.trg_push_new() returns trigger language plpgsql security definer set search_path to 'public','extensions' as $$
+declare c record; body jsonb;
+begin
+  select * into c from public.push_cfg where id=1;
+  if not found then return new; end if;
+  if tg_table_name='aca_insc' then
+    body := jsonb_build_object('kind','aca','name',new.name,'mode',new.mode,'course',coalesce((select x->>'t' from public.settings s, jsonb_array_elements(coalesce(s.biz->'aca'->'items','[]')) x where s.id=1 and x->>'id'=new.course),'Academia'));
+  elsif tg_table_name='waitlist' then
+    body := jsonb_build_object('kind','wl','name',new.name,'service',new.service);
+  elsif tg_table_name='gift_cards' then
+    if new.status<>'pendiente' then return new; end if;
+    body := jsonb_build_object('kind','gift','de',new.de,'para',new.para,'total',coalesce(new.charge,new.amount));
+  else return new; end if;
+  perform net.http_post(url:=c.url, headers:=jsonb_build_object('Content-Type','application/json','x-push-secret',c.secret), body:=body);
+  return new;
+exception when others then return new;
+end $$;
+drop trigger if exists push_new_aca on public.aca_insc;
+create trigger push_new_aca after insert on public.aca_insc for each row execute function public.trg_push_new();
+drop trigger if exists push_new_wl on public.waitlist;
+create trigger push_new_wl after insert on public.waitlist for each row execute function public.trg_push_new();
+-- gift_cards: el cargo (charge) se completa después del insert, por eso el aviso va en update de charge o en insert si ya viene
+drop trigger if exists push_new_gift on public.gift_cards;
+create trigger push_new_gift after insert on public.gift_cards for each row execute function public.trg_push_new();
