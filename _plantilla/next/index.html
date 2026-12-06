@@ -1745,6 +1745,24 @@ body.prmo{overflow:hidden}
 .prpv{display:flex;gap:14px;align-items:flex-start;margin:12px 0}.prpv img,.prno{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;flex:none;border:1px solid rgba(255,255,255,.2)}.prno{display:grid;place-items:center;font-size:13px;color:rgba(255,255,255,.6)}
 .prpb{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .prpl{display:grid;gap:8px;margin:6px 0 10px}.prpl input,.prad .prsw input{width:auto!important;height:auto!important;flex:none;margin:3px 0 0!important}.prpl span{text-align:left;flex:1}.prpl b{font-size:14.5px}.prpl label{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.15);cursor:pointer}.prpl span{display:flex;flex-direction:column}.prpl small{font-size:12.5px;color:rgba(255,255,255,.7)}
+/* ===== v32 ===== */
+.cobc.hasn{border-color:rgba(250,204,21,.7)}
+.cobc.ok.hasn{border-color:rgba(34,197,94,.75);box-shadow:inset 0 0 0 1px rgba(250,204,21,.5)}
+.cobntb{align-self:flex-start;margin-bottom:3px;padding:2px 9px;border-radius:99px;background:#facc15;color:#1a1204;font:700 11.5px Poppins,sans-serif}
+.cobnt{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:9px 11px;border-radius:12px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.55);font-size:13.5px;color:#fff6cc;line-height:1.4}
+.cobnt b{color:#fde68a;font-size:12.5px}
+.cobnb{width:100%;margin-top:8px;height:38px;border-radius:12px;border:1px dashed rgba(250,204,21,.6);background:transparent;color:#fde68a;font:600 13.5px Poppins,sans-serif;cursor:pointer}
+#cobpm textarea{width:100%;border-radius:12px;padding:10px;font:15px Poppins,sans-serif;margin:6px 0 4px;min-height:96px}
+.cobbnt{display:block;margin-top:3px;color:#fde68a;font-weight:600}
+.bknt{margin:6px 0;padding:7px 10px;border-radius:10px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.5);color:#fff6cc;font-size:13px;line-height:1.4}
+.vipb.top{display:none!important}
+.viptst{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;width:min(92vw,420px);display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(30,12,44,.94);border:1px solid rgba(221,155,255,.5);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:12.5px;line-height:1.35;animation:vipI .35s ease}
+.viptst svg{flex:none;color:#ffd76a}.viptst span{flex:1;min-width:0}
+.viptst span button{display:inline;margin-left:6px;padding:0;border:0;background:none;color:#e9b6ff;font:600 12px Poppins,sans-serif;text-decoration:underline;cursor:pointer}
+.vipx{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:12px;cursor:pointer}
+.viptst.out{opacity:0;transform:translate(-50%,12px);transition:.35s}
+@keyframes vipI{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
+@media(max-width:760px){body:not(.adm) .viptst{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -4407,6 +4425,24 @@ function promoTab(){const tb=$('#tb');if(!tb||tab!=='Promociones')return;const p
  <button class="btn" style="width:100%;margin-top:10px" onclick="prPreview()" ${p.img?'':'disabled'}>👀 Ver cómo queda</button></div>`}
 function prPreview(){prShow(1)}
 {const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{if(tab==='Promociones')promoTab()}catch(e){console.error(e)}return r}}
+/* ===== v32: notas en los cobros + aviso de clienta frecuente abajo, chico y 15 s ===== */
+function cobNote(id){const b=COB.L.find(x=>x.id===id);if(!b)return;let m=$('#cobpm');if(m)m.remove();
+ document.body.insertAdjacentHTML('beforeend',`<div id="cobpm" class="bkoc"><div class="bkoc-c"><h3>📝 Nota del turno</h3><p><b>${esc((b.customer||{}).n||'')}</b> · ${esc(b.service)}</p><textarea id="cobnt" rows="4" maxlength="300" placeholder="Ej.: No pudo hacer la transferencia, paga en efectivo · Multa por llegar tarde $2.000">${esc(b.anote||'')}</textarea><small class="lbl">La nota queda marcada en la tarjeta de la clienta y en la agenda.</small><div class="cobpb">${b.anote?`<button class="btn o" onclick="cobNoteGo('${id}',1)">🗑️ Borrar</button>`:`<button class="btn o" onclick="document.getElementById('cobpm').remove()">Cancelar</button>`}<button class="btn" onclick="cobNoteGo('${id}')">Guardar nota</button></div></div></div>`);setTimeout(()=>{const t=$('#cobnt');t&&t.focus()},50)}
+async function cobNoteGo(id,del){const v=del?'':String(($('#cobnt')||{}).value||'').trim().slice(0,300);const r=await sb.rpc('bk_anote',{p_id:id,p_note:v});if(r.error)return toast('No se pudo guardar la nota. Probá de nuevo.');const b=COB.L.find(x=>x.id===id);if(b)b.anote=v||null;const x=$('#cobpm');x&&x.remove();cobRender();cobBtn();toast(v?'Nota guardada ✓':'Nota borrada')}
+{const _c=cobCard;cobCard=function(b){let h=_c.apply(this,arguments);const n=String(b.anote||'').trim();
+ h=h.replace('<div class="cobcn">',`<div class="cobcn">${n?'<span class="cobntb">📝 Tiene nota</span>':''}`);
+ h=h.replace('<div class="cobpay">',`${n?`<div class="cobnt"><b>📝 Nota</b><span>${esc(n)}</span></div>`:''}<div class="cobpay">`);
+ const btn=`<button class="cobnb" onclick="cobNote('${b.id}')">📝 ${n?'Editar nota':'Agregar nota'}</button>`;
+ h=h.replace(/<\/div>$/,btn+'</div>');return h.replace('class="cobc ',`class="cobc ${n?'hasn ':''}`)}}
+{const _b=cobBtn;cobBtn=function(){_b.apply(this,arguments);try{const e=$('#cobbs'),n=cobToday().filter(b=>String(b.anote||'').trim()).length;if(e&&n)e.insertAdjacentHTML('beforeend',`<span class="cobbnt">📝 ${n} ${n===1?'turno con nota':'turnos con nota'}</span>`)}catch(x){}}}
+{const _i=bkItem;bkItem=function(b){const h=_i.apply(this,arguments);const n=String(b&&b.anote||'').trim();if(!n)return h;const t=`<div class="bknt">📝 <b>Nota:</b> ${esc(n)}</div>`;return h.includes('<div class="bkcr">')?h.replace('<div class="bkcr">',t+'<div class="bkcr">'):h.replace(/<\/div>$/,t+'</div>')}}
+/* clienta frecuente: aviso chico abajo por 15 segundos; el beneficio sigue activo */
+function vipOff(){window._vip=null;try{localStorage.removeItem('lm_vip')}catch(e){}const t=$('#viptst');t&&t.remove();toast('Listo: este celular ya no usa el link de clienta frecuente.');try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(location.hash!=='#admin')shop()}
+try{const q=new URLSearchParams(location.search);if(q.has('novip')){localStorage.removeItem('lm_vip');window._vip=null;history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+function vipToast(){if(!window._vip||document.body.classList.contains('adm')||$('#viptst'))return;try{if(sessionStorage.getItem('lm_vipt'))return;sessionStorage.setItem('lm_vipt',1)}catch(e){}
+ document.body.insertAdjacentHTML('beforeend',`<div id="viptst" class="viptst" role="status">${I('star',18)}<span>Hola <b>${esc(window._vip.name)}</b> 💜 Con tu link de clienta frecuente reservás sin pagar seña.<button onclick="vipOff()">¿No sos vos? Quitar</button></span><button class="vipx" aria-label="Cerrar" onclick="this.parentNode.remove()">✕</button></div>`);
+ setTimeout(()=>{const t=$('#viptst');if(t){t.classList.add('out');setTimeout(()=>t.remove(),400)}},15000)}
+{const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const v=document.querySelector('.vipb.top');v&&v.remove();setTimeout(vipToast,400)}catch(e){}return r}}
 svMark();
 bootApp();
 </script></body></html>

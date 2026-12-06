@@ -33,6 +33,16 @@ begin
   update public.bookings set rest=jsonb_build_object('m',p_method,'a',p_amount,'at',now()) where id=p_id;
   return found;
 end $function$;
+alter table public.bookings add column if not exists anote text;
+create or replace function public.bk_anote(p_id uuid, p_note text)
+ returns boolean language plpgsql security definer set search_path to 'public' as $function$
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  update public.bookings set anote=nullif(left(trim(coalesce(p_note,'')),300),'') where id=p_id;
+  return found;
+end $function$;
+revoke all on function public.bk_anote(uuid,text) from public, anon;
+grant execute on function public.bk_anote(uuid,text) to authenticated;
 -- FIN PENDIENTE v9.25
 
 -- APLICADO EN LA REAL el 2026-12-06 05:15 (migración studio_v918_cambios_limitados). El bloque v9.18 de abajo ya está aplicado.
