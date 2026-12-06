@@ -1609,6 +1609,66 @@ body.ovo .aqs{animation-play-state:paused}
 .bkg1 .bkv button:not(.on){background:rgba(0,0,0,.18)}
 .bkg3 .bkfl button:not(.on){background:rgba(0,0,0,.18)}
 @media(max-width:380px){.bkgh>b{font-size:11.5px;letter-spacing:.06em}.bkgh .bkav button{padding:0 9px!important;font-size:12px!important}}
+/* ===== v30: reproductor de música del panel ===== */
+.mzf{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:linear-gradient(135deg,var(--pk),var(--pu,#7c3aed));color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--pk) 45%,transparent)}
+.mz{position:fixed;z-index:45;border-radius:22px;color:#fff;overflow:hidden;font-family:Poppins,sans-serif;background:linear-gradient(160deg,color-mix(in srgb,var(--ma) calc(var(--mo)*38%),rgba(14,6,22,var(--mo))),rgba(14,6,22,var(--mo)));border:1.5px solid color-mix(in srgb,var(--ma) 60%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mz[data-st="solido"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,color-mix(in srgb,var(--ma) 30%,#120818),#120818)}
+.mz[data-st="neon"]{border:2px solid var(--ma);box-shadow:0 0 0 1px color-mix(in srgb,var(--ma) 40%,transparent),0 0 26px color-mix(in srgb,var(--ma) 70%,transparent),0 18px 50px rgba(0,0,0,.45)}
+.mz.drg{opacity:.9;cursor:grabbing}
+.mzh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;cursor:grab;touch-action:none;background:linear-gradient(90deg,color-mix(in srgb,var(--ma) 35%,transparent),color-mix(in srgb,var(--mb) 25%,transparent));user-select:none}
+.mzg{font-size:18px;opacity:.75;line-height:1}
+.mzn{flex:1;min-width:0;display:flex;flex-direction:column}
+.mzn b{font-size:14px;line-height:1.2}.mzn small{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzi{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.22);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.mzv{position:relative;background:#000;aspect-ratio:16/9}
+.mzv>div,.mzv iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+.mz[data-k="sp"] .mzv{aspect-ratio:auto;height:152px;background:transparent}
+.mze{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:28px;color:rgba(255,255,255,.8);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ma) 30%,transparent),transparent 70%)}
+.mze span{font-size:13px;text-align:center;line-height:1.35}
+.mz[data-k] .mze{display:none}
+.mzc{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px}
+.mzc:not(:empty){padding:8px 10px}
+.mzc button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
+.mzc .mzpp{width:52px;height:52px;font-size:20px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));box-shadow:0 4px 16px color-mix(in srgb,var(--ma) 50%,transparent)}
+.mzap{font-size:13px;font-weight:600;color:#fff;text-decoration:none;padding:8px 14px;border-radius:99px;background:#1db954}
+.mz{display:flex;flex-direction:column;max-height:calc(100dvh - 16px)}@media(max-width:760px){.mz{max-height:calc(100dvh - 96px)}}.mzh,.mzv,.mzc{flex:none}
+.mzb:not(:empty){padding:10px;flex:1 1 auto;min-height:0;max-height:42vh;overflow:auto;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.12)}
+.mztb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.mztb button{height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2);color:#fff;font:600 13px Poppins,sans-serif;cursor:pointer}
+.mztb button.on{background:linear-gradient(135deg,var(--ma),var(--mb));border-color:transparent}
+.mzli{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:6px}
+.mzli b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzk{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:#ff0033}.mzk.sp{background:#1db954}
+.mzgo{flex:none;height:32px;padding:0 12px;border-radius:99px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));color:#fff;font:600 12.5px Poppins,sans-serif;cursor:pointer}
+.mzx{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;cursor:pointer}
+.mzadd,.mzs,.mznk{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mzs{flex-direction:row}.mzs input{flex:1}
+.mz input:not([type=range]){height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;padding:0 12px;font:14px Poppins,sans-serif;min-width:0}
+.mzadd button,.mzs button,.mznk button{height:40px;padding:0 14px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));color:#fff;font:600 13.5px Poppins,sans-serif;cursor:pointer}
+.mznk p,.mznk small{font-size:12.5px;line-height:1.4;margin:0;opacity:.9}.mznk a{color:#fff;font-size:13px;font-weight:600}
+.mzri{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;cursor:pointer;margin-bottom:4px;background:rgba(255,255,255,.05)}
+.mzri img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+.mzri span{flex:1;min-width:0;display:flex;flex-direction:column}.mzri b{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mzri small{font-size:11px;opacity:.75}
+.mzri button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:16px;cursor:pointer}
+.mzh2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:8px 2px 6px}
+.mzsw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mzsw button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:#fff;font-size:11px;cursor:pointer}
+.mzsw i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}
+.mzsw button.on,.mzst button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.mzst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mzst button{height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2);color:#fff;font:600 13px Poppins,sans-serif;cursor:pointer}
+.mzop{width:100%;accent-color:var(--ma)}
+/* chico: video en miniatura al costado */
+.mz.mz-mini .mzv{position:absolute;left:8px;top:58px;width:104px;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+.mz.mz-mini{padding-bottom:0}
+.mz.mz-mini .mzc{min-height:74px;padding:8px 10px 10px 120px!important;justify-content:flex-start}
+.mz.mz-mini[data-k="sp"] .mzv{position:relative;left:auto;top:auto;width:100%;height:80px;border-radius:0}
+.mz.mz-mini[data-k="sp"] .mzc{padding:8px!important;min-height:0;justify-content:center}
+.mz.mz-mini:not([data-k]) .mzv{display:none}.mz.mz-mini:not([data-k]) .mzc{min-height:0;padding:0!important}
+/* plegado: solo la barra; la música sigue sonando */
+.mz.mz-fold .mzv{position:absolute!important;width:2px!important;height:2px!important;opacity:0;pointer-events:none;overflow:hidden}
+.mz.mz-fold .mzc{display:none}
+body:not(.adm) #mz,body:not(.adm) #mzf{display:none!important}
+@media(min-width:1100px){.mzf{bottom:90px}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -4137,6 +4197,54 @@ function bkGrp(w,cls,title,ic,els,head){els=els.filter(Boolean);if(!w||!els.leng
 {const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(!w||BKV!=='agenda')return r;const av=w.querySelector(':scope>.bkav'),bn=w.querySelector(':scope>.bkn'),fl=w.querySelector(':scope>.bkfl');
  bkGrp(w,'bkg2','Tu agenda',I('cal',16),[bn],av);if(!bn&&av)bkGrp(w,'bkg2','Tu agenda',I('cal',16),[av]);
  bkGrp(w,'bkg3','Mostrar y acciones',I('filter',16),[fl])}catch(e){console.error(e)}return r}}
+/* ===== v30: música en el panel (YouTube y Spotify) ===== */
+PERMS.push(['musica','Música en el panel','Reproductor de YouTube y Spotify para escuchar mientras se trabaja en el panel.']);
+const MZT={violeta:['#c13cff','#7c3aed','Violeta'],rosa:['#ff4fa3','#c13cff','Rosa'],dorado:['#f5b942','#b86b1d','Dorado'],azul:['#3b82f6','#06b6d4','Azul'],menta:['#10b981','#0ea5a4','Menta'],coral:['#fb7185','#f97316','Coral'],noche:['#94a3b8','#334155','Noche']};
+const MZK='lm_mz',MZS=()=>{try{return{mode:'full',th:'violeta',op:.82,st:'cristal',...(JSON.parse(localStorage.getItem(MZK))||{})}}catch(e){return{mode:'full',th:'violeta',op:.82,st:'cristal'}}},MZW=o=>{try{localStorage.setItem(MZK,JSON.stringify({...MZS(),...o}))}catch(e){}};
+const MUS=()=>{const m=db.biz.music||{};return{lists:Array.isArray(m.lists)?m.lists:[{t:'Lo-fi para trabajar',u:'https://www.youtube.com/watch?v=jfKfPfyJRdk'},{t:'Éxitos del momento',u:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M'}],key:m.key||''}};
+function musSave(f){const m=MUS();f(m);db.biz.music={lists:m.lists,key:m.key};try{_o4sv()}catch(e){saveSettings()}}
+function mzParse(u){u=String(u||'').trim();let m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]+)/);if(m)return{k:'sp',ty:m[1],id:m[2]};
+ if(/youtu/.test(u)){const L=u.match(/[?&]list=([\w-]+)/),V=u.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);if(L||V)return{k:'yt',list:L?L[1]:null,v:V?V[1]:null}}return null}
+let MZ={src:null,yt:null,ytReady:false,tab:'listas',res:[],q:'',title:''};
+const mzOn=()=>window._sess&&document.body.classList.contains('adm')&&can('musica');
+function mzMount(){let f=$('#mzf');if(!mzOn()){if(f)f.style.display='none';const z=$('#mz');if(z&&!MZ.src)z.remove();return}
+ if(!f){document.body.insertAdjacentHTML('beforeend',`<button id="mzf" class="mzf" aria-label="Música" onclick="mzOpen()"><span>🎵</span></button>`);f=$('#mzf')}f.style.display=$('#mz')?'none':''}
+function mzOpen(){if(!$('#mz')){document.body.insertAdjacentHTML('beforeend',`<div id="mz" class="mz"><div class="mzh"><span class="mzg" aria-hidden="true">⠿</span><span class="mzn"><b>🎵 Música</b><small id="mzti">Elegí una lista para escuchar</small></span><button class="mzi" aria-label="Plegar o desplegar" onclick="mzMode(MZS().mode==='fold'?'mini':'fold')">▁</button><button class="mzi" aria-label="Tamaño" id="mzsz" onclick="mzMode(MZS().mode==='full'?'mini':'full')">⤢</button><button class="mzi" aria-label="Cerrar" onclick="mzClose()">✕</button></div><div class="mzv"><div id="mzp"></div><div class="mze" id="mze">🎧<span>Tocá «Escuchar» en una lista<br>o buscá música</span></div></div><div class="mzc" id="mzc"></div><div class="mzb" id="mzb"></div></div>`);mzDrag();}
+ const S=MZS();if(S.mode==='fold')MZW({mode:'mini'});mzStyle();mzMode(MZS().mode);mzMount()}
+function mzClose(){try{MZ.yt&&MZ.yt.destroy&&MZ.yt.destroy()}catch(e){}MZ.yt=null;MZ.src=null;const z=$('#mz');z&&z.remove();mzMount()}
+function mzStyle(){const z=$('#mz');if(!z)return;const S=MZS(),t=MZT[S.th]||MZT.violeta;z.style.setProperty('--ma',t[0]);z.style.setProperty('--mb',t[1]);z.style.setProperty('--mo',S.op);z.dataset.st=S.st;
+ const W=innerWidth,H=innerHeight,w=Math.min(S.mode==='full'?360:320,W-16);let x=S.x,y=S.y;if(x==null||y==null){x=W-w-10;y=Math.max(70,H-(S.mode==='full'?560:250))}x=Math.max(6,Math.min(x,W-w-6));y=Math.max(6,Math.min(y,H-70));z.style.left=x+'px';z.style.top=y+'px';z.style.width=w+'px';requestAnimationFrame(()=>{const h=z.offsetHeight,bt=H-(W<760?82:10);if(y+h>bt){z.style.top=Math.max(6,bt-h)+'px'}})}
+function mzMode(m){const z=$('#mz');if(!z)return;MZW({mode:m});z.classList.remove('mz-full','mz-mini','mz-fold');z.classList.add('mz-'+m);const b=$('#mzsz');if(b)b.textContent=m==='full'?'⤡':'⤢';mzStyle();mzCtl();mzBody()}
+function mzDrag(){const z=$('#mz'),h=z.querySelector('.mzh');let d=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=z.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};h.setPointerCapture(e.pointerId);z.classList.add('drg')});
+ h.addEventListener('pointermove',e=>{if(!d)return;const W=innerWidth,H=innerHeight,w=z.offsetWidth,x=Math.max(6,Math.min(e.clientX-d.dx,W-w-6)),y=Math.max(6,Math.min(e.clientY-d.dy,H-60));z.style.left=x+'px';z.style.top=y+'px'});
+ const end=()=>{if(!d)return;d=null;z.classList.remove('drg');MZW({x:parseInt(z.style.left),y:parseInt(z.style.top)})};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);addEventListener('resize',()=>mzStyle())}
+function mzYT(cb){if(window.YT&&YT.Player)return cb();(window._ytq=window._ytq||[]).push(cb);if(!window._ytl){window._ytl=1;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>{(window._ytq||[]).forEach(f=>{try{f()}catch(e){}});window._ytq=[]}}}
+function mzPlay(src,title){const z=$('#mz');if(!z)mzOpen();try{MZ.yt&&MZ.yt.destroy&&MZ.yt.destroy()}catch(e){}MZ.yt=null;MZ.src=src;MZ.title=title||'';const v=$('#mz .mzv');v.innerHTML='<div id="mzp"></div>';z.dataset.k=src.k;
+ if(src.k==='sp'){v.innerHTML=`<iframe class="mzsp" src="https://open.spotify.com/embed/${src.ty}/${src.id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;mzTitle(title||'Spotify')}
+ else{mzTitle(title||'Cargando…');mzYT(()=>{MZ.yt=new YT.Player('mzp',{width:'100%',height:'100%',videoId:src.v||undefined,playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,...(src.list?{listType:'playlist',list:src.list}:{})},events:{onReady:e=>{try{e.target.playVideo()}catch(x){}mzCtl()},onStateChange:()=>{try{const d=MZ.yt.getVideoData();if(d&&d.title)mzTitle(d.title)}catch(x){}mzCtl()}}})})}
+ if(MZS().mode==='full'&&innerWidth<760)mzMode('mini');else mzCtl()}
+function mzTitle(t){const e=$('#mzti');if(e)e.textContent=t}
+function mzCtl(){const c=$('#mzc');if(!c)return;const yt=MZ.src&&MZ.src.k==='yt',p=MZ.yt&&MZ.yt.getPlayerState?MZ.yt.getPlayerState():-1;
+ c.innerHTML=!MZ.src?'':yt?`<button onclick="try{MZ.yt.previousVideo()}catch(e){}" aria-label="Anterior">⏮</button><button class="mzpp" onclick="mzPP()" aria-label="Pausa o reproducir">${p===1?'⏸':'▶'}</button><button onclick="try{MZ.yt.nextVideo()}catch(e){}" aria-label="Siguiente">⏭</button>`:`<a class="mzap" href="https://open.spotify.com/${MZ.src.ty}/${MZ.src.id}" target="_blank" rel="noopener">Abrir en la app de Spotify ↗</a>`}
+function mzPP(){try{MZ.yt.getPlayerState()===1?MZ.yt.pauseVideo():MZ.yt.playVideo()}catch(e){}setTimeout(mzCtl,250)}
+function mzBody(){const b=$('#mzb');if(!b)return;if(MZS().mode!=='full'){b.innerHTML='';return}const T=[['listas','Mis listas'],['buscar','Buscar'],['color','Colores']];
+ let h=`<div class="mztb">${T.map(([k,l])=>`<button class="${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';mzBody()">${l}</button>`).join('')}</div>`;const M=MUS();
+ if(MZ.tab==='listas')h+=`<div class="mzls">${M.lists.map((x,i)=>{const p=mzParse(x.u);return`<div class="mzli"><span class="mzk ${p?p.k:''}">${p&&p.k==='sp'?'●':'▶'}</span><b>${esc(x.t)}</b><button class="mzgo" onclick="mzListPlay(${i})">Escuchar</button><button class="mzx" aria-label="Quitar" onclick="mzListDel(${i})">🗑</button></div>`}).join('')||'<p class="mzh2">Todavía no hay listas.</p>'}</div><div class="mzadd"><input id="mz_t" placeholder="Nombre (ej: Música para la mañana)"><input id="mz_u" placeholder="Pegá el link de YouTube o Spotify"><button onclick="mzListAdd()">+ Agregar lista</button></div>`;
+ if(MZ.tab==='buscar')h+=`<div class="mzs"><input id="mz_q" placeholder="Artista, canción o estilo…" value="${esc(MZ.q)}" onkeydown="if(event.key==='Enter')mzSearch()"><button onclick="mzSearch()">Buscar</button></div><div id="mzr">${mzRes()}</div>`;
+ if(MZ.tab==='color'){const S=MZS();h+=`<p class="mzh2">Color</p><div class="mzsw">${Object.entries(MZT).map(([k,t])=>`<button class="${S.th===k?'on':''}" style="--a:${t[0]};--b:${t[1]}" onclick="MZW({th:'${k}'});mzStyle();mzBody()" aria-label="${t[2]}"><i></i><span>${t[2]}</span></button>`).join('')}</div><p class="mzh2">Estilo</p><div class="mzst">${[['cristal','Cristal'],['solido','Sólido'],['neon','Neón']].map(([k,l])=>`<button class="${S.st===k?'on':''}" onclick="MZW({st:'${k}'});mzStyle();mzBody()">${l}</button>`).join('')}</div><p class="mzh2">Transparencia</p><input type="range" min="35" max="100" value="${Math.round(S.op*100)}" oninput="MZW({op:this.value/100});mzStyle()" class="mzop">`}
+ b.innerHTML=h}
+function mzListPlay(i){const x=MUS().lists[i],p=x&&mzParse(x.u);if(!p)return toast('Ese link no es de YouTube ni de Spotify.');mzPlay(p,x.t)}
+function mzListAdd(){const t=String(($('#mz_t')||{}).value||'').trim(),u=String(($('#mz_u')||{}).value||'').trim(),p=mzParse(u);if(!p)return toast('Pegá un link de YouTube o de Spotify.');musSave(m=>m.lists=[...m.lists,{t:t||(p.k==='sp'?'Lista de Spotify':'Lista de YouTube'),u}]);toast('Lista agregada 🎵');mzBody()}
+function mzListDel(i){musSave(m=>m.lists=m.lists.filter((_,j)=>j!==i));mzBody()}
+function mzRes(){if(!MUS().key)return`<div class="mznk"><p>Para buscar música acá adentro hace falta una <b>clave gratuita de YouTube</b> (se pone una sola vez).</p><input id="mz_k" placeholder="Pegá la clave de YouTube (AIza…)"><button onclick="mzKey()">Guardar clave</button><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(MZ.q||'música para trabajar')}" target="_blank" rel="noopener">Mientras tanto: buscar en YouTube ↗</a><small>Encontrás el tema, copiás el link y lo agregás en «Mis listas».</small></div>`;
+ return MZ.res.length?MZ.res.map((r,i)=>`<div class="mzri" onclick="mzPlay({k:'yt',v:'${r.v}'},MZ.res[${i}].t)"><img src="${esc(r.th)}" alt="" loading="lazy"><span><b>${esc(r.t)}</b><small>${esc(r.c)}</small></span><button aria-label="Guardar en mis listas" onclick="event.stopPropagation();musSave(m=>m.lists=[...m.lists,{t:MZ.res[${i}].t,u:'https://www.youtube.com/watch?v=${r.v}'}]);toast('Guardado en Mis listas')">＋</button></div>`).join(''):'<p class="mzh2">Escribí qué querés escuchar y tocá Buscar.</p>'}
+function mzKey(){const k=String(($('#mz_k')||{}).value||'').trim();if(k.length<20)return toast('Esa clave no parece completa.');musSave(m=>m.key=k);toast('Clave guardada ✓');mzBody()}
+async function mzSearch(){const q=String(($('#mz_q')||{}).value||'').trim();MZ.q=q;if(!q)return;const k=MUS().key;if(!k){mzBody();return}const r=$('#mzr');if(r)r.innerHTML='<p class="mzh2">Buscando…</p>';
+ try{const j=await(await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(k))).json();if(j.error)throw new Error(j.error.message);
+  const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};MZ.res=(j.items||[]).map(it=>({v:it.id.videoId,t:dec(it.snippet.title),c:dec(it.snippet.channelTitle),th:(it.snippet.thumbnails.default||{}).url||''}))}catch(e){MZ.res=[];toast('No se pudo buscar. Revisá la clave de YouTube.')}
+ const r2=$('#mzr');if(r2)r2.innerHTML=mzRes()}
+{const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{mzMount();if(!mzOn()){const z=$('#mz');if(z)z.style.display='none'}else{const z=$('#mz');if(z)z.style.display=''}}catch(e){console.error(e)}return r}}
+{const _o=admOut;admOut=function(){try{mzClose();const f=$('#mzf');f&&f.remove()}catch(e){}return _o.apply(this,arguments)}}
 svMark();
 bootApp();
 </script></body></html>
