@@ -1595,6 +1595,20 @@ body.adm .am>.aq{position:relative;overflow:hidden;border-radius:24px!important;
 body.ovo .aqs{animation-play-state:paused}
 .bkch.dl{background:linear-gradient(135deg,var(--pk),var(--pu))!important;color:#fff!important;border-color:transparent!important;font-weight:700}
 .gcdl{margin:10px 0 4px}
+/* ===== v29: grupos de la botonera de Turnos ===== */
+.bkgrp{position:relative;border-radius:22px;padding:12px 12px 12px;margin:0 0 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--pk) 9%,rgba(255,255,255,.03)),rgba(255,255,255,.015));border:1px solid color-mix(in srgb,var(--pk) 22%,rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.bkgrp::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pk) 70%,transparent),transparent)}
+.bkgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;min-height:30px}
+.bkgh>b{display:flex;align-items:center;gap:7px;font:700 12.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--pk) 55%,#fff)}
+.bkgh>b svg{flex:none;opacity:.9}
+.bkgrp .bkv,.bkgrp .bkn,.bkgrp .bkfl{margin:0!important}
+/* Lista / Semana: interruptor chico en el título del grupo */
+.bkgh .bkav{flex:none;display:flex;gap:0!important;margin:0!important;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12)}
+.bkgh .bkav button{flex:none!important;min-height:32px!important;padding:0 12px!important;border:0!important;border-radius:999px!important;font-size:13px!important;background:transparent!important;white-space:nowrap}
+.bkgh .bkav button.on{background:linear-gradient(135deg,var(--pk),color-mix(in srgb,var(--pk) 60%,var(--pu,#7c3aed)))!important;color:#fff!important;box-shadow:0 2px 10px color-mix(in srgb,var(--pk) 40%,transparent)}
+.bkg1 .bkv button:not(.on){background:rgba(0,0,0,.18)}
+.bkg3 .bkfl button:not(.on){background:rgba(0,0,0,.18)}
+@media(max-width:380px){.bkgh>b{font-size:11.5px;letter-spacing:.06em}.bkgh .bkav button{padding:0 9px!important;font-size:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -4271,6 +4285,12 @@ avRender=function(){const tb=$('#tb');if(!tb)return;let w=$('#avc');if(!w){tb.in
 
 /* ===== v28: gift card fácil de descargar para imprimir ===== */
 {const _g=gcShow;gcShow=async function(){const r=await _g.apply(this,arguments);try{const g=window._gcV,sh=document.querySelector('#ov .gcshow');if(g&&sh&&gcSt(g)==='activa'&&!sh.querySelector('.gcdl')){const cd=sh.querySelector('.gcc,.gcw,.gccard')||sh.querySelector('.ckh');const b=`<button class="cbtn gcdl" style="width:100%" onclick="gcPng(window._gcV)">⬇️ Descargar mi gift card</button>`;const ac=sh.querySelector('.acai');(ac||cd).insertAdjacentHTML('afterend',b)}}catch(e){console.error(e)}return r}}
+/* ===== v29: Turnos con la botonera separada por grupos ===== */
+function bkGrp(w,cls,title,ic,els,head){els=els.filter(Boolean);if(!w||!els.length||els[0].closest('.bkgrp'))return;const g=document.createElement('section');g.className='bkgrp '+cls;g.innerHTML=`<div class="bkgh"><b>${ic}<span>${title}</span></b></div>`;els[0].before(g);if(head)g.querySelector('.bkgh').appendChild(head);els.forEach(e=>g.appendChild(e))}
+{const _t=bkTab;bkTab=function(){const r=_t.apply(this,arguments);try{const tb=$('#tb'),v=tb&&tb.querySelector('.bkv');if(v&&!v.closest('.bkgrp'))bkGrp(tb,'bkg1','Secciones de Turnos',I('grid',16),[v])}catch(e){console.error(e)}return r}}
+{const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(!w||BKV!=='agenda')return r;const av=w.querySelector(':scope>.bkav'),bn=w.querySelector(':scope>.bkn'),fl=w.querySelector(':scope>.bkfl');
+ bkGrp(w,'bkg2','Tu agenda',I('cal',16),[bn],av);if(!bn&&av)bkGrp(w,'bkg2','Tu agenda',I('cal',16),[av]);
+ bkGrp(w,'bkg3','Mostrar y acciones',I('filter',16),[fl])}catch(e){console.error(e)}return r}}
 svMark();
 bootApp();
 </script></body></html>
