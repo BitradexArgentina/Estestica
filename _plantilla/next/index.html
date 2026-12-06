@@ -3245,20 +3245,13 @@ button.ttc{cursor:pointer}
 body:not(.adm) .hero img.hb,body:not(.adm) .hero img.hb[src]{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 72%,transparent 100%)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(to right,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 72%,transparent 100%)!important;mask-composite:intersect!important}
 body:not(.adm) .wkv{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 8%,#000 90%,transparent 100%)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 8%,#000 90%,transparent 100%)!important;mask-composite:intersect!important}
 /* categorías sin emojis */
-body:not(.adm) header nav button{padding:0 13px!important}
 /* logo del encabezado un poco más alto */
-body:not(.adm) .hd img.hwm{width:112px!important}
-body:not(.adm) .hd{gap:6px!important}
-body:not(.adm) .hd input#q{padding-left:12px!important;padding-right:8px!important}
 /* buscador con aura */
 @keyframes qaura{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 45%,transparent),0 0 10px color-mix(in srgb,var(--pk) 28%,transparent)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 70%,transparent),0 0 20px color-mix(in srgb,var(--pk) 48%,transparent)}}
 body:not(.adm) .hd input#q{animation:qaura 3.6s ease-in-out infinite;border-color:color-mix(in srgb,var(--pk) 55%,transparent)!important}
 /* botones traslúcidos con brillo */
 @keyframes btsh{0%{transform:translateX(-120%) skewX(-20deg)}55%,100%{transform:translateX(260%) skewX(-20deg)}}
 @keyframes btgl{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 55%,transparent) inset,0 6px 18px color-mix(in srgb,var(--pk) 22%,transparent)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 85%,transparent) inset,0 8px 26px color-mix(in srgb,var(--pk) 42%,transparent)}}
-body:not(.adm) .hero .tx .btn,body:not(.adm) .gcbt,body:not(.adm) .acxb:not(.o),body:not(.adm) .btn.vsv{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,color-mix(in srgb,var(--pk) 38%,transparent),color-mix(in srgb,var(--pu) 30%,transparent))!important;border:1px solid color-mix(in srgb,var(--pk) 70%,#fff 10%)!important;color:#fff!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);animation:btgl 3.2s ease-in-out infinite;text-shadow:0 1px 8px rgba(0,0,0,.35)}
-body:not(.adm) .hero .tx .btn::after,body:not(.adm) .gcbt::after,body:not(.adm) .acxb:not(.o)::after,body:not(.adm) .btn.vsv::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:btsh 4.2s ease-in-out infinite;pointer-events:none;z-index:-1}
-body:not(.adm) .hero .tx .btn:active,body:not(.adm) .gcbt:active,body:not(.adm) .acxb:active{transform:scale(.97)}
 /* tres rayitas: sólido con brillo */
 @keyframes hbgl{0%,100%{box-shadow:0 0 8px color-mix(in srgb,var(--pk) 45%,transparent)}50%{box-shadow:0 0 18px color-mix(in srgb,var(--pk) 75%,transparent)}}
 body:not(.adm) .hd>button.ic[aria-label="Menú"]{flex:none;width:36px;height:36px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--pk),var(--pu))!important;color:#fff!important;border:1px solid rgba(255,255,255,.22);animation:hbgl 3s ease-in-out infinite}
@@ -3295,45 +3288,9 @@ body:not(.adm) .hd>button.ic[aria-label="Menú"] svg{width:22px;height:22px}
 .mnx .mt{margin:4px 2px 8px;font-size:14px;line-height:1.5;color:#e6d8f3}
 .mnx .mnf{display:flex;justify-content:center;margin:22px 0 0;opacity:.22}.mnx .mnf img{width:120px;height:auto}
 /* tarjeta gift card: 40% más baja, la gift card no cambia */
-body:not(.adm) .gcsw{gap:8px!important;padding:12px 18px 38px!important;position:relative}
-body:not(.adm) .gcst{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
-body:not(.adm) .gcst .gck{display:none}
-body:not(.adm) .gcst h2{margin:0!important;font-size:19px!important;line-height:1.2}
-body:not(.adm) .gcst h2::before{content:"🎁 ";font-size:17px}
-body:not(.adm) .gcst p{display:none}
-body:not(.adm) .gcsw .gcbt{position:absolute!important;left:50%;bottom:10px;transform:translateX(-50%);width:auto!important;min-height:44px!important;padding:0 22px!important;font-size:15px!important;white-space:nowrap;z-index:2}
-body:not(.adm) .gcsw .gcbt:active{transform:translateX(-50%) scale(.97)}
 /* academia: tarjetas más bajas (la foto no se achica) */
-body:not(.adm) .acx{grid-template-columns:42% 1fr!important;grid-template-areas:"g i" "g a"!important;grid-template-rows:auto 1fr!important;column-gap:12px!important;row-gap:6px!important;padding:10px!important}
-body:not(.adm) .acx .acxg .acgw{min-height:190px;height:100%}
-body:not(.adm) .acx .acxi{gap:4px!important;justify-content:flex-start!important;padding:0!important}
-body:not(.adm) .acx h3{font-size:14px!important;line-height:1.22!important}
-body:not(.adm) .acx ul{gap:1px!important}
-body:not(.adm) .acx li{font-size:12px!important;line-height:16px;gap:6px!important}
-body:not(.adm) .acx li svg{width:14px;height:14px}
-body:not(.adm) .acx{position:relative}
-body:not(.adm) .acx .acxm{position:absolute;top:16px;left:16px;z-index:3;padding:2px 9px!important;font-size:11px!important;background:rgba(14,6,20,.65)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-body:not(.adm) .acx h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-body:not(.adm) .acx .acxa>*{min-height:34px}
-body:not(.adm) .acx .acxa .acxpr{min-height:0}
-body:not(.adm) .acx .acxa{flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;gap:6px!important;padding:6px 0 0!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--pk) 25%,transparent)!important;text-align:left!important}
-body:not(.adm) .acx .acxpr b{font-size:20px!important}
-body:not(.adm) .acx .acxpr small{font-size:10.5px!important;margin-top:1px!important}
-body:not(.adm) .acx .acxb{min-height:34px!important;font-size:13px!important;padding:0 10px!important;width:100%!important}
-body:not(.adm) .acx.ps .acxg .acgw{min-height:150px}
-body:not(.adm) .acx.ps .acxa{flex-direction:column!important;gap:5px!important}
-body:not(.adm) .acx.ps .acxa>*{min-height:31px!important;font-size:12.5px!important}
 /* compartir academia igual a compartir el studio y menos espacio */
-body:not(.adm) .acxsh{min-height:36px!important;height:36px;padding:0 14px!important;font:600 13px Inter,system-ui,sans-serif!important;gap:6px!important;box-shadow:none!important;background:rgba(193,60,255,.1)!important;border-color:rgba(193,60,255,.45)!important}
-body:not(.adm) .acxsh svg{width:16px;height:16px}
-body:not(.adm) .acx-s{gap:10px!important;margin-bottom:0!important}
-body:not(.adm) .stw{margin-top:8px!important;gap:6px!important}
 /* cómo llegar: 50% más bajo */
-body:not(.adm) #stmap>summary{padding:6px 12px!important;gap:8px!important}
-body:not(.adm) #stmap>summary span{flex-direction:row!important;align-items:baseline;gap:8px;min-width:0;flex:1}
-body:not(.adm) #stmap>summary b{flex:none;font-size:14px}
-body:not(.adm) #stmap>summary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}
-body:not(.adm) #stmap>summary svg{width:18px;height:18px}
 /* pie de página según la paleta */
 body:not(.adm) footer{background:linear-gradient(180deg,color-mix(in srgb,var(--pu) 16%,var(--bg)),color-mix(in srgb,var(--pu) 9%,var(--bg)))!important;border-top:1px solid color-mix(in srgb,var(--pk) 30%,transparent)!important;color:#fff}
 
@@ -3373,6 +3330,52 @@ body:not(.adm) .wkv{-webkit-mask-image:none!important;mask-image:none!important}
 body:not(.adm) section.wk{position:relative;isolation:isolate;background:none!important;border:0!important}
 body:not(.adm) section.wk::before{content:"";position:absolute;left:0;right:0;top:-34px;bottom:-34px;z-index:-1;pointer-events:none;background:radial-gradient(60% 55% at 50% 50%,color-mix(in srgb,var(--pu) 38%,transparent),transparent 80%),color-mix(in srgb,var(--bg) 55%,#000);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 26%,#000 74%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 26%,#000 74%,transparent 100%);mask-composite:intersect}
 
+
+@media (max-width:760px){
+body:not(.adm) header nav button{padding:0 13px!important}
+body:not(.adm) .hd img.hwm{width:112px!important}
+body:not(.adm) .hd{gap:6px!important}
+body:not(.adm) .hd input#q{padding-left:12px!important;padding-right:8px!important}
+body:not(.adm) .hero .tx .btn,body:not(.adm) .gcbt,body:not(.adm) .acxb:not(.o),body:not(.adm) .btn.vsv{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,color-mix(in srgb,var(--pk) 38%,transparent),color-mix(in srgb,var(--pu) 30%,transparent))!important;border:1px solid color-mix(in srgb,var(--pk) 70%,#fff 10%)!important;color:#fff!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);animation:btgl 3.2s ease-in-out infinite;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+body:not(.adm) .hero .tx .btn::after,body:not(.adm) .gcbt::after,body:not(.adm) .acxb:not(.o)::after,body:not(.adm) .btn.vsv::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:btsh 4.2s ease-in-out infinite;pointer-events:none;z-index:-1}
+body:not(.adm) .hero .tx .btn:active,body:not(.adm) .gcbt:active,body:not(.adm) .acxb:active{transform:scale(.97)}
+body:not(.adm) .gcsw{gap:8px!important;padding:12px 18px 38px!important;position:relative}
+body:not(.adm) .gcst{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+body:not(.adm) .gcst .gck{display:none}
+body:not(.adm) .gcst h2{margin:0!important;font-size:19px!important;line-height:1.2}
+body:not(.adm) .gcst h2::before{content:"🎁 ";font-size:17px}
+body:not(.adm) .gcst p{display:none}
+body:not(.adm) .gcsw .gcbt{position:absolute!important;left:50%;bottom:10px;transform:translateX(-50%);width:auto!important;min-height:44px!important;padding:0 22px!important;font-size:15px!important;white-space:nowrap;z-index:2}
+body:not(.adm) .gcsw .gcbt:active{transform:translateX(-50%) scale(.97)}
+body:not(.adm) .acx{grid-template-columns:42% 1fr!important;grid-template-areas:"g i" "g a"!important;grid-template-rows:auto 1fr!important;column-gap:12px!important;row-gap:6px!important;padding:10px!important}
+body:not(.adm) .acx .acxg .acgw{min-height:190px;height:100%}
+body:not(.adm) .acx .acxi{gap:4px!important;justify-content:flex-start!important;padding:0!important}
+body:not(.adm) .acx h3{font-size:14px!important;line-height:1.22!important}
+body:not(.adm) .acx ul{gap:1px!important}
+body:not(.adm) .acx li{font-size:12px!important;line-height:16px;gap:6px!important}
+body:not(.adm) .acx li svg{width:14px;height:14px}
+body:not(.adm) .acx{position:relative}
+body:not(.adm) .acx .acxm{position:absolute;top:16px;left:16px;z-index:3;padding:2px 9px!important;font-size:11px!important;background:rgba(14,6,20,.65)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body:not(.adm) .acx h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body:not(.adm) .acx .acxa>*{min-height:34px}
+body:not(.adm) .acx .acxa .acxpr{min-height:0}
+body:not(.adm) .acx .acxa{flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;gap:6px!important;padding:6px 0 0!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--pk) 25%,transparent)!important;text-align:left!important}
+body:not(.adm) .acx .acxpr b{font-size:20px!important}
+body:not(.adm) .acx .acxpr small{font-size:10.5px!important;margin-top:1px!important}
+body:not(.adm) .acx .acxb{min-height:34px!important;font-size:13px!important;padding:0 10px!important;width:100%!important}
+body:not(.adm) .acx.ps .acxg .acgw{min-height:150px}
+body:not(.adm) .acx.ps .acxa{flex-direction:column!important;gap:5px!important}
+body:not(.adm) .acx.ps .acxa>*{min-height:31px!important;font-size:12.5px!important}
+body:not(.adm) .acxsh{min-height:36px!important;height:36px;padding:0 14px!important;font:600 13px Inter,system-ui,sans-serif!important;gap:6px!important;box-shadow:none!important;background:rgba(193,60,255,.1)!important;border-color:rgba(193,60,255,.45)!important}
+body:not(.adm) .acxsh svg{width:16px;height:16px}
+body:not(.adm) .acx-s{gap:10px!important;margin-bottom:0!important}
+body:not(.adm) .stw{margin-top:8px!important;gap:6px!important}
+body:not(.adm) #stmap>summary{padding:6px 12px!important;gap:8px!important}
+body:not(.adm) #stmap>summary span{flex-direction:row!important;align-items:baseline;gap:8px;min-width:0;flex:1}
+body:not(.adm) #stmap>summary b{flex:none;font-size:14px}
+body:not(.adm) #stmap>summary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}
+body:not(.adm) #stmap>summary svg{width:18px;height:18px}
+}
 /* ===== Academia premium ===== */
 .acx-s{scroll-margin-top:130px;max-width:1000px;margin:26px auto 10px;padding:0 14px;display:flex;flex-direction:column;gap:14px}
 .acxh{position:relative;container-type:inline-size;border-radius:clamp(14px,2.2cqw,22px);overflow:hidden;box-shadow:0 10px 40px rgba(147,51,234,.25)}
