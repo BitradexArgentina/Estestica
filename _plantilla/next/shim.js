@@ -53,4 +53,16 @@ const from0=m.from.bind(m);{const sf=m.storage.from.bind(m.storage);m.storage.fr
 m.from=t=>{if(t==='settings'){const q=from0(t),up=q.update,ms=q.maybeSingle,sg=q.single,th=q.then;if(up)q.update=function(p){const o=LS.get('set')||{};if(p&&p.biz)o.biz=p.biz;if(p&&p.bank)o.bank=p.bank;LS.set('set',o);return up.apply(this,arguments)};if(ms)q.maybeSingle=function(){return ms.apply(this,arguments).then(fixSet)};if(sg)q.single=function(){return sg.apply(this,arguments).then(fixSet)};q.then=function(a,c){return th.call(this,x=>x,c).then(fixSet).then(a,c)};return q}
 if(t==='waitlist'||t==='clients'||t==='aca_insc'||t==='gift_cards'){const X=LS.get('ext')||{wl:[],cli:{},ins:[]},arr=t==='gift_cards'?(X.gc||[]):t==='waitlist'?X.wl:t==='clients'?Object.values(X.cli):X.ins,b={select:()=>b,order:()=>b,limit:()=>b,eq:()=>b,gte:()=>b,then:(a,c)=>Promise.resolve({data:arr,error:null}).then(a,c)};return b}
 if(t!=='bookings'&&t!=='vip_links')return from0(t);ld();const arr=t==='bookings'?BKS_:VIP;let rows=()=>arr.slice();const b={select:()=>b,gte:(k,v)=>{const pr=rows;rows=()=>pr().filter(r=>r[k]>=v);return b},order:()=>b,limit:()=>b,then:(a,c)=>Promise.resolve({data:rows().sort((x,y)=>t==='bookings'?(x.starts_at<y.starts_at?-1:1):0).map(r=>({...r,orders:r.order_id?ord[r.order_id]:null})),error:null}).then(a,c)};return b};
+
+{const LSx={get(k){try{return JSON.parse(localStorage.getItem('bkdemo_'+k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem('bkdemo_'+k,JSON.stringify(v))}catch(e){}}};
+ const r1=m.rpc;m.rpc=async(fn,a)=>{
+  const CU=()=>LSx.get('cup')||[{c:'BIENVENIDA10',p:10,x:null,s:null,on:true,u:0}];
+  const ck=(code,pids)=>{const c=CU().find(x=>x.c===String(code||'').toUpperCase().trim());if(!c||!c.on)return{ok:false,why:'NO'};if(c.x&&c.x<new Date(Date.now()-3*36e5).toISOString().slice(0,10))return{ok:false,why:'VENCIDO'};const el=(pids||[]).filter(id=>!c.s||!c.s.length||c.s.includes(id));if(!el.length)return{ok:false,why:'SERVICIO'};return{ok:true,c:c.c,p:c.p,pids:el}};
+  if(fn==='cup_list')return{data:CU(),error:null};
+  if(fn==='cup_save'){LSx.set('cup',a.p_list||[]);return{data:true,error:null}}
+  if(fn==='cup_check')return{data:ck(a.p_code,a.p_pids),error:null};
+  if(fn==='place_booking'&&a&&a.p_cup){const pids=(a.p_items||[]).map(x=>x.id),r=ck(a.p_cup,pids);if(!r.ok)return{error:{message:'CUPON_INVALIDO'}};const keep=db.products.map(p=>[p,p.price]);db.products.forEach(p=>{if(r.pids.includes(p.id))p.price=Math.round(p.price*(100-r.p)/100)});let R;try{R=await r1(fn,a)}finally{keep.forEach(([p,v])=>p.price=v)}if(R&&!R.error){const L=CU(),c=L.find(x=>x.c===r.c);if(c){c.u=(c.u||0)+1;LSx.set('cup',L)}}return R}
+  const R=await r1(fn,a);
+  if(fn==='bk_my'&&R&&R.data){const st=(LSx.get('set')||{}).biz||db.biz||{},bk=st.bk||{},mods=st.mods||{},f={n:5,txt:'20% de descuento en este turno',...(bk.fid||{})};if(mods.fid){const B=window.__BK||[],me=B.find(x=>x.mtok===String(a.p_tok||'').toUpperCase()),k=me&&String((me.customer||{}).te||'').replace(/\D/g,'').slice(-10),now=Date.now();const c=B.filter(x=>String((x.customer||{}).te||'').replace(/\D/g,'').slice(-10)===k&&x!==me&&(x.status==='completado'||(Date.parse(x.ends_at)<=now&&['reservado','asignado'].includes(x.status)))).length;R.data.fid={n:+f.n,c,txt:f.txt}}}
+  return R}}
 return m}};
