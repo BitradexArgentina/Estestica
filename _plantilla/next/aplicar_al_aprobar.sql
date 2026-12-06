@@ -1,3 +1,8 @@
+-- APLICADO EN LA REAL el 2026-12-06 13:40 (migración studio_v929_aviso_al_enviar_comprobante):
+-- place_booking ya NO marca orders.wa_sent_at al reservar. El aviso push a la dueña (trigger push_on_order_sent) sale recién
+-- cuando la clienta toca «Enviar comprobante por WhatsApp» (confirm_order_wa). Se aplicó quitando de place_booking la línea
+--   update public.orders set wa_sent_at=now() where id=oid;
+
 -- APLICADO EN LA REAL el 2026-12-06 13:00 (migración studio_v925_v927_turnos_por_profesional_cobros_notas). El bloque de abajo ya está aplicado.
 -- (era PENDIENTE demo v9.25–v9.27): turnos sin superposiciones por profesional + deshacer «abonado» + notas
 -- Regla única de superposición (base, web y demo):

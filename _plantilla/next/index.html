@@ -1764,6 +1764,7 @@ body.prmo{overflow:hidden}
 @keyframes vipI{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:760px){body:not(.adm) .viptst{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .exgb{display:block;margin:12px auto;width:auto}
+.bknw{font-size:12.5px;line-height:1.35;color:#fbbf24;margin:6px 0 2px;white-space:normal;overflow-wrap:anywhere}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -3167,7 +3168,7 @@ sb.rpc('vip_check',{p_token:t}).then(r=>{if(r&&r.data){window._vip={t,name:r.dat
 let BKV='agenda',BKF='prox',BKL=null,BKVIP=null;
 const BKST={pendiente:['Pendiente de pago','w'],reservado:['Reservado','ok'],completado:['Realizado','done'],cancelado:['Cancelado','x'],vencido:['Vencido sin pago','x'],bloqueado:['Bloqueado','blk']};
 let bkStOf=b=>{const h=+BKC().hold||0;if(b.status==='pendiente'&&h>0&&Date.parse(b.created_at)<Date.now()-h*36e5)return'vencido';return b.status};
-async function bkLoad(){const from=BKF==='todos'?Date.now()-60*864e5:Date.now()-12*36e5;const r=await sb.from('bookings').select('*,orders(no,pay)').gte('ends_at',new Date(from).toISOString()).order('starts_at').limit(400);BKL=r.error?[]:(r.data||[]);return BKL}
+async function bkLoad(){const from=BKF==='todos'?Date.now()-60*864e5:Date.now()-12*36e5;const r=await sb.from('bookings').select('*,orders(no,pay,wa_sent_at)').gte('ends_at',new Date(from).toISOString()).order('starts_at').limit(400);BKL=r.error?[]:(r.data||[]);return BKL}
 function bkTab(){const tb=$('#tb');if(!tb||tab!=='Turnos')return;const sub=[['agenda','Agenda','cal'],['config','Configuración','settings'],['vip','Clientas frecuentes','star']];
 tb.innerHTML=`<div class="bkv">${sub.map(([k,l,ic])=>`<button class="${BKV===k?'on':''}" onclick="BKV='${k}';bkTab()">${I(ic,18)}<span>${l}</span></button>`).join('')}</div><div id="bkw"><p class="lbl">Cargando…</p></div>`;
 if(BKV==='agenda'){bkLoad().then(bkAg)}else if(BKV==='config')bkCfg();else bkVip()}
@@ -3311,7 +3312,7 @@ const bkPast=b=>Date.parse(b.ends_at)<=Date.now();
 const bkAct_=b=>['pendiente','reservado','bloqueado','asignado'].includes(b.st);
 const bkHist=b=>bkPast(b)||['cancelado','vencido','completado'].includes(b.st);
 BKF='prox';
-bkLoad=async function(){const r=await sb.from('bookings').select('*,orders(no,pay)').gte('ends_at',new Date(Date.now()-30*864e5).toISOString()).order('starts_at').limit(600);BKL=r.error?[]:(r.data||[]);return BKL};
+bkLoad=async function(){const r=await sb.from('bookings').select('*,orders(no,pay,wa_sent_at)').gte('ends_at',new Date(Date.now()-30*864e5).toISOString()).order('starts_at').limit(600);BKL=r.error?[]:(r.data||[]);return BKL};
 bkAg=function(){const w=$('#bkw');if(!w||tab!=='Turnos'||BKV!=='agenda')return;const now=Date.now(),today=arKey(now),L=(BKL||[]).map(b=>({...b,st:bkStOf(b)}));
 const A=L.filter(b=>!bkHist(b));
 const pend=A.filter(b=>b.st==='pendiente'),hoy=L.filter(b=>arKey(Date.parse(b.starts_at))===today&&!['cancelado','vencido'].includes(b.st)),res=A.filter(b=>b.st==='reservado'||b.st==='asignado');
@@ -4151,10 +4152,10 @@ const AVRs=o=>{try{const c=Date.now()-40*864e5;Object.keys(o).forEach(k=>{if(o[k
 let AVL=[],AVseen=null,AVt=null,AVG=[];
 const avWhen=b=>cap1(fWhen(Date.parse(b.starts_at)));
 async function avLoad(){if(!document.body.classList.contains('adm')||!window._sess||window._role==='repartidor')return;
- try{const tasks=[];if(can('turnos'))tasks.push(sb.from('bookings').select('*,orders(no,pay)').gte('ends_at',new Date(Date.now()-30*864e5).toISOString()).order('starts_at').limit(600).then(r=>{if(!r.error&&r.data)BKL=r.data}));if(MOD('gc'))tasks.push(gcLoad().catch(()=>null));await Promise.all(tasks)}catch(e){}
+ try{const tasks=[];if(can('turnos'))tasks.push(sb.from('bookings').select('*,orders(no,pay,wa_sent_at)').gte('ends_at',new Date(Date.now()-30*864e5).toISOString()).order('starts_at').limit(600).then(r=>{if(!r.error&&r.data)BKL=r.data}));if(MOD('gc'))tasks.push(gcLoad().catch(()=>null));await Promise.all(tasks)}catch(e){}
  const R=AVR(),L=[],now=Date.now();
  (BKL||[]).forEach(b=>{const c=b.customer||{},nm=esc(c.n||'Clienta'),sv=esc(b.service||'');
-  if(b.status==='pendiente'&&Date.parse(b.ends_at)>now)L.push({k:'n:'+b.id,t:'n',ic:'🆕',h:'Nuevo turno',d:nm+' · '+sv+' · '+esc(avWhen(b)),go:"avGo('pend')"});
+  if(b.status==='pendiente'&&Date.parse(b.ends_at)>now&&!(b.orders&&b.orders.wa_sent_at===null))L.push({k:'n:'+b.id,t:'n',ic:'🆕',h:'Nuevo turno',d:nm+' · '+sv+' · '+esc(avWhen(b)),go:"avGo('pend')"});
   if(b.status==='cancelado'&&b.cxl_by==='clienta')L.push({k:'c:'+b.id,t:'c',ic:'🙋',h:'Turno cancelado por la clienta',d:nm+' · '+sv+' · '+esc(avWhen(b)),go:"avGo('cxl')"});
   if(b.moved_at&&b.status!=='cancelado')L.push({k:'m:'+b.id+':'+b.moved_at,t:'m',ic:'🔁',h:'Turno cambiado por la clienta',d:nm+' · '+sv+' · ahora el '+esc(avWhen(b)),go:"avGo('prox')"})});
  if(MOD('gc'))(typeof GCL!=='undefined'&&GCL||[]).filter(g=>gcSt(g)==='pendiente').forEach(g=>L.push({k:'g:'+g.id,t:'g',ic:'🎁',h:'Gift card por confirmar',d:'Para '+esc(g.para||'')+' de '+esc(g.de||'')+' · '+$$(g.charge||g.amount)+' · '+esc(g.code||''),go:"avGo('gc')"}));
@@ -4360,7 +4361,7 @@ let COB={L:[],t:0};
 const cobAct=b=>['reservado','pendiente','completado'].includes(b.status)||(b.status==='bloqueado'&&b.customer&&b.customer.n);
 function cobCalc(b){const pr=+b.price||0,g=+b.gca||0,conf=['reservado','completado'].includes(b.status),pm=['sena','total'].includes(b.pay_mode),on=pm&&conf?(+b.due||0):0,pend=pm&&b.status==='pendiente'?(+b.due||0):0,paid=Math.min(pr,g+on);return{pr,g,on,pend,paid,resta:Math.max(0,pr-paid),ab:!!(b.rest&&b.rest.at)}}
 function cobSum(L){let t=0,ab=0,on=0,g=0,loc=0;L.forEach(b=>{const c=cobCalc(b);t+=c.pr;on+=c.on;g+=c.g;if(c.ab){ab+=c.pr;loc+=(+b.rest.a||0)}});return{total:t,ab,resta:Math.max(0,t-ab),on,g,loc,n:L.length,pn:L.filter(b=>!cobCalc(b).ab).length}}
-async function cobLoad(){const now=Date.now(),r=await sb.from('bookings').select('*,orders(no,pay)').gte('starts_at',new Date(now-8*864e5).toISOString()).order('starts_at',{ascending:true});const tk=cobK(now);COB.L=(r.data||[]).filter(b=>cobAct(b)&&cobK(b.starts_at)<=tk&&cobK(b.starts_at)>=cobK(now-7*864e5));COB.t=now;cobBtn();return COB.L}
+async function cobLoad(){const now=Date.now(),r=await sb.from('bookings').select('*,orders(no,pay,wa_sent_at)').gte('starts_at',new Date(now-8*864e5).toISOString()).order('starts_at',{ascending:true});const tk=cobK(now);COB.L=(r.data||[]).filter(b=>cobAct(b)&&cobK(b.starts_at)<=tk&&cobK(b.starts_at)>=cobK(now-7*864e5));COB.t=now;cobBtn();return COB.L}
 const cobToday=()=>COB.L.filter(b=>cobK(b.starts_at)===cobK(Date.now()));
 function cobBtn(){const e=$('#cobbs');if(!e)return;const s=cobSum(cobToday());e.innerHTML=s.n?`Terminás el día con <b>${cobM(s.total)}</b> · Resta cobrar <b>${cobM(s.resta)}</b>`:'Hoy no hay cobros pendientes';const n=$('#cobbn');if(n){n.textContent=s.pn||'';n.style.display=s.pn?'':'none'}}
 const cobPayL={mp:'Mercado Pago',transfer:'transferencia',transferencia:'transferencia',efectivo:'efectivo',tarjeta:'tarjeta',gift:'gift card'};
@@ -4457,6 +4458,24 @@ function exShow(){try{localStorage.removeItem('lm_guia_off');localStorage.remove
  if(off)return'<button class="o3rd exgb" onclick="exShow()">🚀 Ver primeros pasos</button>';
  const h=_g();if(h)return h;const s=exSteps();
  return`<details class="o3nt exg"${all?' open':''}><summary>🚀 Primeros pasos <span class="o3b">✅ ${s.length}/${s.length}</span></summary><p class="exgp">¡Todo listo! Completaste todos los pasos.</p>${s.map(x=>`<div class="o3i"><span>✅</span><div style="flex:1">${x[1]}</div><button class="o3rd" onclick="${x[3]}">Ver</button></div>`).join('')}</details>`}}
+
+/* --- v35: turnos — el carrito se vacía apenas se reserva; el aviso a la dueña sale recién cuando la clienta toca «Enviar comprobante por WhatsApp» --- */
+{const KM='lm_mine',_p=bkPlace;bkPlace=async function(){const it=lines().filter(c=>c.s).map(c=>({id:c.id,s:c.s,k:c.k})),prev=(typeof CK3==='object'&&CK3)?CK3.no:null;const r=await _p.apply(this,arguments);
+ try{if(it.length&&CK3&&CK3.bk&&CK3.no&&CK3.no!==prev){cart=cart.filter(c=>!it.some(x=>x.k===c.k||(x.id===c.id&&Date.parse(x.s)===Date.parse(c.s))));saveC();upBadge();
+  let L=[];try{L=JSON.parse(localStorage.getItem(KM))||[]}catch(e){}const now=Date.now();L=L.filter(x=>Date.parse(x.s)>now&&!it.some(y=>y.id===x.id&&Date.parse(y.s)===Date.parse(x.s))).concat(it.map(x=>({id:x.id,s:x.s}))).slice(-40);localStorage.setItem(KM,JSON.stringify(L));BKB.t=0}}catch(e){console.error(e)}return r}}
+/* el carrito siempre se lee de nuevo antes de usarlo: una pestaña o la app abierta desde antes no puede revivir un turno ya reservado */
+function cartSync(){try{const v=JSON.parse(localStorage.getItem(KC));if(Array.isArray(v))cart=v}catch(e){}try{cartClean()}catch(e){}try{upBadge()}catch(e){}}
+{const _a=bkAdd;bkAdd=async function(){cartSync();return _a.apply(this,arguments)}}
+{const _o=bkOpenP;bkOpenP=function(){cartSync();return _o.apply(this,arguments)}}
+{const _o=openCart;openCart=function(){cartSync();return _o.apply(this,arguments)}}
+{const _o=openCheckout;openCheckout=function(){cartSync();return _o.apply(this,arguments)}}
+window.addEventListener('pageshow',()=>cartSync());window.addEventListener('focus',()=>cartSync());
+/* la lista de horarios se actualiza sola cada 20 segundos mientras está abierta */
+setInterval(()=>{try{if(document.visibilityState==='visible'&&$('#bkc')&&BKS.id)bkBusy(true).then(()=>{if($('#bkc'))bkPick()})}catch(e){}},20000);
+
+bkWatch=async function(){if(!window._sess||!BK()||location.hash!=='#admin')return;try{const r=await sb.from('bookings').select('id,service,starts_at,customer,created_at,order_id,pay_mode,due,status,orders(wa_sent_at)').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at').limit(200);if(r.error||!r.data)return;
+ const L=r.data.filter(b=>b.order_id&&!(b.orders&&b.orders.wa_sent_at===null));if(_bkKn===null){_bkKn=new Set(L.map(b=>b.id));return}const nw=L.filter(b=>!_bkKn.has(b.id));L.forEach(b=>_bkKn.add(b.id));if(nw.length)bkAlert(nw)}catch(e){}};
+{const _i=bkItem;bkItem=function(b){let h=_i.apply(this,arguments);try{if(b.status==='pendiente'&&b.orders&&b.orders.wa_sent_at===null){const t='<div class="bknw">⏳ Todavía no envió el comprobante por WhatsApp</div>';const k=h.indexOf('</div>');h=k>0?h.slice(0,k)+t+h.slice(k):h+t}}catch(e){}return h}}
 svMark();
 bootApp();
 </script></body></html>
