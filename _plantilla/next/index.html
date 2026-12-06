@@ -3965,6 +3965,19 @@ gcFitEl=function(card){try{const W=card.clientWidth;if(!W)return;[['.gcn span','
  const x=GCB.k==='servicio'?gcSel():null,t=document.createElement('div');t.innerHTML=gcCard({kind:x?x.kind:GCB.k==='servicio'?'servicio':'monto',svc:x?x.name:'Elegí qué regalar',amount:gcAmt(),para:GCB.para,de:GCB.de,msg:GCB.msg,fmt:GCB.f});const nw=t.firstElementChild;if(!nw){_gp();return}
  [...old.children].forEach(k=>{if(!k.classList.contains('gcbg'))k.remove()});[...nw.children].forEach(k=>{if(!k.classList.contains('gcbg'))old.appendChild(k)});old.className=nw.className;gcFitEl(old)}catch(err){_gp()}}),110)}}
 try{new MutationObserver(()=>{document.body.classList.toggle('ovo',!!document.querySelector('#ov>*'))}).observe(document.getElementById('ov'),{childList:true})}catch(e){}
+/* ===== v26: carrito sincronizado entre pestañas/app y sin turnos que ya reservaste ===== */
+{const KM='lm_mine',rd=()=>{try{return JSON.parse(localStorage.getItem(KM))||[]}catch(e){return[]}};
+const isMine=c=>c&&c.s&&rd().some(x=>x.id===c.id&&Date.parse(x.s)===Date.parse(c.s));
+window.cartClean=function(){const n=cart.length;cart=cart.filter(c=>!isMine(c));if(cart.length!==n){saveC();try{upBadge()}catch(e){}}return n-cart.length};
+const reload=()=>{try{cart=JSON.parse(localStorage.getItem(KC))||[]}catch(e){cart=[]}cartClean();try{upBadge()}catch(e){};const o=document.querySelector('#ov .sh.cart');if(o&&BK())try{bkCart()}catch(e){}};
+window.addEventListener('storage',e=>{if(e.key===KC||e.key===KM)reload()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reload()});
+const _p=bkPlace;bkPlace=async function(){const it=lines().filter(c=>c.s).map(c=>({id:c.id,s:c.s}));const r=await _p.apply(this,arguments);
+ try{if(it.length&&!cart.length&&typeof CK3!=='undefined'&&CK3&&CK3.bk){const now=Date.now(),L=rd().filter(x=>Date.parse(x.s)>now).concat(it).slice(-40);localStorage.setItem(KM,JSON.stringify(L))}}catch(e){}return r};
+const _oc=openCart;openCart=function(){cartClean();return _oc.apply(this,arguments)};
+const _ck=openCheckout;openCheckout=function(){cartClean();return _ck.apply(this,arguments)};
+cartClean()}
+
 svMark();
 bootApp();
 </script></body></html>
