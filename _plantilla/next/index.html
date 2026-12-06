@@ -1630,7 +1630,8 @@ body.ovo .aqs{animation-play-state:paused}
 .mzc:not(:empty){padding:8px 10px}
 .mzc button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
 .mzc .mzpp{width:52px;height:52px;font-size:20px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));box-shadow:0 4px 16px color-mix(in srgb,var(--ma) 50%,transparent)}
-.mzap{font-size:13px;font-weight:600;color:#fff;text-decoration:none;padding:8px 14px;border-radius:99px;background:#1db954}
+.mzap{font-size:13px;font-weight:600;color:#fff;text-decoration:none;padding:8px 14px;border-radius:99px;background:#1db954}.mzap.yt{background:#ff0033;padding:8px 12px;font-size:12px;white-space:nowrap}
+.mz.mz-mini .mzc{flex-wrap:wrap;gap:8px}
 .mz{display:flex;flex-direction:column;max-height:calc(100dvh - 16px)}@media(max-width:760px){.mz{max-height:calc(100dvh - 96px)}}.mzh,.mzv,.mzc{flex:none}
 .mzb:not(:empty){padding:10px;flex:1 1 auto;min-height:0;max-height:42vh;overflow:auto;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.12)}
 .mztb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
@@ -4225,7 +4226,8 @@ function mzPlay(src,title){const z=$('#mz');if(!z)mzOpen();try{MZ.yt&&MZ.yt.dest
  if(MZS().mode==='full'&&innerWidth<760)mzMode('mini');else mzCtl()}
 function mzTitle(t){const e=$('#mzti');if(e)e.textContent=t}
 function mzCtl(){const c=$('#mzc');if(!c)return;const yt=MZ.src&&MZ.src.k==='yt',p=MZ.yt&&MZ.yt.getPlayerState?MZ.yt.getPlayerState():-1;
- c.innerHTML=!MZ.src?'':yt?`<button onclick="try{MZ.yt.previousVideo()}catch(e){}" aria-label="Anterior">⏮</button><button class="mzpp" onclick="mzPP()" aria-label="Pausa o reproducir">${p===1?'⏸':'▶'}</button><button onclick="try{MZ.yt.nextVideo()}catch(e){}" aria-label="Siguiente">⏭</button>`:`<a class="mzap" href="https://open.spotify.com/${MZ.src.ty}/${MZ.src.id}" target="_blank" rel="noopener">Abrir en la app de Spotify ↗</a>`}
+ c.innerHTML=!MZ.src?'':yt?`<button onclick="try{MZ.yt.previousVideo()}catch(e){}" aria-label="Anterior">⏮</button><button class="mzpp" onclick="mzPP()" aria-label="Pausa o reproducir">${p===1?'⏸':'▶'}</button><button onclick="try{MZ.yt.nextVideo()}catch(e){}" aria-label="Siguiente">⏭</button><a class="mzap yt" href="${mzYtUrl()}" target="_blank" rel="noopener" onclick="this.href=mzYtUrl();try{MZ.yt.pauseVideo()}catch(e){}">Seguir en YouTube ↗</a>`:`<a class="mzap" href="https://open.spotify.com/${MZ.src.ty}/${MZ.src.id}" target="_blank" rel="noopener">Abrir en la app de Spotify ↗</a>`}
+function mzYtUrl(){const S=MZ.src||{};let v=S.v;try{const d=MZ.yt&&MZ.yt.getVideoData&&MZ.yt.getVideoData();if(d&&d.video_id)v=d.video_id}catch(e){}return v?'https://www.youtube.com/watch?v='+v+(S.list?'&list='+S.list:''):'https://www.youtube.com/playlist?list='+S.list}
 function mzPP(){try{MZ.yt.getPlayerState()===1?MZ.yt.pauseVideo():MZ.yt.playVideo()}catch(e){}setTimeout(mzCtl,250)}
 function mzBody(){const b=$('#mzb');if(!b)return;if(MZS().mode!=='full'){b.innerHTML='';return}const T=[['listas','Mis listas'],['buscar','Buscar'],['color','Colores']];
  let h=`<div class="mztb">${T.map(([k,l])=>`<button class="${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';mzBody()">${l}</button>`).join('')}</div>`;const M=MUS();
