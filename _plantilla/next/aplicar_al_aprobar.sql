@@ -1,3 +1,40 @@
+-- PENDIENTE (demo v9.25): turnos sin superposiciones (la base no tenía el control) + deshacer «abonado»
+create or replace function public.bk_guard() returns trigger language plpgsql security definer set search_path to 'public' as $f$
+declare x record; h numeric := coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24); np text := coalesce(new.pro,'');
+begin
+  if new.status not in ('pendiente','reservado','bloqueado') then return new; end if;
+  if tg_op='UPDATE' and old.status=new.status and old.starts_at=new.starts_at and old.ends_at=new.ends_at and coalesce(old.pro,'')=np then return new; end if;
+  perform pg_advisory_xact_lock(7340021, (extract(epoch from date_trunc('day', new.starts_at at time zone 'America/Argentina/Buenos_Aires'))/86400)::int);
+  select b.service, b.customer, b.starts_at, b.ends_at, b.status, o.no into x
+    from public.bookings b left join public.orders o on o.id=b.order_id
+   where b.id<>new.id and b.starts_at<new.ends_at and b.ends_at>new.starts_at
+     and (np in ('','*') or coalesce(b.pro,'') in ('','*') or coalesce(b.pro,'')=np)
+     and (b.status in ('reservado','bloqueado') or (b.status='pendiente' and (b.pay_mode='gift' or h<=0 or b.created_at >= now()-make_interval(mins=>(h*60)::int))))
+   order by b.starts_at limit 1;
+  if found then
+    if public.is_owner() then
+      raise exception 'TURNO_OCUPADO: %', concat_ws('|', x.service,
+        coalesce(nullif(x.customer->>'n',''), case when x.status='bloqueado' then 'Horario bloqueado' else 'Sin nombre' end),
+        to_char(x.starts_at at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'),
+        to_char(x.ends_at at time zone 'America/Argentina/Buenos_Aires','HH24:MI'), x.status, coalesce(x.no,''));
+    else raise exception 'TURNO_OCUPADO'; end if;
+  end if;
+  return new;
+end $f$;
+drop trigger if exists bk_guard on public.bookings;
+create trigger bk_guard before insert or update of starts_at, ends_at, status, pro on public.bookings for each row execute function public.bk_guard();
+
+create or replace function public.bk_rest(p_id uuid, p_method text, p_amount numeric)
+ returns boolean language plpgsql security definer set search_path to 'public' as $function$
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_method='anular' then update public.bookings set rest=null where id=p_id; return found; end if;
+  if p_method not in ('efectivo','transferencia','mp','tarjeta','gift') or p_amount is null or p_amount<0 then raise exception 'DATOS_INVALIDOS'; end if;
+  update public.bookings set rest=jsonb_build_object('m',p_method,'a',p_amount,'at',now()) where id=p_id;
+  return found;
+end $function$;
+-- FIN PENDIENTE v9.25
+
 -- APLICADO EN LA REAL el 2026-12-06 05:15 (migración studio_v918_cambios_limitados). El bloque v9.18 de abajo ya está aplicado.
 -- PENDIENTE (demo v9.18): la clienta puede cambiar su turno hasta N veces (bk.self.mx, 0 = sin límite, por defecto 1)
 alter table public.bookings add column if not exists moves int not null default 0;
