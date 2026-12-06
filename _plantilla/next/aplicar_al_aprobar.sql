@@ -569,9 +569,88 @@ create trigger push_new_wl after insert on public.waitlist for each row execute 
 drop trigger if exists push_new_gift on public.gift_cards;
 create trigger push_new_gift after insert on public.gift_cards for each row execute function public.trg_push_new();
 
--- ===================== PRÓXIMA APROBACIÓN (v13): permisos del Propietario también en el servidor =====================
+-- ===================== PRÓXIMA APROBACIÓN (v13 + v14) — APLICAR TODO ESTE BLOQUE =====================
+-- v13: permisos del Propietario también en el servidor
 create or replace function public.gc_on() returns boolean language sql stable security definer set search_path to 'public' as $$
   select public.perm_on('gc') and coalesce((select (biz->'mods'->>'gc')::boolean from public.settings where id=1),true) $$;
--- en aca_join agregar al inicio:  if not public.perm_on('aca') then raise exception 'DESACTIVADO'; end if;
--- en wl_add agregar al inicio:    if not public.perm_on('wl') or not public.perm_on('turnos') then raise exception 'DESACTIVADO'; end if;
--- en place_booking: si p_mode='vip' y not perm_on('vip') -> raise 'LINK_INVALIDO'
+create or replace function public.wl_add(p_name text, p_tel text, p_product uuid, p_day date, p_slot text) returns boolean language plpgsql security definer set search_path to 'public' as $$
+declare pr public.products%rowtype;
+begin
+  if not public.perm_on('turnos') or not public.perm_on('wl') then raise exception 'DESACTIVADO'; end if;
+  if length(trim(coalesce(p_name,'')))<2 or length(regexp_replace(coalesce(p_tel,''),'\D','','g'))<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  if (select count(*) from public.waitlist where created_at>now()-interval '1 hour')>60 then raise exception 'DEMASIADOS'; end if;
+  select * into pr from public.products where id=p_product;
+  insert into public.waitlist(name,tel,product_id,service,day,slot) values(left(trim(p_name),60),left(p_tel,20),pr.id,coalesce(pr.name,''),p_day,case when p_slot in ('mañana','tarde','noche') then p_slot else 'cualquiera' end);
+  return true;
+end $$;
+-- aca_join: agregar al comienzo del cuerpo actual (v8_v10)  →  if not public.perm_on('aca') then raise exception 'DESACTIVADO'; end if;
+-- (se aplica con un create or replace del cuerpo vigente + esa línea)
+
+-- v14: gestión del turno por la clienta (link), fotos privadas
+alter table public.bookings add column if not exists mtok text, add column if not exists cxl_by text, add column if not exists moved_at timestamptz;
+alter table public.bookings alter column mtok set default upper(substr(md5(random()::text||clock_timestamp()::text),1,10));
+update public.bookings set mtok=upper(substr(md5(random()::text||id::text),1,10)) where mtok is null;
+create unique index if not exists bookings_mtok_key on public.bookings(mtok);
+-- place_booking: devolver los links (toks) y respetar el permiso de clientas frecuentes
+--   en el return agregar: 'toks',(select coalesce(jsonb_agg(bb.mtok order by bb.starts_at),'[]') from public.bookings bb where bb.order_id=oid)
+--   al validar vip agregar: if p_mode='vip' and not public.perm_on('vip') then raise exception 'LINK_INVALIDO'; end if;
+create or replace function public.bk_self() returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object('on',false,'h',24,'mv',true,'cx',true,'txt','Si cancelás el turno, la seña no se devuelve.')||coalesce(public.bk_cfg()->'self','{}'::jsonb) $$;
+create or replace function public.bk_my(p_tok text) returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object('service',b.service,'product_id',b.product_id,'starts_at',b.starts_at,'ends_at',b.ends_at,'status',b.status,'pro',coalesce(p.pro,''),
+    'pay_mode',b.pay_mode,'due',b.due,'price',b.price,'moved',b.moved_at is not null,'self',case when public.perm_on('turnos') then public.bk_self() else '{"on":false}'::jsonb end)
+  from public.bookings b left join public.products p on p.id=b.product_id where b.mtok=upper(trim(p_tok)) and length(trim(p_tok))>=8 $$;
+create or replace function public.bk_self_ok(b public.bookings, k text) returns void language plpgsql stable security definer set search_path to 'public' as $$
+declare s jsonb := public.bk_self();
+begin
+  if not public.perm_on('turnos') or coalesce((s->>'on')::boolean,false)=false or coalesce((s->>k)::boolean,true)=false then raise exception 'NO_PERMITIDO'; end if;
+  if b.status not in ('pendiente','reservado') then raise exception 'NO_PERMITIDO'; end if;
+  if now() > b.starts_at - make_interval(hours => coalesce(nullif(s->>'h','')::int,24)) then raise exception 'FUERA_DE_PLAZO'; end if;
+end $$;
+create or replace function public.bk_cancel_my(p_tok text) returns boolean language plpgsql security definer set search_path to 'public','extensions' as $$
+declare b public.bookings%rowtype; c record;
+begin
+  select * into b from public.bookings where mtok=upper(trim(p_tok)) for update;
+  if not found then raise exception 'NO_EXISTE'; end if;
+  perform public.bk_self_ok(b,'cx');
+  update public.bookings set status='cancelado', cxl_by='clienta' where id=b.id;
+  begin select * into c from public.push_cfg where id=1;
+    if found then perform net.http_post(url:=c.url, headers:=jsonb_build_object('Content-Type','application/json','x-push-secret',c.secret),
+      body:=jsonb_build_object('kind','cxl','name',b.customer->>'n','service',b.service,'when',to_char(b.starts_at at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'))); end if;
+  exception when others then null; end;
+  return true;
+end $$;
+create or replace function public.bk_move_my(p_tok text, p_start timestamptz) returns boolean language plpgsql security definer set search_path to 'public','extensions' as $$
+declare b public.bookings%rowtype; e timestamptz; c record;
+begin
+  select * into b from public.bookings where mtok=upper(trim(p_tok)) for update;
+  if not found then raise exception 'NO_EXISTE'; end if;
+  perform public.bk_self_ok(b,'mv');
+  e := p_start + (b.ends_at - b.starts_at);
+  if not public.bk_slot_ok(p_start,e,b.pro) then raise exception 'TURNO_NO_DISPONIBLE'; end if;
+  begin
+    update public.bookings set starts_at=p_start, ends_at=e, moved_at=now() where id=b.id;
+  exception when exclusion_violation then raise exception 'TURNO_OCUPADO';
+  end;
+  begin select * into c from public.push_cfg where id=1;
+    if found then perform net.http_post(url:=c.url, headers:=jsonb_build_object('Content-Type','application/json','x-push-secret',c.secret),
+      body:=jsonb_build_object('kind','move','name',b.customer->>'n','service',b.service,'when',to_char(p_start at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'))); end if;
+  exception when others then null; end;
+  return true;
+end $$;
+grant execute on function public.bk_my(text), public.bk_cancel_my(text), public.bk_move_my(text,timestamptz) to anon, authenticated;
+revoke all on function public.bk_self_ok(public.bookings,text) from public, anon, authenticated;
+-- si cancela la clienta no se devuelve la gift card / seña
+create or replace function public.gc_refund_t() returns trigger language plpgsql security definer set search_path to 'public' as $$
+begin
+  if coalesce(OLD.gca,0)>0 and OLD.gc is not null and OLD.status in ('pendiente','reservado') and NEW.status in ('cancelado','vencido') and coalesce(NEW.cxl_by,'')<>'clienta' then
+    update public.gift_cards set balance=balance+OLD.gca, uses=uses||jsonb_build_array(jsonb_build_object('a',-OLD.gca,'note','Devuelto por turno cancelado','at',now())) where code=OLD.gc;
+    NEW.gca := 0;
+  end if; return NEW; end $$;
+-- fotos de clientas en carpeta privada
+insert into storage.buckets(id,name,public) values('privado','privado',false) on conflict (id) do update set public=false;
+drop policy if exists priv_sel on storage.objects; create policy priv_sel on storage.objects for select to authenticated using (bucket_id='privado' and public.is_owner());
+drop policy if exists priv_ins on storage.objects; create policy priv_ins on storage.objects for insert to authenticated with check (bucket_id='privado' and public.is_owner());
+drop policy if exists priv_del on storage.objects; create policy priv_del on storage.objects for delete to authenticated using (bucket_id='privado' and public.is_owner());
+-- notify-order: sumar ramas kind 'cxl' («🙋 Turno cancelado por la clienta») y 'move' («🔁 Turno cambiado por la clienta»)
+-- archivos: /turno/index.html y /turno/demo/index.html (redirigen a /?turno=TOKEN); img/og-studio.jpg
