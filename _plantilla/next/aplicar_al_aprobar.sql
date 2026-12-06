@@ -654,3 +654,21 @@ drop policy if exists priv_ins on storage.objects; create policy priv_ins on sto
 drop policy if exists priv_del on storage.objects; create policy priv_del on storage.objects for delete to authenticated using (bucket_id='privado' and public.is_owner());
 -- notify-order: sumar ramas kind 'cxl' («🙋 Turno cancelado por la clienta») y 'move' («🔁 Turno cambiado por la clienta»)
 -- archivos: /turno/index.html y /turno/demo/index.html (redirigen a /?turno=TOKEN); img/og-studio.jpg
+
+-- ============================================================
+-- AJUSTES DE SEGURIDAD Y VELOCIDAD (revisión 05/12) — APLICAR JUNTO CON EL BLOQUE ANTERIOR
+-- No cambian nada de lo que se ve; cierran puertas y aceleran consultas.
+-- ============================================================
+-- funciones internas de triggers: nadie de afuera las puede llamar
+revoke execute on function public.gc_refund_t() from anon, authenticated, public;
+revoke execute on function public.trg_push_new() from anon, authenticated, public;
+revoke execute on function public.guard_invite_rol() from anon, authenticated, public;
+-- search_path fijo
+alter function public.bk_pk set search_path = public;
+alter function public.bk_no_overlap set search_path = public;
+alter function public.gc_code set search_path = public;
+-- índices
+create index if not exists bookings_order_id_idx on public.bookings(order_id);
+create index if not exists delivery_events_courier_idx on public.delivery_events(courier_id);
+-- owners_self: evaluar auth.uid() una sola vez (revisar la definición actual antes de recrearla)
+-- select pg_get_expr(polqual,polrelid) from pg_policy where polname='owners_self';
