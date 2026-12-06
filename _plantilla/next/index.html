@@ -1148,6 +1148,7 @@ body:not(.adm) .gcsv .gcv{max-width:100%}
 body:not(.adm) .bn4 .cta{display:none!important}
 body:not(.adm) .bn4{margin-bottom:0!important}
 body:not(.adm) .wk{margin-top:0!important;padding-top:17px!important}
+@media (max-width:760px){body:not(.adm) .acxht{left:45%!important;right:16%!important}body:not(.adm) .acxht b{font-size:7.2cqw!important}body:not(.adm) .acxh .acxht .acxlg{height:11.5cqw!important}body:not(.adm) .acxht small{font-size:2.1cqw!important;margin-top:1.4cqw!important;max-width:40cqw!important}}
 /* ===== Academia premium ===== */
 .acx-s{scroll-margin-top:130px;max-width:1000px;margin:26px auto 10px;padding:0 14px;display:flex;flex-direction:column;gap:14px}
 .acxh{position:relative;container-type:inline-size;border-radius:clamp(14px,2.2cqw,22px);overflow:hidden;box-shadow:0 10px 40px rgba(147,51,234,.25)}
@@ -3906,7 +3907,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AVt)avLoa
  const html=`<details class="card shc stk cxld"><summary><span class="stki">🙋</span><span class="stkt"><b>Turnos cancelados (${L.length})</b><small class="lbl">Últimos 30 días · esos horarios ya quedaron libres</small></span></summary>${L.length?L.map(b=>`<div class="cxlr"><span class="cxlw">${b.cxl_by==='clienta'?'🙋 Canceló la clienta':'✖️ Cancelado por el studio'}</span>${bkItem({...b,st:'cancelado'})}</div>`).join(''):'<p class="lbl">No hay turnos cancelados en los últimos 30 días.</p>'}</details>`;
  const anchor=w.querySelector('.bkn');anchor?anchor.insertAdjacentHTML('afterend',html):w.insertAdjacentHTML('afterbegin',html)}catch(e){console.error(e)}return r}}
 /* ==== v21: tarjetas de la PC ==== */
-{const _a=acaSec;acaSec=function(){let h=_a.apply(this,arguments);try{h=h.replace('<img src="img/aca-banner.webp"','<picture><source media="(min-width:1100px)" srcset="img/aca-banner-pc.webp"><img src="img/aca-banner.webp"').replace(/(<img src="img\/aca-banner\.webp"[^>]*>)/,'$1</picture>').replace('<div class="acxht">',`<div class="acxht"><img class="acxlg" src="${LOGO2}" alt="Luciana Moyano Studio" width="560" height="236">`)}catch(e){}return h}}
+{const _a=acaSec;acaSec=function(){let h=_a.apply(this,arguments);try{h=h.replace('<img src="img/aca-banner.webp"','<picture><source media="(min-width:1100px)" srcset="img/aca-banner-pc.webp"><source media="(max-width:760px)" srcset="img/aca-banner-m.webp"><img src="img/aca-banner.webp"').replace(/(<img src="img\/aca-banner\.webp"[^>]*>)/,'$1</picture>').replace('<div class="acxht">',`<div class="acxht"><img class="acxlg" src="${LOGO2}" alt="Luciana Moyano Studio" width="560" height="236">`)}catch(e){}return h}}
 {const _c=acaCardX;acaCardX=function(c){let h=_c.apply(this,arguments);try{if(c.s==='proximamente'){const cup=+c.cup>0?`<span class="acpc">${AI('usr',16)}Cupo limitado: ${+c.cup} alumnas</span>`:`<span class="acpc">${AI('usr',16)}Cupos limitados</span>`;
  const x=`<div class="acps"><span class="acpk">Lista de espera abierta</span><b>Asegurá tu lugar antes que nadie</b><p>Las anotadas se enteran primero, antes de que abra la inscripción. Gratis y sin compromiso.</p><div class="acpcs">${cup}<span class="acpc">${AI('clk',16)}Aviso por WhatsApp</span></div></div>`;
  const k=h.indexOf('<div class="acxa"');if(k>=0)h=h.slice(0,k)+x+h.slice(k)}}catch(e){}return h}}
