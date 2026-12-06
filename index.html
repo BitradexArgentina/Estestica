@@ -1502,6 +1502,22 @@ html.srv .cartb,html.srv .rb,html.srv .pdq,html.srv .pdk{display:none!important}
 .acai{display:flex;flex-direction:column;gap:4px;margin:8px 0 10px;font-size:14px}
 .acad .ckc{margin:10px 0}
 
+/* ===== v25 rendimiento (celular y PC): sin desenfoque en elementos repetidos ni sombras que se repintan en cada cuadro ===== */
+body:not(.adm) .hrt,body:not(.adm) .pcb,body:not(.adm) .pcd .tag,body:not(.adm) .tag,body:not(.adm) .bkch.ok,body:not(.adm) .btn.wa2,body:not(.adm) .bkwa,body:not(.adm) .pdbuy.trn,body:not(.adm) .hero .tx .btn,body:not(.adm) .gcbt,body:not(.adm) .acxb,body:not(.adm) .btn.vsv,body:not(.adm) .acx .acxm,body:not(.adm) .wkgo,body:not(.adm) .lgf,body:not(.adm) .nav2,body:not(.adm) .rb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:not(.adm) .hrt{background:rgba(14,6,20,.78)!important}
+body:not(.adm) .nav2{background:var(--bg2)!important}
+@keyframes lmaura{0%,100%{box-shadow:0 0 14px rgba(221,155,255,.6),0 0 28px rgba(193,60,255,.32),inset 0 1px 0 rgba(255,255,255,.28)}}
+@keyframes btgl{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 75%,transparent) inset,0 7px 22px color-mix(in srgb,var(--pk) 34%,transparent)}}
+@keyframes wkgl{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 80%,transparent) inset,0 7px 24px color-mix(in srgb,var(--pk) 44%,transparent)}}
+@keyframes hbgl{0%,100%{box-shadow:0 0 14px color-mix(in srgb,var(--pk) 62%,transparent)}}
+@keyframes qaura{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pk) 60%,transparent),0 0 16px color-mix(in srgb,var(--pk) 38%,transparent)}}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 transparent}}
+body:not(.adm) .lmaura-off,body:not(.adm) .pcd .tag:not(.d){animation:wig 4.5s infinite!important}
+/* WhatsApp: el pulso ahora es un anillo que se agranda (no repinta) */
+.wafab{animation:hop 6s infinite!important}
+.wafab::before{content:'';position:absolute;inset:0;border-radius:50%;background:#25d366;opacity:.55;z-index:-1;animation:wapls 2.2s ease-out infinite;pointer-events:none}
+@keyframes wapls{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.45);opacity:0}}
+body.ovo .wafab::before{animation-play-state:paused}
 </style>
 <template id="spt"><div id="spl" aria-hidden="true"><div class="sp-bg"></div><div class="sp-beams"></div>
 <div class="sp-wv"><svg viewBox="0 0 400 400" fill="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c13cff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><g stroke="url(#spg)" stroke-width="1.1"><ellipse cx="200" cy="200" rx="190" ry="118" transform="rotate(-24 200 200)" opacity=".75"/><ellipse cx="200" cy="200" rx="176" ry="96" transform="rotate(-24 200 200)" opacity=".4"/><ellipse cx="200" cy="200" rx="150" ry="150" opacity=".25"/></g></svg><svg viewBox="0 0 400 400" fill="none"><g stroke="url(#spg)" stroke-width="1"><ellipse cx="200" cy="200" rx="188" ry="108" transform="rotate(34 200 200)" opacity=".6"/><ellipse cx="200" cy="200" rx="170" ry="84" transform="rotate(34 200 200)" opacity=".35"/></g></svg></div>
@@ -2967,7 +2983,7 @@ PERMS.push(['trabajos','Carrusel «Nuestros trabajos»','Fotos y videos cortos (
 const WKMAX=16;
 const wkList=()=>Array.isArray(db.biz.works)?db.biz.works.filter(x=>x&&x.src):[];
 function wkSec(){if(!can('trabajos'))return'';const L=wkList();if(!L.length)return'';
-const it=(x,i)=>`<div class="wki" data-i="${i}">${x.t==='v'?`<video src="${esc(x.src)}" muted loop playsinline preload="metadata"${x.po?` poster="${esc(x.po)}"`:''}></video><span class="wkpl">${I('play',16)}</span>`:`<img src="${esc(x.src)}" alt="${esc(x.cap||'Trabajo del studio')}" loading="lazy" decoding="async" draggable="false">`}${x.cap?`<span class="wkc">${esc(x.cap)}</span>`:''}</div>`;
+const it=(x,i)=>`<div class="wki" data-i="${i}">${x.t==='v'?`<video src="${esc(x.src)}" muted loop playsinline preload="${x.po?'none':'metadata'}"${x.po?` poster="${esc(x.po)}"`:''}></video><span class="wkpl">${I('play',16)}</span>`:`<img src="${esc(x.src)}" alt="${esc(x.cap||'Trabajo del studio')}" loading="lazy" decoding="async" draggable="false">`}${x.cap?`<span class="wkc">${esc(x.cap)}</span>`:''}</div>`;
 return `<section class="wk" aria-label="Nuestros trabajos"><div class="wkh"><span class="wkic">${I('film',20)}</span><div><h2>Nuestros trabajos</h2><small>Resultados reales del studio ✨</small></div></div><div class="wkv"><div class="wkt" data-n="${L.length}">${L.map(it).join('')}</div></div></section>`}
 let _wk=null;
 function wkInit(){const v=document.querySelector('.wkv');if(!v){_wk=null;return}const t=v.firstElementChild,base=t.innerHTML;let setW=0;
@@ -3012,7 +3028,7 @@ function wkAdmin(){const tb=$('#tb');if(!tb||tab!=='Diseño'||!can('trabajos'))r
 el.innerHTML=`<div class="card shc"><h3>${I('film',20)} Nuestros trabajos <small class="lbl">(${L.length} de ${WKMAX})</small></h3><p class="lbl">Carrusel de la portada con tus mejores resultados. Cambiá el orden con las flechas.</p>
 <div class="wkf"><div><b>📷 Fotos</b><small>JPG, PNG o WebP · <b>vertical 4:5</b> (ideal 1080 × 1350 px) · hasta 15 MB. Se optimiza sola.</small></div><div><b>🎥 Videos</b><small>MP4 o MOV del celular · <b>vertical 9:16</b> (ideal 1080 × 1920) · <b>máximo 10 segundos</b> · se ve sin sonido. Se optimiza solo (queda en menos de 4 MB).</small></div></div>
 <div class="wkbt"><label class="btn s">${I('plus',16)} Subir foto<input type="file" accept="image/*" hidden onchange="wkAdd(this,'i')"></label><label class="btn s o">${I('plus',16)} Subir video<input type="file" accept="video/*" hidden onchange="wkAdd(this,'v')"></label></div>
-${L.length?`<div class="wkg">${L.map((x,i)=>`<div class="wkgi"><div class="wkth">${x.t==='v'?`<video src="${esc(x.src)}" muted playsinline preload="metadata"${x.po?` poster="${esc(x.po)}"`:''}></video><span class="wkpl">${I('play',14)}</span>`:`<img src="${esc(x.src)}" alt="" loading="lazy">`}</div><input value="${esc(x.cap||'')}" maxlength="60" placeholder="Texto (opcional)" onchange="wkCap(${i},this.value)"><div class="wkgb"><button aria-label="Subir" onclick="wkMove(${i},-1)" ${i?'':'disabled'}>${I('up',15)}</button><button aria-label="Bajar" onclick="wkMove(${i},1)" ${i<L.length-1?'':'disabled'}>${I('dn',15)}</button><button aria-label="Borrar" class="x" onclick="wkDel(${i})">${I('trash',15)}</button></div></div>`).join('')}</div>`:'<p class="lbl" style="text-align:center">Todavía no subiste trabajos.</p>'}</div>`}
+${L.length?`<div class="wkg">${L.map((x,i)=>`<div class="wkgi"><div class="wkth">${x.t==='v'?`<video src="${esc(x.src)}" muted playsinline preload="${x.po?'none':'metadata'}"${x.po?` poster="${esc(x.po)}"`:''}></video><span class="wkpl">${I('play',14)}</span>`:`<img src="${esc(x.src)}" alt="" loading="lazy">`}</div><input value="${esc(x.cap||'')}" maxlength="60" placeholder="Texto (opcional)" onchange="wkCap(${i},this.value)"><div class="wkgb"><button aria-label="Subir" onclick="wkMove(${i},-1)" ${i?'':'disabled'}>${I('up',15)}</button><button aria-label="Bajar" onclick="wkMove(${i},1)" ${i<L.length-1?'':'disabled'}>${I('dn',15)}</button><button aria-label="Borrar" class="x" onclick="wkDel(${i})">${I('trash',15)}</button></div></div>`).join('')}</div>`:'<p class="lbl" style="text-align:center">Todavía no subiste trabajos.</p>'}</div>`}
 {const _d=designTab;designTab=function(){const r=_d.apply(this,arguments);try{wkAdmin()}catch(e){}return r}}
 
 /* ===== mensajes de WhatsApp de los turnos (editables por la dueña) ===== */
