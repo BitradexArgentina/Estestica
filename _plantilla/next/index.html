@@ -4443,6 +4443,12 @@ function vipToast(){if(!window._vip||document.body.classList.contains('adm')||$(
  document.body.insertAdjacentHTML('beforeend',`<div id="viptst" class="viptst" role="status">${I('star',18)}<span>Hola <b>${esc(window._vip.name)}</b> 💜 Con tu link de clienta frecuente reservás sin pagar seña.<button onclick="vipOff()">¿No sos vos? Quitar</button></span><button class="vipx" aria-label="Cerrar" onclick="this.parentNode.remove()">✕</button></div>`);
  setTimeout(()=>{const t=$('#viptst');if(t){t.classList.add('out');setTimeout(()=>t.remove(),400)}},15000)}
 {const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const v=document.querySelector('.vipb.top');v&&v.remove();setTimeout(vipToast,400)}catch(e){}return r}}
+
+/* --- v33: regla de superposición por profesional explicada en Configuración de turnos + vencidos coherentes con la base --- */
+{const _s=bkStOf;bkStOf=function(b){if(b&&b.status==='pendiente'&&(b.pay_mode==='gift'||b.pay_mode==='vip'))return _s({...b,created_at:new Date().toISOString()});return _s(b)}}
+function bkRuleCard(){const P=bkPros(),S=db.products.filter(p=>p.on!==false&&!String(p.pro||'').trim());
+return`<div class="card shc" id="bkrule"><h3>${I('user',20)} ¿Dos clientas a la misma hora?</h3><p class="lbl">Solo si cada una se atiende con una <b>profesional distinta</b>. Con la misma profesional nunca se dan dos turnos que se pisen: ni desde la tienda, ni desde el panel.</p><p class="lbl">Para que funcione, en «Servicios» cada servicio tiene que tener cargado el nombre completo de quien lo da, escrito igual en todos sus servicios (mayúsculas y espacios no importan).</p>${P.length?`<p class="lbl">Profesionales cargadas: ${P.map(n=>'<b>👩 '+esc(n)+'</b>').join(' · ')}${P.length<2?'<br>Con una sola profesional, los turnos van de a uno.':''}</p>`:''}${S.length?`<p class="lbl bkwn">⚠️ Estos servicios no tienen profesional, así que ocupan la agenda de todas a la vez: ${S.map(p=>esc(p.name)).join(', ')}. Abrí cada uno en «Servicios» y cargale quién lo da.</p>`:'<p class="lbl">✅ Todos los servicios tienen su profesional.</p>'}</div>`}
+{const _c=bkCfg;bkCfg=function(){const r=_c.apply(this,arguments);try{const w=$('#bkw');if(w&&!$('#bkrule')){const h=bkRuleCard(),a=$('#bkpc');if(a)a.insertAdjacentHTML('beforebegin',h);else{const c=w.querySelectorAll('.card.shc')[2];if(c)c.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error(e)}return r}}
 svMark();
 bootApp();
 </script></body></html>

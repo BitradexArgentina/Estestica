@@ -1609,6 +1609,160 @@ body.ovo .aqs{animation-play-state:paused}
 .bkg1 .bkv button:not(.on){background:rgba(0,0,0,.18)}
 .bkg3 .bkfl button:not(.on){background:rgba(0,0,0,.18)}
 @media(max-width:380px){.bkgh>b{font-size:11.5px;letter-spacing:.06em}.bkgh .bkav button{padding:0 9px!important;font-size:12px!important}}
+/* ===== v30: reproductor de música del panel ===== */
+.mzf{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:linear-gradient(135deg,var(--pk),var(--pu,#7c3aed));color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--pk) 45%,transparent)}
+.mz{position:fixed;z-index:45;border-radius:22px;color:#fff;overflow:hidden;font-family:Poppins,sans-serif;background:linear-gradient(160deg,color-mix(in srgb,var(--ma) calc(var(--mo)*38%),rgba(14,6,22,var(--mo))),rgba(14,6,22,var(--mo)));border:1.5px solid color-mix(in srgb,var(--ma) 60%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mz[data-st="solido"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,color-mix(in srgb,var(--ma) 30%,#120818),#120818)}
+.mz[data-st="neon"]{border:2px solid var(--ma);box-shadow:0 0 0 1px color-mix(in srgb,var(--ma) 40%,transparent),0 0 26px color-mix(in srgb,var(--ma) 70%,transparent),0 18px 50px rgba(0,0,0,.45)}
+.mz.drg{opacity:.9;cursor:grabbing}
+.mzh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;cursor:grab;touch-action:none;background:linear-gradient(90deg,color-mix(in srgb,var(--ma) 35%,transparent),color-mix(in srgb,var(--mb) 25%,transparent));user-select:none}
+.mzg{font-size:18px;opacity:.75;line-height:1}
+.mzn{flex:1;min-width:0;display:flex;flex-direction:column}
+.mzn b{font-size:14px;line-height:1.2}.mzn small{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzi{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.22);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.mzv{position:relative;background:#000;aspect-ratio:16/9}
+.mzv>div,.mzv iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+.mz[data-k="sp"] .mzv{aspect-ratio:auto;height:152px;background:transparent}
+.mze{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:28px;color:rgba(255,255,255,.8);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ma) 30%,transparent),transparent 70%)}
+.mze span{font-size:13px;text-align:center;line-height:1.35}
+.mz[data-k] .mze{display:none}
+.mzc{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px}
+.mzc:not(:empty){padding:8px 10px}
+.mzc button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
+.mzc .mzpp{width:52px;height:52px;font-size:20px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));box-shadow:0 4px 16px color-mix(in srgb,var(--ma) 50%,transparent)}
+.mzap{font-size:13px;font-weight:600;color:#fff;text-decoration:none;padding:8px 14px;border-radius:99px;background:#1db954}.mzap.yt{background:#ff0033;padding:8px 12px;font-size:12px;white-space:nowrap}
+.mz.mz-mini .mzc{flex-wrap:wrap;gap:8px}
+.mz{display:flex;flex-direction:column;max-height:calc(100dvh - 16px)}@media(max-width:760px){.mz{max-height:calc(100dvh - 96px)}}.mzh,.mzv,.mzc{flex:none}
+.mzb:not(:empty){padding:10px;flex:1 1 auto;min-height:0;max-height:42vh;overflow:auto;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.12)}
+.mztb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.mztb button{height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2);color:#fff;font:600 13px Poppins,sans-serif;cursor:pointer}
+.mztb button.on{background:linear-gradient(135deg,var(--ma),var(--mb));border-color:transparent}
+.mzli{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:6px}
+.mzli b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzk{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:#ff0033}.mzk.sp{background:#1db954}
+.mzgo{flex:none;height:32px;padding:0 12px;border-radius:99px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));color:#fff;font:600 12.5px Poppins,sans-serif;cursor:pointer}
+.mzx{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;cursor:pointer}
+.mzadd,.mzs,.mznk{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mzs{flex-direction:row}.mzs input{flex:1}
+.mz input:not([type=range]){height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;padding:0 12px;font:14px Poppins,sans-serif;min-width:0}
+.mzadd button,.mzs button,.mznk button{height:40px;padding:0 14px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--ma),var(--mb));color:#fff;font:600 13.5px Poppins,sans-serif;cursor:pointer}
+.mznk p,.mznk small{font-size:12.5px;line-height:1.4;margin:0;opacity:.9}.mznk a{color:#fff;font-size:13px;font-weight:600}
+.mzri{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;cursor:pointer;margin-bottom:4px;background:rgba(255,255,255,.05)}
+.mzri img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+.mzri span{flex:1;min-width:0;display:flex;flex-direction:column}.mzri b{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mzri small{font-size:11px;opacity:.75}
+.mzri button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:16px;cursor:pointer}
+.mzh2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:8px 2px 6px}
+.mzsw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mzsw button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:#fff;font-size:11px;cursor:pointer}
+.mzsw i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}
+.mzsw button.on,.mzst button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.mzst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mzst button{height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2);color:#fff;font:600 13px Poppins,sans-serif;cursor:pointer}
+.mzop{width:100%;accent-color:var(--ma)}
+/* chico: video en miniatura al costado */
+.mz.mz-mini .mzv{position:absolute;left:8px;top:58px;width:104px;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+.mz.mz-mini{padding-bottom:0}
+.mz.mz-mini .mzc{min-height:74px;padding:8px 10px 10px 120px!important;justify-content:flex-start}
+.mz.mz-mini[data-k="sp"] .mzv{position:relative;left:auto;top:auto;width:100%;height:80px;border-radius:0}
+.mz.mz-mini[data-k="sp"] .mzc{padding:8px!important;min-height:0;justify-content:center}
+.mz.mz-mini:not([data-k]) .mzv{display:none}.mz.mz-mini:not([data-k]) .mzc{min-height:0;padding:0!important}
+/* plegado: solo la barra; la música sigue sonando */
+.mz.mz-fold .mzv{position:absolute!important;width:2px!important;height:2px!important;opacity:0;pointer-events:none;overflow:hidden}
+.mz.mz-fold .mzc{display:none}
+body:not(.adm) #mz,body:not(.adm) #mzf{display:none!important}
+@media(min-width:1100px){.mzf{bottom:90px}}
+/* ===== v31 ===== */
+/* orden en Inicio */
+body.adm #avc{order:4}body.adm #cobb{order:5}body.adm #o3box{order:6}body.adm #am{order:7}body.adm #tb{order:8}
+/* aviso de turno ocupado / modal de cobro */
+.bkoc{position:fixed;inset:0;z-index:120;background:rgba(5,2,10,.72);display:grid;place-items:center;padding:16px;animation:bkocI .18s ease}
+@keyframes bkocI{from{opacity:0}to{opacity:1}}
+.bkoc-c{width:min(440px,100%);max-height:90vh;overflow:auto;background:linear-gradient(160deg,#241032,#140a1e);border:1.5px solid rgba(244,63,94,.55);border-radius:22px;padding:20px;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#cobpm .bkoc-c{border-color:color-mix(in srgb,var(--pk) 60%,transparent)}
+.bkoc-i{font-size:34px;line-height:1}.bkoc-c h3{margin:8px 0 6px;font:700 19px Poppins,sans-serif}.bkoc-c p{margin:0 0 10px;font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.88)}
+.bkoc-l{font-weight:700;color:#fff!important;margin-top:12px!important}
+.bkoc-b{border-radius:14px;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.4);padding:10px 12px;display:grid;gap:6px}
+.bkoc-b div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.bkoc-b span{color:rgba(255,255,255,.7)}.bkoc-b b{text-align:right}
+.bkoc-c ul{margin:0 0 14px 18px;padding:0;font-size:14px;line-height:1.5}.bkoc-c .btn{width:100%}
+.cobmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cobmt label{display:block;cursor:pointer}.cobmt input{position:absolute;opacity:0}.cobmt span{display:block;padding:11px 8px;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);text-align:center;font-weight:600;font-size:14px}
+.cobmt input:checked+span{border-color:var(--pk);background:color-mix(in srgb,var(--pk) 25%,transparent)}
+#cobpm input[type=number]{width:100%;margin-top:6px;height:44px;border-radius:12px;font-size:17px}
+.cobpb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}
+/* botón de Inicio */
+.cobb{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px;border-radius:20px;border:1.5px solid rgba(34,197,94,.55);background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(255,255,255,.03));color:#fff;text-align:left;cursor:pointer;position:relative}
+.cobi{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 6px 18px rgba(34,197,94,.35)}
+.cobtx{flex:1;min-width:0;display:flex;flex-direction:column}.cobtx b{font:700 18px Poppins,sans-serif}.cobtx small{font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.35;margin-top:2px}.cobtx small b{font-size:13.5px;color:#86efac}
+.cobb em{font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:#ef4444;color:#fff;font:700 13px Poppins,sans-serif;display:grid;place-items:center}
+.cobar{font-size:26px;opacity:.7}
+/* pantalla de cobros */
+.cobs{padding-bottom:30px}.cobhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cobhd h2{margin:0;font:700 22px Poppins,sans-serif}.cobhd small{color:rgba(255,255,255,.7)}
+.cobsum{border-radius:20px;padding:16px;margin-bottom:12px;background:linear-gradient(150deg,rgba(34,197,94,.22),rgba(15,23,42,.35));border:1.5px solid rgba(34,197,94,.5);text-align:center}
+.cobl{display:block;font-size:13.5px;color:rgba(255,255,255,.85)}.cobt{display:block;font:800 34px Poppins,sans-serif;margin:2px 0 10px;color:#fff}
+.cobbar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}.cobbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .4s}
+.cobrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cobrow span{display:flex;flex-direction:column;padding:8px;border-radius:12px;background:rgba(0,0,0,.22);font-size:12.5px}.cobrow b{font:700 19px Poppins,sans-serif;margin-top:2px}
+.cobrow span:last-child b{color:#fde68a}.cobsum small{display:block;margin-top:8px;font-size:12px;color:rgba(255,255,255,.7);line-height:1.4}
+.cobhint{font-size:13px;color:rgba(255,255,255,.75);margin:0 2px 10px}.cobem{text-align:center;padding:20px;color:rgba(255,255,255,.8)}
+.cobc{border-radius:18px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);transition:background .3s,border-color .3s}
+.cobc.ok{background:linear-gradient(150deg,rgba(34,197,94,.28),rgba(34,197,94,.1));border-color:rgba(34,197,94,.75)}
+.cobch{display:flex;align-items:center;gap:10px;justify-content:space-between}.cobcn{min-width:0;display:flex;flex-direction:column}.cobcn b{font:700 17px Poppins,sans-serif}.cobcn small{font-size:13px;color:rgba(255,255,255,.8)}
+.cobwa,.cobwa span{color:#fff!important}.cobt{border:0!important;background:none!important;padding:0!important}.cobwa{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:99px;background:#25d366;color:#fff;font:600 13px Poppins,sans-serif;text-decoration:none}
+.cobmeta{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:13px;color:rgba(255,255,255,.85)}
+.cobpay{border-radius:14px;background:rgba(0,0,0,.25);padding:8px 10px;display:grid;gap:4px}.cobpay>div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.cobpay .pg b{color:#86efac}.cobpay .pw{color:#fde68a}
+.cobresta{border-top:1px dashed rgba(255,255,255,.2);padding-top:6px;margin-top:2px}.cobresta span{font-weight:700;font-size:15px}.cobresta b{font:800 20px Poppins,sans-serif;color:#fde68a}.cobresta.cero b{color:#86efac}
+.cobbtn{width:100%;margin-top:10px;height:46px;border-radius:14px;border:0;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font:700 15px Poppins,sans-serif;cursor:pointer}
+.cobokm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-weight:600;font-size:14px;color:#bbf7d0}.cobokm button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
+.cobold{margin-top:16px}.cobold>summary,.cobday>summary{cursor:pointer;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);font-weight:600;margin-bottom:8px}
+.cobday>summary{display:flex;flex-direction:column;gap:2px;font-size:14px}.cobday>summary span{font-weight:400;font-size:13px;color:rgba(255,255,255,.8)}.cobday em{color:#fde68a;font-style:normal}
+/* primeros pasos */
+.exgp{margin:4px 0 8px;font-size:13.5px;color:rgba(255,255,255,.8)}
+/* botonera de Turnos: 40% más baja */
+.bkgrp{padding:9px 10px!important;margin-bottom:10px!important;border-radius:18px!important}
+.bkgh{margin:0 2px 7px!important;min-height:24px!important}.bkgh>b{font-size:11.5px!important}
+.bkv{gap:6px!important}.bkv button{flex-direction:row!important;min-height:38px!important;padding:5px 6px!important;gap:6px!important;font-size:12.5px!important;border-radius:12px!important}.bkv button svg{width:17px!important;height:17px!important;flex:none}
+.bkn{gap:5px!important}.bkn>*{padding:6px 4px!important;min-height:0!important;border-radius:12px!important}.bkn b{font-size:20px!important;line-height:1.1!important}.bkn small{font-size:11px!important}
+.bkgh .bkav button{min-height:28px!important;padding:0 10px!important;font-size:12px!important}
+.bkfl{gap:6px!important}.bkfl button{min-height:32px!important;padding:4px 8px!important;font-size:13px!important;border-radius:11px!important}
+/* música en la barra */
+body.adm .nav2 button{font-size:11px!important;min-width:0}
+/* promoción emergente */
+.prm{position:fixed;inset:0;z-index:130;background:rgba(6,2,12,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;animation:prmI .3s ease}
+.prm.out{opacity:0;transition:opacity .2s}
+@keyframes prmI{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.prmc{width:min(86vw,400px);border-radius:22px;overflow:hidden;background:#12061c;border:1.5px solid color-mix(in srgb,var(--pk) 50%,transparent);box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--pk) 30%,transparent)}
+.prmc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;cursor:pointer;max-height:62vh}
+.prmb{display:block;width:calc(100% - 24px);margin:12px;height:50px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--pk),var(--pu,#7c3aed));color:#fff;font:700 16px Poppins,sans-serif;cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--pk) 45%,transparent)}
+.prmx{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+@media(min-width:900px){.prmc{width:440px}.prmc img{max-height:66vh}}
+body.prmo{overflow:hidden}
+.prbn{display:flex!important;align-items:center;gap:14px;margin:18px auto!important;padding:12px!important;border-radius:20px;cursor:pointer;background:linear-gradient(135deg,color-mix(in srgb,var(--pk) 22%,rgba(255,255,255,.03)),rgba(255,255,255,.03));border:1.5px solid color-mix(in srgb,var(--pk) 50%,transparent)}
+.prbn img{flex:none;width:92px;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+.prbn div{display:flex;flex-direction:column;gap:4px;min-width:0}.prbn small{font:700 11px Poppins,sans-serif;letter-spacing:.18em;color:color-mix(in srgb,var(--pk) 70%,#fff)}.prbn b{font:600 16px/1.3 Poppins,sans-serif;color:#fff}
+.prbb{align-self:flex-start;margin-top:4px;padding:7px 14px;border-radius:99px;background:linear-gradient(135deg,var(--pk),var(--pu,#7c3aed));color:#fff;font:600 13px Poppins,sans-serif}
+@media(min-width:1100px){.prbn{max-width:1100px}.prbn img{width:120px}.prbn b{font-size:19px}}
+/* panel de promociones */
+.prad .prsw{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600}
+.prpv{display:flex;gap:14px;align-items:flex-start;margin:12px 0}.prpv img,.prno{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;flex:none;border:1px solid rgba(255,255,255,.2)}.prno{display:grid;place-items:center;font-size:13px;color:rgba(255,255,255,.6)}
+.prpb{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.prpl{display:grid;gap:8px;margin:6px 0 10px}.prpl input,.prad .prsw input{width:auto!important;height:auto!important;flex:none;margin:3px 0 0!important}.prpl span{text-align:left;flex:1}.prpl b{font-size:14.5px}.prpl label{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.15);cursor:pointer}.prpl span{display:flex;flex-direction:column}.prpl small{font-size:12.5px;color:rgba(255,255,255,.7)}
+/* ===== v32 ===== */
+.cobc.hasn{border-color:rgba(250,204,21,.7)}
+.cobc.ok.hasn{border-color:rgba(34,197,94,.75);box-shadow:inset 0 0 0 1px rgba(250,204,21,.5)}
+.cobntb{align-self:flex-start;margin-bottom:3px;padding:2px 9px;border-radius:99px;background:#facc15;color:#1a1204;font:700 11.5px Poppins,sans-serif}
+.cobnt{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:9px 11px;border-radius:12px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.55);font-size:13.5px;color:#fff6cc;line-height:1.4}
+.cobnt b{color:#fde68a;font-size:12.5px}
+.cobnb{width:100%;margin-top:8px;height:38px;border-radius:12px;border:1px dashed rgba(250,204,21,.6);background:transparent;color:#fde68a;font:600 13.5px Poppins,sans-serif;cursor:pointer}
+#cobpm textarea{width:100%;border-radius:12px;padding:10px;font:15px Poppins,sans-serif;margin:6px 0 4px;min-height:96px}
+.cobbnt{display:block;margin-top:3px;color:#fde68a;font-weight:600}
+.bknt{margin:6px 0;padding:7px 10px;border-radius:10px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.5);color:#fff6cc;font-size:13px;line-height:1.4}
+.vipb.top{display:none!important}
+.viptst{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;width:min(92vw,420px);display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(30,12,44,.94);border:1px solid rgba(221,155,255,.5);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:12.5px;line-height:1.35;animation:vipI .35s ease}
+.viptst svg{flex:none;color:#ffd76a}.viptst span{flex:1;min-width:0}
+.viptst span button{display:inline;margin-left:6px;padding:0;border:0;background:none;color:#e9b6ff;font:600 12px Poppins,sans-serif;text-decoration:underline;cursor:pointer}
+.vipx{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:12px;cursor:pointer}
+.viptst.out{opacity:0;transform:translate(-50%,12px);transition:.35s}
+@keyframes vipI{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
+@media(max-width:760px){body:not(.adm) .viptst{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -2892,7 +3046,7 @@ const cap1=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 let BKB={t:0,L:[]};
 const pkey=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase();
 const bkPros=()=>[...new Map(db.products.filter(p=>p.pro).map(p=>[pkey(p.pro),String(p.pro).trim()])).values()];
-const bkPc=(a,b)=>a==='*'||b==='*'||a===b;
+const bkPc=(a,b)=>a==='*'||b==='*'||a===''||b===''||a===b;
 const bkProName=k=>k==='*'?'Todo el studio':(bkPros().find(n=>pkey(n)===k)||k);
 async function bkBusy(force){if(!force&&Date.now()-BKB.t<45000)return BKB.L;try{const c=BKC(),r=await sb.rpc('bk_busy',{p_from:new Date().toISOString(),p_to:new Date(Date.now()+(+c.ahead+2)*864e5).toISOString()});if(!r.error)BKB={t:Date.now(),L:(r.data||[]).map(x=>[Date.parse(x.s),Date.parse(x.e),String(x.pro||'')])}}catch(e){}return BKB.L}
 function bkDays(){const c=BKC(),o=[],n=Math.max(1,Math.min(120,+c.ahead||30));for(let i=0;i<=n;i++)o.push(arKey(Date.now()+i*864e5));return o}
@@ -4137,6 +4291,164 @@ function bkGrp(w,cls,title,ic,els,head){els=els.filter(Boolean);if(!w||!els.leng
 {const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(!w||BKV!=='agenda')return r;const av=w.querySelector(':scope>.bkav'),bn=w.querySelector(':scope>.bkn'),fl=w.querySelector(':scope>.bkfl');
  bkGrp(w,'bkg2','Tu agenda',I('cal',16),[bn],av);if(!bn&&av)bkGrp(w,'bkg2','Tu agenda',I('cal',16),[av]);
  bkGrp(w,'bkg3','Mostrar y acciones',I('filter',16),[fl])}catch(e){console.error(e)}return r}}
+/* ===== v30: música en el panel (YouTube y Spotify) ===== */
+PERMS.push(['musica','Música en el panel','Reproductor de YouTube y Spotify para escuchar mientras se trabaja en el panel.']);
+const MZT={violeta:['#c13cff','#7c3aed','Violeta'],rosa:['#ff4fa3','#c13cff','Rosa'],dorado:['#f5b942','#b86b1d','Dorado'],azul:['#3b82f6','#06b6d4','Azul'],menta:['#10b981','#0ea5a4','Menta'],coral:['#fb7185','#f97316','Coral'],noche:['#94a3b8','#334155','Noche']};
+const MZK='lm_mz',MZS=()=>{try{return{mode:'full',th:'violeta',op:.82,st:'cristal',...(JSON.parse(localStorage.getItem(MZK))||{})}}catch(e){return{mode:'full',th:'violeta',op:.82,st:'cristal'}}},MZW=o=>{try{localStorage.setItem(MZK,JSON.stringify({...MZS(),...o}))}catch(e){}};
+const MUS=()=>{const m=db.biz.music||{};return{lists:Array.isArray(m.lists)?m.lists:[{t:'Lo-fi para trabajar',u:'https://www.youtube.com/watch?v=jfKfPfyJRdk'},{t:'Éxitos del momento',u:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M'}],key:m.key||''}};
+function musSave(f){const m=MUS();f(m);db.biz.music={lists:m.lists,key:m.key};try{_o4sv()}catch(e){saveSettings()}}
+function mzParse(u){u=String(u||'').trim();let m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]+)/);if(m)return{k:'sp',ty:m[1],id:m[2]};
+ if(/youtu/.test(u)){const L=u.match(/[?&]list=([\w-]+)/),V=u.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);if(L||V)return{k:'yt',list:L?L[1]:null,v:V?V[1]:null}}return null}
+let MZ={src:null,yt:null,ytReady:false,tab:'listas',res:[],q:'',title:''};
+const mzOn=()=>window._sess&&document.body.classList.contains('adm')&&can('musica');
+function mzMount(){let f=$('#mzf');if(!mzOn()){if(f)f.style.display='none';const z=$('#mz');if(z&&!MZ.src)z.remove();return}
+ if(!f){document.body.insertAdjacentHTML('beforeend',`<button id="mzf" class="mzf" aria-label="Música" onclick="mzOpen()"><span>🎵</span></button>`);f=$('#mzf')}f.style.display=$('#mz')?'none':''}
+function mzOpen(){if(!$('#mz')){document.body.insertAdjacentHTML('beforeend',`<div id="mz" class="mz"><div class="mzh"><span class="mzg" aria-hidden="true">⠿</span><span class="mzn"><b>🎵 Música</b><small id="mzti">Elegí una lista para escuchar</small></span><button class="mzi" aria-label="Plegar o desplegar" onclick="mzMode(MZS().mode==='fold'?'mini':'fold')">▁</button><button class="mzi" aria-label="Tamaño" id="mzsz" onclick="mzMode(MZS().mode==='full'?'mini':'full')">⤢</button><button class="mzi" aria-label="Cerrar" onclick="mzClose()">✕</button></div><div class="mzv"><div id="mzp"></div><div class="mze" id="mze">🎧<span>Tocá «Escuchar» en una lista<br>o buscá música</span></div></div><div class="mzc" id="mzc"></div><div class="mzb" id="mzb"></div></div>`);mzDrag();}
+ const S=MZS();if(S.mode==='fold')MZW({mode:'mini'});mzStyle();mzMode(MZS().mode);mzMount()}
+function mzClose(){try{MZ.yt&&MZ.yt.destroy&&MZ.yt.destroy()}catch(e){}MZ.yt=null;MZ.src=null;const z=$('#mz');z&&z.remove();mzMount()}
+function mzStyle(){const z=$('#mz');if(!z)return;const S=MZS(),t=MZT[S.th]||MZT.violeta;z.style.setProperty('--ma',t[0]);z.style.setProperty('--mb',t[1]);z.style.setProperty('--mo',S.op);z.dataset.st=S.st;
+ const W=innerWidth,H=innerHeight,w=Math.min(S.mode==='full'?360:320,W-16);let x=S.x,y=S.y;if(x==null||y==null){x=W-w-10;y=Math.max(70,H-(S.mode==='full'?560:250))}x=Math.max(6,Math.min(x,W-w-6));y=Math.max(6,Math.min(y,H-70));z.style.left=x+'px';z.style.top=y+'px';z.style.width=w+'px';requestAnimationFrame(()=>{const h=z.offsetHeight,bt=H-(W<760?82:10);if(y+h>bt){z.style.top=Math.max(6,bt-h)+'px'}})}
+function mzMode(m){const z=$('#mz');if(!z)return;MZW({mode:m});z.classList.remove('mz-full','mz-mini','mz-fold');z.classList.add('mz-'+m);const b=$('#mzsz');if(b)b.textContent=m==='full'?'⤡':'⤢';mzStyle();mzCtl();mzBody()}
+function mzDrag(){const z=$('#mz'),h=z.querySelector('.mzh');let d=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=z.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};h.setPointerCapture(e.pointerId);z.classList.add('drg')});
+ h.addEventListener('pointermove',e=>{if(!d)return;const W=innerWidth,H=innerHeight,w=z.offsetWidth,x=Math.max(6,Math.min(e.clientX-d.dx,W-w-6)),y=Math.max(6,Math.min(e.clientY-d.dy,H-60));z.style.left=x+'px';z.style.top=y+'px'});
+ const end=()=>{if(!d)return;d=null;z.classList.remove('drg');MZW({x:parseInt(z.style.left),y:parseInt(z.style.top)})};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);addEventListener('resize',()=>mzStyle())}
+function mzYT(cb){if(window.YT&&YT.Player)return cb();(window._ytq=window._ytq||[]).push(cb);if(!window._ytl){window._ytl=1;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>{(window._ytq||[]).forEach(f=>{try{f()}catch(e){}});window._ytq=[]}}}
+function mzPlay(src,title){const z=$('#mz');if(!z)mzOpen();try{MZ.yt&&MZ.yt.destroy&&MZ.yt.destroy()}catch(e){}MZ.yt=null;MZ.src=src;MZ.title=title||'';const v=$('#mz .mzv');v.innerHTML='<div id="mzp"></div>';z.dataset.k=src.k;
+ if(src.k==='sp'){v.innerHTML=`<iframe class="mzsp" src="https://open.spotify.com/embed/${src.ty}/${src.id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;mzTitle(title||'Spotify')}
+ else{mzTitle(title||'Cargando…');mzYT(()=>{MZ.yt=new YT.Player('mzp',{width:'100%',height:'100%',videoId:src.v||undefined,playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,...(src.list?{listType:'playlist',list:src.list}:{})},events:{onReady:e=>{try{e.target.playVideo()}catch(x){}mzCtl()},onStateChange:()=>{try{const d=MZ.yt.getVideoData();if(d&&d.title)mzTitle(d.title)}catch(x){}mzCtl()}}})})}
+ if(MZS().mode==='full'&&innerWidth<760)mzMode('mini');else mzCtl()}
+function mzTitle(t){const e=$('#mzti');if(e)e.textContent=t}
+function mzCtl(){const c=$('#mzc');if(!c)return;const yt=MZ.src&&MZ.src.k==='yt',p=MZ.yt&&MZ.yt.getPlayerState?MZ.yt.getPlayerState():-1;
+ c.innerHTML=!MZ.src?'':yt?`<button onclick="try{MZ.yt.previousVideo()}catch(e){}" aria-label="Anterior">⏮</button><button class="mzpp" onclick="mzPP()" aria-label="Pausa o reproducir">${p===1?'⏸':'▶'}</button><button onclick="try{MZ.yt.nextVideo()}catch(e){}" aria-label="Siguiente">⏭</button><a class="mzap yt" href="${mzYtUrl()}" target="_blank" rel="noopener" onclick="this.href=mzYtUrl();try{MZ.yt.pauseVideo()}catch(e){}">Seguir en YouTube ↗</a>`:`<a class="mzap" href="https://open.spotify.com/${MZ.src.ty}/${MZ.src.id}" target="_blank" rel="noopener">Abrir en la app de Spotify ↗</a>`}
+function mzYtUrl(){const S=MZ.src||{};let v=S.v;try{const d=MZ.yt&&MZ.yt.getVideoData&&MZ.yt.getVideoData();if(d&&d.video_id)v=d.video_id}catch(e){}return v?'https://www.youtube.com/watch?v='+v+(S.list?'&list='+S.list:''):'https://www.youtube.com/playlist?list='+S.list}
+function mzPP(){try{MZ.yt.getPlayerState()===1?MZ.yt.pauseVideo():MZ.yt.playVideo()}catch(e){}setTimeout(mzCtl,250)}
+function mzBody(){const b=$('#mzb');if(!b)return;if(MZS().mode!=='full'){b.innerHTML='';return}const T=[['listas','Mis listas'],['buscar','Buscar'],['color','Colores']];
+ let h=`<div class="mztb">${T.map(([k,l])=>`<button class="${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';mzBody()">${l}</button>`).join('')}</div>`;const M=MUS();
+ if(MZ.tab==='listas')h+=`<div class="mzls">${M.lists.map((x,i)=>{const p=mzParse(x.u);return`<div class="mzli"><span class="mzk ${p?p.k:''}">${p&&p.k==='sp'?'●':'▶'}</span><b>${esc(x.t)}</b><button class="mzgo" onclick="mzListPlay(${i})">Escuchar</button><button class="mzx" aria-label="Quitar" onclick="mzListDel(${i})">🗑</button></div>`}).join('')||'<p class="mzh2">Todavía no hay listas.</p>'}</div><div class="mzadd"><input id="mz_t" placeholder="Nombre (ej: Música para la mañana)"><input id="mz_u" placeholder="Pegá el link de YouTube o Spotify"><button onclick="mzListAdd()">+ Agregar lista</button></div>`;
+ if(MZ.tab==='buscar')h+=`<div class="mzs"><input id="mz_q" placeholder="Artista, canción o estilo…" value="${esc(MZ.q)}" onkeydown="if(event.key==='Enter')mzSearch()"><button onclick="mzSearch()">Buscar</button></div><div id="mzr">${mzRes()}</div>`;
+ if(MZ.tab==='color'){const S=MZS();h+=`<p class="mzh2">Color</p><div class="mzsw">${Object.entries(MZT).map(([k,t])=>`<button class="${S.th===k?'on':''}" style="--a:${t[0]};--b:${t[1]}" onclick="MZW({th:'${k}'});mzStyle();mzBody()" aria-label="${t[2]}"><i></i><span>${t[2]}</span></button>`).join('')}</div><p class="mzh2">Estilo</p><div class="mzst">${[['cristal','Cristal'],['solido','Sólido'],['neon','Neón']].map(([k,l])=>`<button class="${S.st===k?'on':''}" onclick="MZW({st:'${k}'});mzStyle();mzBody()">${l}</button>`).join('')}</div><p class="mzh2">Transparencia</p><input type="range" min="35" max="100" value="${Math.round(S.op*100)}" oninput="MZW({op:this.value/100});mzStyle()" class="mzop">`}
+ b.innerHTML=h}
+function mzListPlay(i){const x=MUS().lists[i],p=x&&mzParse(x.u);if(!p)return toast('Ese link no es de YouTube ni de Spotify.');mzPlay(p,x.t)}
+function mzListAdd(){const t=String(($('#mz_t')||{}).value||'').trim(),u=String(($('#mz_u')||{}).value||'').trim(),p=mzParse(u);if(!p)return toast('Pegá un link de YouTube o de Spotify.');musSave(m=>m.lists=[...m.lists,{t:t||(p.k==='sp'?'Lista de Spotify':'Lista de YouTube'),u}]);toast('Lista agregada 🎵');mzBody()}
+function mzListDel(i){musSave(m=>m.lists=m.lists.filter((_,j)=>j!==i));mzBody()}
+function mzRes(){if(!MUS().key)return`<div class="mznk"><p>Para buscar música acá adentro hace falta una <b>clave gratuita de YouTube</b> (se pone una sola vez).</p><input id="mz_k" placeholder="Pegá la clave de YouTube (AIza…)"><button onclick="mzKey()">Guardar clave</button><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(MZ.q||'música para trabajar')}" target="_blank" rel="noopener">Mientras tanto: buscar en YouTube ↗</a><small>Encontrás el tema, copiás el link y lo agregás en «Mis listas».</small></div>`;
+ return MZ.res.length?MZ.res.map((r,i)=>`<div class="mzri" onclick="mzPlay({k:'yt',v:'${r.v}'},MZ.res[${i}].t)"><img src="${esc(r.th)}" alt="" loading="lazy"><span><b>${esc(r.t)}</b><small>${esc(r.c)}</small></span><button aria-label="Guardar en mis listas" onclick="event.stopPropagation();musSave(m=>m.lists=[...m.lists,{t:MZ.res[${i}].t,u:'https://www.youtube.com/watch?v=${r.v}'}]);toast('Guardado en Mis listas')">＋</button></div>`).join(''):'<p class="mzh2">Escribí qué querés escuchar y tocá Buscar.</p>'}
+function mzKey(){const k=String(($('#mz_k')||{}).value||'').trim();if(k.length<20)return toast('Esa clave no parece completa.');musSave(m=>m.key=k);toast('Clave guardada ✓');mzBody()}
+async function mzSearch(){const q=String(($('#mz_q')||{}).value||'').trim();MZ.q=q;if(!q)return;const k=MUS().key;if(!k){mzBody();return}const r=$('#mzr');if(r)r.innerHTML='<p class="mzh2">Buscando…</p>';
+ try{const j=await(await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(k))).json();if(j.error)throw new Error(j.error.message);
+  const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};MZ.res=(j.items||[]).map(it=>({v:it.id.videoId,t:dec(it.snippet.title),c:dec(it.snippet.channelTitle),th:(it.snippet.thumbnails.default||{}).url||''}))}catch(e){MZ.res=[];toast('No se pudo buscar. Revisá la clave de YouTube.')}
+ const r2=$('#mzr');if(r2)r2.innerHTML=mzRes()}
+{const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{mzMount();if(!mzOn()){const z=$('#mz');if(z)z.style.display='none'}else{const z=$('#mz');if(z)z.style.display=''}}catch(e){console.error(e)}return r}}
+{const _o=admOut;admOut=function(){try{mzClose();const f=$('#mzf');f&&f.remove()}catch(e){}return _o.apply(this,arguments)}}
+/* ===== v31: turnos sin superposiciones, cobros del día, primeros pasos, música en la barra, promociones ===== */
+IP.music=IP.music||'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+IP.tag=IP.tag||'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
+PERMS.push(['cobros','Cobros del día','Botón en Inicio con lo que hay que cobrar en el día, para marcar cada turno como abonado.']);
+PERMS.push(['promo','Promociones emergentes','Ventana con una promoción al entrar a la página (y banner opcional), configurable desde el panel.']);
+const cobM=n=>'$'+Math.round(+n||0).toLocaleString('es-AR');
+const cobTZ='America/Argentina/Buenos_Aires',cobK=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:cobTZ}),cobH=d=>new Date(d).toLocaleTimeString('es-AR',{timeZone:cobTZ,hour:'2-digit',minute:'2-digit',hour12:false}),cobDs=d=>{const P={};new Intl.DateTimeFormat('es-AR',{timeZone:cobTZ,day:'2-digit',month:'2-digit'}).formatToParts(new Date(d)).forEach(x=>P[x.type]=x.value);return P.day+'/'+P.month},cobD=d=>{const w=new Date(d).toLocaleDateString('es-AR',{timeZone:cobTZ,weekday:'long'});return w.charAt(0).toUpperCase()+w.slice(1)+' '+cobDs(d)};
+
+/* --- 1) Turnos: nunca dos clientas en el mismo horario --- */
+function bkOcc(msg){const p=(String(msg).split('TURNO_OCUPADO:')[1]||'').trim(),S={pendiente:'Pendiente de confirmar',reservado:'Reservado',bloqueado:'Horario bloqueado o turno cargado a mano'};let box='';
+ if(p.includes('|')){const [sv,cl,ini,fin,st,no]=p.split('|');box=`<div class="bkoc-b"><div><span>Servicio</span><b>${esc(sv)}</b></div><div><span>Clienta</span><b>${esc(cl)}</b></div><div><span>Día y hora</span><b>${esc(ini)} a ${esc(fin)} h</b></div><div><span>Estado</span><b>${S[st]||esc(st)}</b></div>${no?`<div><span>Pedido</span><b>#${esc(no)}</b></div>`:''}</div>`}
+ let m=$('#bkoc');if(m)m.remove();document.body.insertAdjacentHTML('beforeend',`<div id="bkoc" class="bkoc" role="alertdialog" aria-modal="true"><div class="bkoc-c"><div class="bkoc-i">⛔</div><h3>No se puede guardar este turno</h3><p>Ese horario ya está ocupado. El sistema no deja superponer turnos para que nunca haya dos clientas al mismo tiempo.</p>${box?`<p class="bkoc-l">Turno que ya ocupa ese horario:</p>${box}`:''}<p class="bkoc-l">¿Qué podés hacer?</p><ul><li>Elegir otro horario que esté libre.</li><li>O primero cancelar o reprogramar el turno que ocupa ese lugar (Turnos → Agenda) y después volver a intentarlo.</li></ul><button class="btn" onclick="document.getElementById('bkoc').remove()">Entendido</button></div></div>`)}
+{const _r=sb.rpc.bind(sb);sb.rpc=async function(fn,a){const r=await _r(fn,a);try{if(['bk_set','bk_block'].includes(fn)&&r&&r.error&&/TURNO_OCUPADO/.test(String(r.error.message)))setTimeout(()=>bkOcc(r.error.message),80)}catch(e){}return r}}
+
+/* --- 2) Cobros del día --- */
+let COB={L:[],t:0};
+const cobAct=b=>['reservado','pendiente','completado'].includes(b.status)||(b.status==='bloqueado'&&b.customer&&b.customer.n);
+function cobCalc(b){const pr=+b.price||0,g=+b.gca||0,conf=['reservado','completado'].includes(b.status),pm=['sena','total'].includes(b.pay_mode),on=pm&&conf?(+b.due||0):0,pend=pm&&b.status==='pendiente'?(+b.due||0):0,paid=Math.min(pr,g+on);return{pr,g,on,pend,paid,resta:Math.max(0,pr-paid),ab:!!(b.rest&&b.rest.at)}}
+function cobSum(L){let t=0,ab=0,on=0,g=0,loc=0;L.forEach(b=>{const c=cobCalc(b);t+=c.pr;on+=c.on;g+=c.g;if(c.ab){ab+=c.pr;loc+=(+b.rest.a||0)}});return{total:t,ab,resta:Math.max(0,t-ab),on,g,loc,n:L.length,pn:L.filter(b=>!cobCalc(b).ab).length}}
+async function cobLoad(){const now=Date.now(),r=await sb.from('bookings').select('*,orders(no,pay)').gte('starts_at',new Date(now-8*864e5).toISOString()).order('starts_at',{ascending:true});const tk=cobK(now);COB.L=(r.data||[]).filter(b=>cobAct(b)&&cobK(b.starts_at)<=tk&&cobK(b.starts_at)>=cobK(now-7*864e5));COB.t=now;cobBtn();return COB.L}
+const cobToday=()=>COB.L.filter(b=>cobK(b.starts_at)===cobK(Date.now()));
+function cobBtn(){const e=$('#cobbs');if(!e)return;const s=cobSum(cobToday());e.innerHTML=s.n?`Terminás el día con <b>${cobM(s.total)}</b> · Resta cobrar <b>${cobM(s.resta)}</b>`:'Hoy no hay cobros pendientes';const n=$('#cobbn');if(n){n.textContent=s.pn||'';n.style.display=s.pn?'':'none'}}
+const cobPayL={mp:'Mercado Pago',transfer:'transferencia',transferencia:'transferencia',efectivo:'efectivo',tarjeta:'tarjeta',gift:'gift card'};
+function cobWa(b,c){const cu=b.customer||{},n=String(cu.n||'').split(' ')[0];const t=`¡Hola ${n}! 💜 Te esperamos hoy a las ${cobH(b.starts_at)} h para tu ${b.service}.`+(c.resta?` Te queda abonar ${cobM(c.resta)}.`:' Ya está todo abonado ✨');return 'https://wa.me/'+String(cu.te||'').replace(/\D/g,'').replace(/^0/,'').replace(/^(?!54)/,'549')+'?text='+encodeURIComponent(t)}
+function cobCard(b){const c=cobCalc(b),cu=b.customer||{},no=(b.orders&&b.orders.no)||'',pl=cobPayL[(b.orders&&b.orders.pay)]||'',r=b.rest||{};
+ return`<div class="cobc ${c.ab?'ok':''}" id="cob-${b.id}"><div class="cobch"><div class="cobcn"><b>${esc(cu.n||'Sin nombre')}</b><small>${esc(b.service)}</small></div>${cu.te?`<a class="cobwa" href="${cobWa(b,c)}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(cu.n||'la clienta')}">${WAI(20)}<span>WhatsApp</span></a>`:''}</div>
+ <div class="cobmeta"><span>🗓️ Turno: <b>${cobD(b.starts_at)} · ${cobH(b.starts_at)} a ${cobH(b.ends_at)} h</b></span><span>🧾 Reservó el <b>${cobDs(b.created_at)} a las ${cobH(b.created_at)} h</b>${no?` · Pedido #${esc(no)}`:''}</span>${cu.te?`<span>📞 ${esc(cu.te)}</span>`:''}</div>
+ <div class="cobpay"><div><span>Precio del servicio</span><b>${cobM(c.pr)}</b></div>${c.on?`<div class="pg"><span>${b.pay_mode==='total'?'Pagó el total':'Seña pagada'}${pl?' por '+pl:''}</span><b>− ${cobM(c.on)}</b></div>`:''}${c.g?`<div class="pg"><span>Gift card ${esc(b.gc||'')}</span><b>− ${cobM(c.g)}</b></div>`:''}${c.pend?`<div class="pw"><span>⚠️ Seña sin confirmar (revisá el pago)</span><b>${cobM(c.pend)}</b></div>`:''}${b.status==='bloqueado'?`<div class="pw"><span>Turno cargado a mano: no pagó online</span><b></b></div>`:''}
+ <div class="cobresta ${c.resta?'':'cero'}"><span>${c.resta?'Resta pagar':'Pagado completo'}</span><b>${c.resta?cobM(c.resta):'✓'}</b></div></div>
+ ${c.ab?`<div class="cobokm"><span>✅ Abonado${r.m?' · '+(cobPayL[r.m]||r.m):''}${+r.a?' · '+cobM(r.a):''} · ${cobH(r.at)} h</span><button onclick="cobUndo('${b.id}')">Deshacer</button></div>`:`<button class="cobbtn" onclick="cobPay('${b.id}')">✓ Marcar como abonado</button>`}</div>`}
+function cobSumH(s,big){return`<div class="cobsum ${big?'big':''}"><span class="cobl">Tenés que terminar el día con</span><b class="cobt">${cobM(s.total)}</b><div class="cobbar"><i style="width:${s.total?Math.round(s.ab/s.total*100):0}%"></i></div><div class="cobrow"><span>✅ Ya abonado<b>${cobM(s.ab)}</b></span><span>⏳ Resta cobrar<b>${cobM(s.resta)}</b></span></div><small>Suma señas y pagos online (${cobM(s.on)}), gift cards (${cobM(s.g)}) y lo que se cobra en el local${s.loc?` (cobrado hoy en el local: ${cobM(s.loc)})`:''}.</small></div>`}
+function cobRender(){const w=$('#cobw');if(!w)return;const tk=cobK(Date.now()),T=cobToday(),P={};COB.L.filter(b=>cobK(b.starts_at)<tk).forEach(b=>{(P[cobK(b.starts_at)]=P[cobK(b.starts_at)]||[]).push(b)});const ks=Object.keys(P).sort().reverse();
+ w.innerHTML=cobSumH(cobSum(T),1)+(T.length?`<p class="cobhint">Tocá «Marcar como abonado» cuando la clienta termine de pagar: su tarjeta se pone en verde y se descuenta de lo que resta cobrar.</p>`+T.map(cobCard).join(''):`<p class="cobem">Hoy no hay turnos para cobrar 🌿</p>`)+
+ (ks.length?`<details class="cobold"><summary>Días anteriores (últimos 7 días)</summary>${ks.map(k=>{const s=cobSum(P[k]);return`<details class="cobday"><summary><b>${cobD(P[k][0].starts_at)}</b><span>Total ${cobM(s.total)} · Abonado ${cobM(s.ab)}${s.resta?` · <em>Faltó ${cobM(s.resta)}</em>`:''}</span></summary>${P[k].map(cobCard).join('')}</details>`}).join('')}<small class="lbl">Se guardan 7 días y después se borran solos de esta lista.</small></details>`:'')}
+function cobOpen(){ov(`<div class="sh cobs"><div class="cobhd"><button class="btn o s" onclick="closeOv()">← Volver</button><div><h2>💰 Cobros del día</h2><small>${cobD(Date.now())}</small></div></div><div id="cobw"><p class="lbl">Cargando…</p></div></div>`);cobLoad().then(cobRender).catch(()=>{const w=$('#cobw');if(w)w.innerHTML='<p class="cobem">No se pudieron cargar los cobros. Probá de nuevo.</p>'})}
+function cobPay(id){const b=COB.L.find(x=>x.id===id);if(!b)return;const c=cobCalc(b);let m=$('#cobpm');if(m)m.remove();
+ document.body.insertAdjacentHTML('beforeend',`<div id="cobpm" class="bkoc"><div class="bkoc-c"><h3>Marcar como abonado</h3><p><b>${esc((b.customer||{}).n||'')}</b> · ${esc(b.service)}<br>${c.resta?`Resta pagar <b>${cobM(c.resta)}</b>`:'Ya estaba todo pagado online.'}</p><p class="bkoc-l">¿Cómo pagó${c.resta?' lo que faltaba':''}?</p><div class="cobmt">${[['efectivo','💵 Efectivo'],['transferencia','🏦 Transferencia'],['mp','📱 Mercado Pago'],['tarjeta','💳 Tarjeta']].map(([k,l],i)=>`<label><input type="radio" name="cobm" value="${k}" ${i===(c.resta?0:2)?'checked':''}><span>${l}</span></label>`).join('')}</div><label class="lbl">Monto cobrado en el local<input id="coba" type="number" inputmode="numeric" min="0" value="${c.resta}"></label><div class="cobpb"><button class="btn o" onclick="document.getElementById('cobpm').remove()">Cancelar</button><button class="btn" onclick="cobPayGo('${id}')">Confirmar</button></div></div></div>`)}
+async function cobPayGo(id){const b=COB.L.find(x=>x.id===id),m=(document.querySelector('input[name=cobm]:checked')||{}).value||'efectivo',a=Math.max(0,+($('#coba')||{}).value||0);const r=await sb.rpc('bk_rest',{p_id:id,p_method:m,p_amount:a});if(r.error)return toast('No se pudo guardar. Probá de nuevo.');b.rest={m,a,at:new Date().toISOString()};const x=$('#cobpm');x&&x.remove();cobRender();cobBtn();toast('Turno marcado como abonado ✓')}
+async function cobUndo(id){if(!confirm('¿Sacar la marca de abonado de este turno?'))return;const r=await sb.rpc('bk_rest',{p_id:id,p_method:'anular',p_amount:0});if(r.error)return toast('No se pudo deshacer. Probá de nuevo.');const b=COB.L.find(x=>x.id===id);if(b)b.rest=null;cobRender();cobBtn()}
+
+/* --- 3) Primeros pasos (vuelven, con los pasos clave para que todo funcione) --- */
+if(SRV())exSteps=function(){const C=(typeof BKC==='function'?BKC():{})||{},S=(typeof SELF==='function'?SELF():{})||{},cfg="admTab('Turnos');setTimeout(()=>{BKV='config';bkTab()},120)",ls=k=>{try{return!!localStorage.getItem(k)}catch(e){return false}};
+ const s=[['🏪','Datos del negocio: nombre y WhatsApp',!!(db.biz.name&&db.biz.wa),"admTab('Negocio')"],['🕘','Días y horarios de atención',Object.values(C.days||{}).some(d=>d&&d.on),cfg],['💅','Servicios con foto, precio y duración',db.products.some(p=>p.price>0&&Array.isArray(p.media)&&p.media.length),"admTab('Productos','productos')"]];
+ if(can('pagos'))s.push(['💳','Datos para cobrar las señas (alias, CBU o Mercado Pago)',!!(db.bank&&(db.bank.cbu||db.bank.alias||db.bank.titular)),"admTab('Pagos')"]);
+ s.push(['💰','Seña para reservar (asegura que la clienta venga)',(+C.dep||0)>0,cfg],['🔔','Activar los avisos: turnos nuevos, cancelados y cambios',('Notification' in window)&&Notification.permission==='granted',"ntfAsk()"],['📲','Instalar el panel en el celular',exStandalone(),"exInstall()"],['🔁','Dejar que la clienta cambie o cancele su turno sola',!!S.on,cfg],['🧪','Hacer una reserva de prueba y confirmarla',ls('lm_paso_test'),"try{localStorage.setItem('lm_paso_test',1)}catch(e){};window.open(location.pathname+'#','_blank')"],['📍','Crear o actualizar tu Perfil de Google',ls('lm_paso_gbp'),"try{localStorage.setItem('lm_paso_gbp',1)}catch(e){};window.open('https://business.google.com/create','_blank')"]);return s};
+exGuide=function(){if(!can('guia'))return'';try{if(localStorage.getItem('lm_guia_off'))return''}catch(e){}const s=exSteps(),d=s.filter(x=>x[2]).length;if(d===s.length)return'';
+ return`<details class="o3nt exg" open><summary>🚀 Primeros pasos <span class="o3b">${d}/${s.length}</span></summary><p class="exgp">Completá estos pasos para que la página, los turnos, la app y los avisos funcionen perfecto.</p>${s.map(x=>`<div class="o3i ${x[2]?'':'new'}"><span>${x[2]?'✅':x[0]}</span><div style="flex:1">${x[1]}</div>${x[2]?'':`<button class="o3rd" onclick="${x[3]}">Hacer</button>`}</div>`).join('')}<button class="o3rd" style="margin-top:8px" onclick="if(confirm('¿Ocultar la guía? Podés volver a verla desde Configuración.')){try{localStorage.setItem('lm_guia_off',1)}catch(e){};o3Refresh()}">Ocultar esta guía</button></details>`};
+
+/* --- 4) Música en la barra de abajo (el botón flotante ya no se usa) --- */
+mzMount=function(){const f=$('#mzf');if(f)f.remove();if(!mzOn()){const z=$('#mz');if(z&&!MZ.src)z.remove()}};
+function mzToggle(){const z=$('#mz');if(!z)mzOpen();else if(MZS().mode==='fold')mzMode('mini');else mzMode('fold');navBuild()}
+{const _c=mzClose;mzClose=function(){const r=_c.apply(this,arguments);try{navBuild()}catch(e){}return r}}
+{const _n=navBuild;navBuild=function(){_n.apply(this,arguments);try{const n=$('.nav2');if(!n||!can('musica')||n.querySelector('#nvmz'))return;const L=[...n.children],cf=L.find(x=>/Configuraci/.test(x.textContent));const h=`<button id="nvmz" class="${$('#mz')?'on':''}" onclick="mzToggle()">${I('music',24)}<span>Música</span></button>`;cf?cf.insertAdjacentHTML('beforebegin',h):n.insertAdjacentHTML('beforeend',h)}catch(e){console.error(e)}}}
+
+/* --- 5) Inicio: botón Cobros del día --- */
+{const _p=pvApply;pvApply=function(){_p.apply(this,arguments);try{const k=pvKey(),am=$('.am'),o=$('#cobb');if(k!=='ini'||!BK()||!can('cobros')){o&&o.remove();return}if(!o&&am){am.insertAdjacentHTML('beforeend',`<button id="cobb" class="cobb" onclick="cobOpen()"><span class="cobi">💰</span><span class="cobtx"><b>Cobros del día</b><small id="cobbs">Lo que tenés que cobrar hoy, turno por turno</small></span><em id="cobbn" style="display:none"></em><span class="cobar">›</span></button>`)}if(Date.now()-COB.t>60e3)cobLoad().catch(()=>{});else cobBtn()}catch(e){console.error(e)}}}
+
+/* --- 6) Promociones: ventana emergente + banner opcional --- */
+const PRD={on:true,img:'img/promo-academia.webp',cta:'Quiero mi lugar',go:'aca',url:'',every:24,place:'both',txt:'15% OFF en la Formación inicial de lashistas · hasta el 31/12',v:1};
+const PRM=()=>({...PRD,...(db.biz.promo||{})});
+const prOn=()=>{const p=PRM();return can('promo')&&p.on&&!!p.img};
+function prGo(){const p=PRM();prClose(1);const sel={aca:'.acx',srv:'.cath',gift:'.gcsw'}[p.go];if(p.go==='wa')return window.open(wa('¡Hola! Vi la promoción en la página y quiero más información 💜'),'_blank');if(p.go==='url'&&p.url)return window.open(p.url,'_blank');const e=sel&&document.querySelector(sel);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function prClose(go){const m=$('#prm');if(m){m.classList.add('out');setTimeout(()=>m.remove(),220)}document.body.classList.remove('prmo');try{localStorage.setItem('lm_promo',JSON.stringify({v:PRM().v,t:Date.now()}))}catch(e){}}
+function prShow(force){if(!force&&(!prOn()||document.body.classList.contains('adm')||$('#prm')))return;if(!force){try{const s=JSON.parse(localStorage.getItem('lm_promo')||'null'),p=PRM();if(s&&s.v===p.v&&Date.now()-s.t<(+p.every||0)*36e5)return}catch(e){}if(document.querySelector('#ov .sh'))return}
+ const p=PRM();document.body.insertAdjacentHTML('beforeend',`<div id="prm" class="prm" role="dialog" aria-modal="true" aria-label="Promoción" onclick="if(event.target===this)prClose()"><div class="prmc"><img src="${esc(p.img)}" alt="Promoción" onclick="prGo()"><button class="prmb" onclick="prGo()">${esc(p.cta||'Ver promoción')}</button></div><button class="prmx" aria-label="Cerrar" onclick="prClose()">✕</button></div>`);document.body.classList.add('prmo')}
+function prBanner(){const p=PRM();if(!prOn()||p.place!=='both')return'';return`<section class="prbn wrap" onclick="prGo()"><img src="${esc(p.img)}" alt="" loading="lazy"><div><small>PROMOCIÓN</small><b>${esc(p.txt||'')}</b><span class="prbb">${esc(p.cta||'Ver promoción')} ›</span></div></section>`}
+{const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const h=prBanner();if(h){const a=document.querySelector('.bn4')||document.querySelector('.hero');if(a)a.insertAdjacentHTML('afterend',h)}if(!window._prT){window._prT=1;setTimeout(()=>prShow(),1600)}}catch(e){console.error(e)}return r}}
+/* panel: pestaña Promociones */
+SECM['Promociones']={c:'#f43f5e',ic:'tag',d:'Ventana emergente y banner de ofertas'};SECDAY.push('Promociones');
+{const _t=tabsFor;tabsFor=function(){const T=_t.apply(this,arguments);if(can('promo')&&!T.includes('Promociones')){const i=T.indexOf('Gift cards');T.splice(i>=0?i+1:T.length,0,'Promociones')}return T}}
+function prSet(k,v){const p=PRM();p[k]=v;if(['img','cta','go','url','txt'].includes(k))p.v=(+p.v||1)+1;db.biz.promo=p;try{saveSettings()}catch(e){}promoTab()}
+function prUp(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.size>15e6)return toast('La imagen pesa más de 15 MB. Elegí una más liviana.');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(async b=>{toast('Subiendo imagen…');try{const path='promo/'+Date.now()+'.jpg',u=await sb.storage.from('media').upload(path,b,{contentType:'image/jpeg',cacheControl:'31536000'});if(u.error)throw u.error;prSet('img',sb.storage.from('media').getPublicUrl(path).data.publicUrl);toast('Imagen cargada ✓')}catch(e){toast('No se pudo subir la imagen.')}},'image/jpeg',.86)};im.src=r.result};r.readAsDataURL(f)}
+function promoTab(){const tb=$('#tb');if(!tb||tab!=='Promociones')return;const p=PRM(),sel=(k,o)=>o.map(([v,l])=>`<option value="${v}" ${String(p[k])===String(v)?'selected':''}>${l}</option>`).join('');
+ tb.innerHTML=`<div class="card prad"><h3>🏷️ Promoción emergente</h3><p class="lbl">Una ventana con tu promoción aparece sola cuando alguien entra a tu página. Cambiala cuando quieras, sin tocar nada más.</p>
+ <label class="stsw prsw"><input type="checkbox" ${p.on?'checked':''} onchange="prSet('on',this.checked)"><span>${p.on?'Promoción activada':'Promoción apagada'}</span></label>
+ <div class="prpv">${p.img?`<img src="${esc(p.img)}" alt="Imagen de la promoción">`:'<div class="prno">Sin imagen</div>'}<div class="prpb"><label class="btn s">📷 ${p.img?'Cambiar imagen':'Subir imagen'}<input type="file" accept="image/*" hidden onchange="prUp(this)"></label>${p.img?`<button class="btn o s" onclick="if(confirm('¿Quitar la imagen? La promoción deja de mostrarse.'))prSet('img','')">🗑️ Quitar imagen</button>`:''}${p.img!==PRD.img?`<button class="btn o s" onclick="prSet('img','${PRD.img}')">Usar la promo de la Academia</button>`:''}<small class="lbl">Ideal: imagen vertical (4:5), por ejemplo 1080 × 1350.</small></div></div>
+ <label class="lbl">Texto del botón<input value="${esc(p.cta)}" maxlength="30" onchange="prSet('cta',this.value.trim()||'Ver promoción')"></label>
+ <label class="lbl">Al tocar la promoción, llevar a<select onchange="prSet('go',this.value)">${sel('go',[['aca','La Academia (cursos)'],['srv','Los servicios'],['gift','Las gift cards'],['wa','Tu WhatsApp'],['url','Otro link']])}</select></label>
+ ${p.go==='url'?`<label class="lbl">Link<input value="${esc(p.url)}" placeholder="https://…" onchange="prSet('url',this.value.trim())"></label>`:''}
+ <label class="lbl">Si la clienta la cierra, volver a mostrarla<select onchange="prSet('every',+this.value)">${sel('every',[[0,'Cada vez que entra'],[1,'Después de 1 hora'],[6,'Después de 6 horas'],[12,'Después de 12 horas'],[24,'Al otro día'],[72,'A los 3 días'],[168,'A la semana']])}</select></label>
+ <div class="lbl">Dónde se ve</div><div class="prpl"><label><input type="radio" name="prpl" ${p.place!=='both'?'checked':''} onchange="prSet('place','modal')"><span><b>Solo ventana emergente</b><small>Aparece al entrar y desaparece al cerrarla.</small></span></label><label><input type="radio" name="prpl" ${p.place==='both'?'checked':''} onchange="prSet('place','both')"><span><b>Ventana + banner en la página</b><small>Además queda un banner fijo debajo de la portada, aunque cierren la ventana.</small></span></label></div>
+ ${p.place==='both'?`<label class="lbl">Texto del banner<input value="${esc(p.txt)}" maxlength="90" onchange="prSet('txt',this.value.trim())"></label>`:''}
+ <button class="btn" style="width:100%;margin-top:10px" onclick="prPreview()" ${p.img?'':'disabled'}>👀 Ver cómo queda</button></div>`}
+function prPreview(){prShow(1)}
+{const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{if(tab==='Promociones')promoTab()}catch(e){console.error(e)}return r}}
+/* ===== v32: notas en los cobros + aviso de clienta frecuente abajo, chico y 15 s ===== */
+function cobNote(id){const b=COB.L.find(x=>x.id===id);if(!b)return;let m=$('#cobpm');if(m)m.remove();
+ document.body.insertAdjacentHTML('beforeend',`<div id="cobpm" class="bkoc"><div class="bkoc-c"><h3>📝 Nota del turno</h3><p><b>${esc((b.customer||{}).n||'')}</b> · ${esc(b.service)}</p><textarea id="cobnt" rows="4" maxlength="300" placeholder="Ej.: No pudo hacer la transferencia, paga en efectivo · Multa por llegar tarde $2.000">${esc(b.anote||'')}</textarea><small class="lbl">La nota queda marcada en la tarjeta de la clienta y en la agenda.</small><div class="cobpb">${b.anote?`<button class="btn o" onclick="cobNoteGo('${id}',1)">🗑️ Borrar</button>`:`<button class="btn o" onclick="document.getElementById('cobpm').remove()">Cancelar</button>`}<button class="btn" onclick="cobNoteGo('${id}')">Guardar nota</button></div></div></div>`);setTimeout(()=>{const t=$('#cobnt');t&&t.focus()},50)}
+async function cobNoteGo(id,del){const v=del?'':String(($('#cobnt')||{}).value||'').trim().slice(0,300);const r=await sb.rpc('bk_anote',{p_id:id,p_note:v});if(r.error)return toast('No se pudo guardar la nota. Probá de nuevo.');const b=COB.L.find(x=>x.id===id);if(b)b.anote=v||null;const x=$('#cobpm');x&&x.remove();cobRender();cobBtn();toast(v?'Nota guardada ✓':'Nota borrada')}
+{const _c=cobCard;cobCard=function(b){let h=_c.apply(this,arguments);const n=String(b.anote||'').trim();
+ h=h.replace('<div class="cobcn">',`<div class="cobcn">${n?'<span class="cobntb">📝 Tiene nota</span>':''}`);
+ h=h.replace('<div class="cobpay">',`${n?`<div class="cobnt"><b>📝 Nota</b><span>${esc(n)}</span></div>`:''}<div class="cobpay">`);
+ const btn=`<button class="cobnb" onclick="cobNote('${b.id}')">📝 ${n?'Editar nota':'Agregar nota'}</button>`;
+ h=h.replace(/<\/div>$/,btn+'</div>');return h.replace('class="cobc ',`class="cobc ${n?'hasn ':''}`)}}
+{const _b=cobBtn;cobBtn=function(){_b.apply(this,arguments);try{const e=$('#cobbs'),n=cobToday().filter(b=>String(b.anote||'').trim()).length;if(e&&n)e.insertAdjacentHTML('beforeend',`<span class="cobbnt">📝 ${n} ${n===1?'turno con nota':'turnos con nota'}</span>`)}catch(x){}}}
+{const _i=bkItem;bkItem=function(b){const h=_i.apply(this,arguments);const n=String(b&&b.anote||'').trim();if(!n)return h;const t=`<div class="bknt">📝 <b>Nota:</b> ${esc(n)}</div>`;return h.includes('<div class="bkcr">')?h.replace('<div class="bkcr">',t+'<div class="bkcr">'):h.replace(/<\/div>$/,t+'</div>')}}
+/* clienta frecuente: aviso chico abajo por 15 segundos; el beneficio sigue activo */
+function vipOff(){window._vip=null;try{localStorage.removeItem('lm_vip')}catch(e){}const t=$('#viptst');t&&t.remove();toast('Listo: este celular ya no usa el link de clienta frecuente.');try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(location.hash!=='#admin')shop()}
+try{const q=new URLSearchParams(location.search);if(q.has('novip')){localStorage.removeItem('lm_vip');window._vip=null;history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+function vipToast(){if(!window._vip||document.body.classList.contains('adm')||$('#viptst'))return;try{if(sessionStorage.getItem('lm_vipt'))return;sessionStorage.setItem('lm_vipt',1)}catch(e){}
+ document.body.insertAdjacentHTML('beforeend',`<div id="viptst" class="viptst" role="status">${I('star',18)}<span>Hola <b>${esc(window._vip.name)}</b> 💜 Con tu link de clienta frecuente reservás sin pagar seña.<button onclick="vipOff()">¿No sos vos? Quitar</button></span><button class="vipx" aria-label="Cerrar" onclick="this.parentNode.remove()">✕</button></div>`);
+ setTimeout(()=>{const t=$('#viptst');if(t){t.classList.add('out');setTimeout(()=>t.remove(),400)}},15000)}
+{const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const v=document.querySelector('.vipb.top');v&&v.remove();setTimeout(vipToast,400)}catch(e){}return r}}
+
+/* --- v33: regla de superposición por profesional explicada en Configuración de turnos + vencidos coherentes con la base --- */
+{const _s=bkStOf;bkStOf=function(b){if(b&&b.status==='pendiente'&&(b.pay_mode==='gift'||b.pay_mode==='vip'))return _s({...b,created_at:new Date().toISOString()});return _s(b)}}
+function bkRuleCard(){const P=bkPros(),S=db.products.filter(p=>p.on!==false&&!String(p.pro||'').trim());
+return`<div class="card shc" id="bkrule"><h3>${I('user',20)} ¿Dos clientas a la misma hora?</h3><p class="lbl">Solo si cada una se atiende con una <b>profesional distinta</b>. Con la misma profesional nunca se dan dos turnos que se pisen: ni desde la tienda, ni desde el panel.</p><p class="lbl">Para que funcione, en «Servicios» cada servicio tiene que tener cargado el nombre completo de quien lo da, escrito igual en todos sus servicios (mayúsculas y espacios no importan).</p>${P.length?`<p class="lbl">Profesionales cargadas: ${P.map(n=>'<b>👩 '+esc(n)+'</b>').join(' · ')}${P.length<2?'<br>Con una sola profesional, los turnos van de a uno.':''}</p>`:''}${S.length?`<p class="lbl bkwn">⚠️ Estos servicios no tienen profesional, así que ocupan la agenda de todas a la vez: ${S.map(p=>esc(p.name)).join(', ')}. Abrí cada uno en «Servicios» y cargale quién lo da.</p>`:'<p class="lbl">✅ Todos los servicios tienen su profesional.</p>'}</div>`}
+{const _c=bkCfg;bkCfg=function(){const r=_c.apply(this,arguments);try{const w=$('#bkw');if(w&&!$('#bkrule')){const h=bkRuleCard(),a=$('#bkpc');if(a)a.insertAdjacentHTML('beforebegin',h);else{const c=w.querySelectorAll('.card.shc')[2];if(c)c.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error(e)}return r}}
 svMark();
 bootApp();
 </script></body></html>

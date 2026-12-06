@@ -1,28 +1,90 @@
--- PENDIENTE (demo v9.25): turnos sin superposiciones (la base no tenía el control) + deshacer «abonado»
+-- APLICADO EN LA REAL el 2026-12-06 13:00 (migración studio_v925_v927_turnos_por_profesional_cobros_notas). El bloque de abajo ya está aplicado.
+-- (era PENDIENTE demo v9.25–v9.27): turnos sin superposiciones por profesional + deshacer «abonado» + notas
+-- Regla única de superposición (base, web y demo):
+--   * cada turno guarda la clave de su profesional (bk_pk: minúsculas, espacios simples);
+--   * dos turnos activos que se pisan en el horario solo pueden convivir si los dos tienen profesional y son DISTINTAS;
+--   * '' (servicio sin profesional cargada) y '*' (bloqueo de todo el studio) chocan con cualquiera;
+--   * activo = reservado, bloqueado, o pendiente dentro del plazo para pagar (los de gift card y clienta frecuente no vencen).
+create or replace function public.bk_live(b public.bookings) returns boolean language sql stable set search_path to 'public' as $f$
+  select b.status in ('reservado','bloqueado') or (b.status='pendiente' and (b.pay_mode in ('gift','vip')
+    or coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24) <= 0
+    or b.created_at >= now() - make_interval(mins => (coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24)*60)::int))) $f$;
 create or replace function public.bk_guard() returns trigger language plpgsql security definer set search_path to 'public' as $f$
-declare x record; h numeric := coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24); np text := coalesce(new.pro,'');
+declare x record; np text;
 begin
+  new.pro := case when btrim(coalesce(new.pro,''))='*' then '*' else public.bk_pk(new.pro) end;
+  np := new.pro;
   if new.status not in ('pendiente','reservado','bloqueado') then return new; end if;
   if tg_op='UPDATE' and old.status=new.status and old.starts_at=new.starts_at and old.ends_at=new.ends_at and coalesce(old.pro,'')=np then return new; end if;
-  perform pg_advisory_xact_lock(7340021, (extract(epoch from date_trunc('day', new.starts_at at time zone 'America/Argentina/Buenos_Aires'))/86400)::int);
+  perform pg_advisory_xact_lock(7011);
   select b.service, b.customer, b.starts_at, b.ends_at, b.status, o.no into x
     from public.bookings b left join public.orders o on o.id=b.order_id
    where b.id<>new.id and b.starts_at<new.ends_at and b.ends_at>new.starts_at
-     and (np in ('','*') or coalesce(b.pro,'') in ('','*') or coalesce(b.pro,'')=np)
-     and (b.status in ('reservado','bloqueado') or (b.status='pendiente' and (b.pay_mode='gift' or h<=0 or b.created_at >= now()-make_interval(mins=>(h*60)::int))))
+     and (np in ('','*') or b.pro in ('','*') or b.pro=np)
+     and public.bk_live(b)
    order by b.starts_at limit 1;
   if found then
     if public.is_owner() then
       raise exception 'TURNO_OCUPADO: %', concat_ws('|', x.service,
         coalesce(nullif(x.customer->>'n',''), case when x.status='bloqueado' then 'Horario bloqueado' else 'Sin nombre' end),
         to_char(x.starts_at at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'),
-        to_char(x.ends_at at time zone 'America/Argentina/Buenos_Aires','HH24:MI'), x.status, coalesce(x.no,''));
-    else raise exception 'TURNO_OCUPADO'; end if;
+        to_char(x.ends_at at time zone 'America/Argentina/Buenos_Aires','HH24:MI'), x.status, coalesce(x.no,'')) using errcode='23P01';
+    else raise exception 'TURNO_OCUPADO' using errcode='23P01'; end if;
   end if;
   return new;
 end $f$;
+drop trigger if exists bookings_no_overlap_t on public.bookings;
 drop trigger if exists bk_guard on public.bookings;
 create trigger bk_guard before insert or update of starts_at, ends_at, status, pro on public.bookings for each row execute function public.bk_guard();
+revoke all on function public.bk_guard() from public, anon, authenticated;
+-- la web usa la misma regla para mostrar horarios libres
+create or replace function public.bk_busy(p_from timestamptz, p_to timestamptz)
+ returns table(s timestamptz, e timestamptz, pro text) language sql stable security definer set search_path to 'public' as $f$
+  select b.starts_at, b.ends_at, b.pro from public.bookings b
+  where b.ends_at > p_from and b.starts_at < p_to and p_to - p_from <= interval '120 days' and public.bk_live(b) $f$;
+-- los turnos de clienta frecuente (sin seña) no se vencen solos
+create or replace function public.bk_expire() returns integer language plpgsql security definer set search_path to 'public' as $f$
+declare h numeric := coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24); n int;
+begin
+  if h <= 0 then return 0; end if;
+  update public.bookings set status='vencido' where status='pendiente' and pay_mode not in ('gift','vip') and created_at < now() - make_interval(mins => (h*60)::int);
+  get diagnostics n = row_count; return n;
+end $f$;
+-- bk_set: deja pasar el detalle del turno que choca (solo la dueña lo ve)
+create or replace function public.bk_set(p_id uuid, p_status text)
+ returns boolean language plpgsql security definer set search_path to 'public' as $function$
+declare b public.bookings%rowtype;
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_status not in ('pendiente','reservado','completado','cancelado','ausente') then raise exception 'ESTADO_INVALIDO'; end if;
+  select * into b from public.bookings where id=p_id for update;
+  if not found then return false; end if;
+  update public.bookings set status=p_status, confirmed_at=case when p_status='reservado' then now() else confirmed_at end where id=p_id;
+  if b.order_id is not null then
+    if p_status in ('reservado','completado') and not exists(select 1 from public.bookings where order_id=b.order_id and status in ('pendiente','vencido')) then
+      update public.orders set pay_status='pagado' where id=b.order_id and pay_status<>'pagado';
+    elsif p_status='cancelado' and not exists(select 1 from public.bookings where order_id=b.order_id and status not in ('cancelado','vencido')) then
+      update public.orders set pay_status='no_pago' where id=b.order_id and pay_status='pendiente';
+    end if;
+  end if;
+  return true;
+end $function$;
+
+-- bk_block: igual que antes, pero deja pasar el detalle del turno que choca
+create or replace function public.bk_block(p_start timestamptz, p_end timestamptz, p_note text, p_product uuid default null, p_cust jsonb default null, p_pro text default '*')
+ returns uuid language plpgsql security definer set search_path to 'public' as $function$
+declare i uuid; pr public.products%rowtype; k text;
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if p_end<=p_start or p_end-p_start > interval '31 days' then raise exception 'RANGO_INVALIDO'; end if;
+  if p_product is not null then select * into pr from public.products where id=p_product; end if;
+  k := case when pr.id is not null then public.bk_pk(pr.pro) else coalesce(nullif(public.bk_pk(p_pro),''),'*') end;
+  insert into public.bookings(product_id,service,starts_at,ends_at,status,pay_mode,price,customer,note,pro)
+  values(pr.id,coalesce(pr.name,'Horario bloqueado'),p_start,p_end,'bloqueado','bloqueo',coalesce(pr.price,0),
+         case when jsonb_typeof(p_cust)='object' then jsonb_build_object('n',left(coalesce(p_cust->>'n',''),60),'te',left(coalesce(p_cust->>'te',''),20)) else '{}'::jsonb end,
+         left(coalesce(p_note,''),200),k) returning id into i;
+  return i;
+end $function$;
 
 create or replace function public.bk_rest(p_id uuid, p_method text, p_amount numeric)
  returns boolean language plpgsql security definer set search_path to 'public' as $function$
