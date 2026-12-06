@@ -3289,6 +3289,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AVt)avLoa
 {const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(!w||BKV!=='agenda'||w.querySelector('.cxld'))return r;const now=Date.now(),L=(BKL||[]).filter(b=>b.status==='cancelado'&&Date.parse(b.starts_at)>now-30*864e5).sort((a,b)=>a.starts_at<b.starts_at?1:-1);
  const html=`<details class="card shc stk cxld"><summary><span class="stki">🙋</span><span class="stkt"><b>Turnos cancelados (${L.length})</b><small class="lbl">Últimos 30 días · esos horarios ya quedaron libres</small></span></summary>${L.length?L.map(b=>`<div class="cxlr"><span class="cxlw">${b.cxl_by==='clienta'?'🙋 Canceló la clienta':'✖️ Cancelado por el studio'}</span>${bkItem({...b,st:'cancelado'})}</div>`).join(''):'<p class="lbl">No hay turnos cancelados en los últimos 30 días.</p>'}</details>`;
  const anchor=w.querySelector('.bkn');anchor?anchor.insertAdjacentHTML('afterend',html):w.insertAdjacentHTML('afterbegin',html)}catch(e){console.error(e)}return r}}
+/* ==== v21: tarjetas de la PC ==== */
+{const _a=acaSec;acaSec=function(){let h=_a.apply(this,arguments);try{h=h.replace('<img src="img/aca-banner.webp"','<picture><source media="(min-width:1100px)" srcset="img/aca-banner-pc.webp"><img src="img/aca-banner.webp"').replace(/(<img src="img\/aca-banner\.webp"[^>]*>)/,'$1</picture>').replace('<div class="acxht">',`<div class="acxht"><img class="acxlg" src="${LOGO2}" alt="Luciana Moyano Studio" width="560" height="236">`)}catch(e){}return h}}
+{const _c=acaCardX;acaCardX=function(c){let h=_c.apply(this,arguments);try{if(c.s==='proximamente'){const cup=+c.cup>0?`<span class="acpc">${AI('usr',16)}Cupo limitado: ${+c.cup} alumnas</span>`:`<span class="acpc">${AI('usr',16)}Cupos limitados</span>`;
+ const x=`<div class="acps"><span class="acpk">Lista de espera abierta</span><b>Asegurá tu lugar antes que nadie</b><p>Las anotadas se enteran primero, antes de que abra la inscripción. Gratis y sin compromiso.</p><div class="acpcs">${cup}<span class="acpc">${AI('clk',16)}Aviso por WhatsApp</span></div></div>`;
+ const k=h.indexOf('<div class="acxa"');if(k>=0)h=h.slice(0,k)+x+h.slice(k)}}catch(e){}return h}}
 svMark();
 bootApp();
 </script><style id="lmcss">
@@ -3543,6 +3548,69 @@ body:not(.adm) .gcsv{max-width:440px;justify-self:center;width:100%}
 }
 @media (min-width:1280px){body:not(.adm) .grid{grid-template-columns:repeat(5,1fr)!important}}
 @media (min-width:1700px){body:not(.adm) .grid{grid-template-columns:repeat(6,1fr)!important}}
+
+/* ===== v21: tarjetas solo en PC (el celular no cambia) ===== */
+.acxlg,.acps{display:none}
+@media (min-width:1100px){
+/* 1 · Tu mirada: sin recuadro, integrada al fondo */
+body:not(.adm) .bn4i{border:0!important;box-shadow:none!important;border-radius:0!important;background:radial-gradient(55% 120% at 50% 50%,color-mix(in srgb,var(--pu) 34%,transparent),transparent 78%)!important;-webkit-mask-image:none!important;mask-image:none!important}
+body:not(.adm) .bn4i::before,body:not(.adm) .bn4i::after{display:none!important}
+body:not(.adm) .bn4::before{inset:-10% 4%!important;filter:blur(30px)!important;opacity:.7}
+/* 2 · Nuestros trabajos */
+body:not(.adm) .wkh{margin:0 24px 16px!important;gap:16px!important}
+body:not(.adm) .wkh .wkic{width:54px;height:54px;border-radius:16px}
+body:not(.adm) .wkh .wkic svg{width:28px;height:28px}
+body:not(.adm) .wkh h2{font-size:42px!important}
+body:not(.adm) .wkh small{font-size:0!important}
+body:not(.adm) .wkh small::after{content:"Resultados reales del studio: mirá el antes y después de nuestras clientas";font-size:18px;color:color-mix(in srgb,var(--pk) 30%,#fff)}
+/* 3 · menos espacio hasta «Servicios» y títulos con protagonismo */
+body:not(.adm) .wk{margin-bottom:0!important;padding-bottom:6px!important}
+body:not(.adm) #cat{margin-top:4px!important;font-size:44px!important;line-height:1.1}
+body:not(.adm) .bar .lbl#cnt,body:not(.adm) #cnt{font-size:18px!important;color:color-mix(in srgb,var(--pk) 25%,#fff)!important;font-weight:600}
+/* 4 · Gift cards */
+body:not(.adm) .gcsw{padding:18px 28px!important;gap:28px!important;align-items:center!important;grid-template-columns:1.25fr 1fr!important}
+body:not(.adm) .gck{font-size:0!important;letter-spacing:0!important}
+body:not(.adm) .gck::after{content:"Gift cards";font:400 30px/1 "Great Vibes",cursive;letter-spacing:0;color:#e3a3ff}
+body:not(.adm) .gcst h2{font:600 46px/1.05 "Cormorant Garamond",Georgia,serif!important;margin:2px 0 10px!important;color:#fff}
+body:not(.adm) .gcst p{font-size:16px!important;line-height:1.5!important;margin:0 0 16px!important;max-width:560px;color:#e6d8f3!important}
+body:not(.adm) .gcst .gcbt{width:auto!important;min-width:280px;padding:0 30px!important;min-height:52px!important}
+body:not(.adm) .gcsv{max-width:400px!important}
+/* 5 · banner de la Academia: mitad de alto, birrete y logo */
+body:not(.adm) .acxh img{height:auto}
+body:not(.adm) .acxht{left:22%!important;right:12%!important;flex-direction:row!important;align-items:center!important;gap:26px}
+body:not(.adm) .acxht b{font:800 54px/1 Poppins,sans-serif!important}
+body:not(.adm) .acxht span{display:none!important}
+body:not(.adm) .acxht b{order:1}body:not(.adm) .acxht small{order:3}body:not(.adm) .acxht .acxlg{order:2;display:block;height:86px;width:auto;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--pk) 50%,transparent))}
+body:not(.adm) .acxht small{font-size:12px!important;max-width:200px!important;margin:0 0 0 auto!important;letter-spacing:.22em}
+/* 6 y 7 · cursos: mitad de alto, tipografía con estilo */
+body:not(.adm) .acx{grid-template-columns:260px 1fr 250px!important;grid-template-areas:"g i a"!important;grid-template-rows:auto!important;padding:10px!important;column-gap:22px!important;align-items:stretch}
+body:not(.adm) .acx .acxg .acgw{min-height:0!important;height:150px!important}
+body:not(.adm) .acx .acxi{gap:6px!important;justify-content:center!important}
+body:not(.adm) .acx h3{font:700 30px/1.1 "Cormorant Garamond",Georgia,serif!important;letter-spacing:.01em}
+body:not(.adm) .acx .acxm{align-self:flex-start}
+body:not(.adm) .acx ul{display:grid!important;grid-template-columns:repeat(2,minmax(0,max-content));column-gap:28px;row-gap:3px}
+body:not(.adm) .acx li{font-size:13.5px!important}
+body:not(.adm) .acx .acxa{padding:4px 6px 4px 22px!important;gap:10px!important}
+body:not(.adm) .acx .acxpr b{font:700 36px/1 "Cormorant Garamond",Georgia,serif!important}
+body:not(.adm) .acx .acxb{min-height:42px!important}
+body:not(.adm) .acx.ps{grid-template-columns:260px 1fr 1.1fr 230px!important;grid-template-areas:"g i p a"!important}
+body:not(.adm) .acx.ps .acps{display:flex;grid-area:p;flex-direction:column;justify-content:center;gap:5px;padding:4px 0 4px 22px;border-left:1px solid rgba(193,60,255,.25)}
+.acpk{font:700 11px Poppins,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f8d98a}
+.acps b{font:700 24px/1.05 "Cormorant Garamond",Georgia,serif;color:#fff}
+.acps p{margin:0;font-size:13.5px;line-height:1.45;color:#e4d7ef}
+.acpcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.acpc{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid rgba(240,190,80,.45);background:rgba(240,190,80,.1);color:#f8d98a;font:600 12px Poppins,sans-serif}
+/* 8 · cómo llegar, preguntas frecuentes, compartir y pie */
+body:not(.adm) .acxf{display:none!important}
+body:not(.adm) .acx-s{margin-bottom:6px!important}
+body:not(.adm) .stw{gap:8px!important;margin-top:10px!important}
+body:not(.adm) .stc>summary{padding:10px 18px!important;gap:14px!important}
+body:not(.adm) .stc>summary b{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif!important;letter-spacing:.01em}
+body:not(.adm) .stc>summary small{font-size:13.5px!important;opacity:.85}
+body:not(.adm) .stc>summary svg{width:24px;height:24px}
+body:not(.adm) #stmap>summary span{flex-direction:row!important;align-items:baseline;gap:14px}
+body:not(.adm) footer .ftl.wm{width:170px!important;height:auto!important}
+}
 /* ===== Academia premium ===== */
 .acx-s{scroll-margin-top:130px;max-width:1000px;margin:26px auto 10px;padding:0 14px;display:flex;flex-direction:column;gap:14px}
 .acxh{position:relative;container-type:inline-size;border-radius:clamp(14px,2.2cqw,22px);overflow:hidden;box-shadow:0 10px 40px rgba(147,51,234,.25)}
