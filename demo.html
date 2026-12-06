@@ -1149,6 +1149,9 @@ body:not(.adm) .bn4 .cta{display:none!important}
 body:not(.adm) .bn4{margin-bottom:0!important}
 body:not(.adm) .wk{margin-top:0!important;padding-top:17px!important}
 @media (max-width:760px){body:not(.adm) .acxht{left:45%!important;right:16%!important}body:not(.adm) .acxht b{font-size:7.2cqw!important}body:not(.adm) .acxh .acxht .acxlg{height:11.5cqw!important}body:not(.adm) .acxht small{font-size:2.1cqw!important;margin-top:1.4cqw!important;max-width:40cqw!important}}
+
+/* v24: animaciones de fondo en pausa mientras hay una ventana abierta (más fluidez al escribir) */
+body.ovo main *,body.ovo header *,body.ovo footer *,body.ovo::before,body.ovo::after,html:has(body.ovo)::after{animation-play-state:paused!important}
 /* ===== Academia premium ===== */
 .acx-s{scroll-margin-top:130px;max-width:1000px;margin:26px auto 10px;padding:0 14px;display:flex;flex-direction:column;gap:14px}
 .acxh{position:relative;container-type:inline-size;border-radius:clamp(14px,2.2cqw,22px);overflow:hidden;box-shadow:0 10px 40px rgba(147,51,234,.25)}
@@ -4094,6 +4097,12 @@ const stHoy=()=>{try{const c=BKC(),now=Date.now(),k=arKey(now),dw=kD(k).getUTCDa
 /* (sección final nueva retirada a pedido: vuelve la versión anterior) */
 /* franja de cierre fina (75% más baja) */
 {const _s=shop;shop=function(){const r=_s.apply(this,arguments);try{const w=document.querySelector('.stw');if(w&&!w.querySelector('.stct')){const soc=w.querySelector('.stsoc'),h=`<div class="stct"><b>¿Lista para tu nueva mirada?</b><button class="stctb" onclick="goCat()">${I('cal',18)}Reservar turno</button></div>`;soc?soc.insertAdjacentHTML('beforebegin',h):w.insertAdjacentHTML('beforeend',h)}}catch(e){}return r}}
+/* v24: velocidad — vista previa de la gift card sin trabas y pausa de animaciones detrás de las ventanas */
+gcFitEl=function(card){try{const W=card.clientWidth;if(!W)return;[['.gcn span','w'],['.gcval','b'],['.gcm','b']].forEach(([q,m])=>{const e=card.querySelector(q);if(!e)return;let fs=parseFloat(getComputedStyle(e).fontSize);const over=()=>m==='w'?e.scrollWidth>e.clientWidth+1:(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1);if(!over())return;const r=Math.min(e.clientWidth/Math.max(1,e.scrollWidth),m==='w'?1:e.clientHeight/Math.max(1,e.scrollHeight));fs=Math.max(4,fs*r*.98);e.style.fontSize=(fs/W*100).toFixed(3)+'cqw';let i=0;while(over()&&i<8&&fs>4){fs*=.93;e.style.fontSize=(fs/W*100).toFixed(3)+'cqw';i++}})}catch(e){}};
+{let _gpT=0;const _gp=gcPrev;gcPrev=function(){clearTimeout(_gpT);_gpT=setTimeout(()=>requestAnimationFrame(()=>{try{const e=$('#gcpv');const old=e&&e.querySelector('.gcv');if(!old){_gp();const c=e&&e.querySelector('.gcv');c&&gcFitEl(c);return}
+ const x=GCB.k==='servicio'?gcSel():null,t=document.createElement('div');t.innerHTML=gcCard({kind:x?x.kind:GCB.k==='servicio'?'servicio':'monto',svc:x?x.name:'Elegí qué regalar',amount:gcAmt(),para:GCB.para,de:GCB.de,msg:GCB.msg,fmt:GCB.f});const nw=t.firstElementChild;if(!nw){_gp();return}
+ [...old.children].forEach(k=>{if(!k.classList.contains('gcbg'))k.remove()});[...nw.children].forEach(k=>{if(!k.classList.contains('gcbg'))old.appendChild(k)});old.className=nw.className;gcFitEl(old)}catch(err){_gp()}}),110)}}
+try{new MutationObserver(()=>{document.body.classList.toggle('ovo',!!document.querySelector('#ov>*'))}).observe(document.getElementById('ov'),{childList:true})}catch(e){}
 svMark();
 bootApp();
 </script></body></html>
