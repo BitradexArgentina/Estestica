@@ -1520,9 +1520,8 @@ body:not(.adm) .lmaura-off,body:not(.adm) .pcd .tag:not(.d){animation:wig 4.5s i
 body.ovo .wafab::before{animation-play-state:paused}
 /* ===== v27 panel ordenado (celular y PC) ===== */
 body.adm .am{display:flex;flex-direction:column}
-body.adm .am>.ah{order:0}body.adm #sech{order:1}body.adm .am>.aw{order:2}body.adm #avc{order:3}body.adm #o3box{order:4}body.adm #scgrid{order:5}body.adm #am{order:6}body.adm .am>.aq{order:7}body.adm #tb{order:8}body.adm .am>.atw{order:9}
-body.adm .am>.atw{display:none!important}
-body.pv-sec .am>.aw,body.pv-sec #avc,body.pv-sec #o3box,body.pv-sec .am>.aq{display:none!important}
+body.adm .am>.ah{order:0}body.adm .am>.aw{order:1}body.adm .am>.atw{order:2}body.adm .am>.aq{order:3}body.adm #avc{order:4}body.adm #o3box{order:5}body.adm #am{order:6}body.adm #tb{order:7}
+body.pv-sec #avc,body.pv-sec #o3box,body.pv-sec .am>.aq{display:none!important}
 body.pv-ini #tb,body.pv-ini #am{display:none!important}
 body[data-pv="Productos"] #am{display:none!important}
 body[data-pv="Estadísticas"] #tb{display:none!important}
@@ -1576,11 +1575,24 @@ body.adm .am{padding-bottom:92px}
 /* cambio de turno una sola vez */
 .mv1{margin-bottom:10px}
 .bkcr{flex-wrap:wrap!important;overflow:visible!important}
-body.adm #scgrid{order:4}body.adm #o3box{order:5}
-@media(max-width:760px){body.pv-ini .am>.aw{padding:12px 14px!important;gap:8px}body.pv-ini .aw h1{font-size:22px!important;line-height:1.2;margin:0 0 4px}body.pv-ini .aw .awt>p{display:none}body.pv-ini .aw .bag{width:96px!important;margin:-8px -6px -8px 0}body.pv-ini .awr{gap:6px}body.pv-ini .awr .pb2{height:38px;padding:0 12px;font-size:14px}}
+@media(max-width:760px){body.adm .am>.aw{flex-direction:column;align-items:stretch;gap:4px!important}body.adm .aw .bag{order:-1;width:min(250px,70vw)!important;height:auto!important;aspect-ratio:auto!important;margin:0 auto -4px!important}body.adm .aw h1{text-align:center}body.adm .aw .awt>p{text-align:center}body.adm .awr{justify-content:center}}
 @media(max-width:760px){body.adm .ah .at .sub,body.adm .ah .at .sep{display:none!important}}
 .bkfl>*{margin:0!important}
 @media(min-width:1100px){.bkfl{grid-template-columns:repeat(4,1fr)}}
+.atw .atabs button{position:relative}
+.atn{position:absolute;top:-5px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font:700 11.5px Poppins,sans-serif;font-style:normal;display:grid;place-items:center}
+.atw .atabs{padding-top:6px}
+/* frase del día: cálida y con energía */
+body.adm .am>.aq{position:relative;overflow:hidden;border-radius:24px!important;padding:16px 12px 14px!important;margin:4px 0 14px!important;background:linear-gradient(135deg,rgba(255,163,82,.30),rgba(236,72,153,.30) 48%,rgba(168,85,247,.34))!important;border:1.5px solid rgba(255,196,140,.5)!important;box-shadow:0 10px 30px rgba(236,72,153,.22)!important;flex-wrap:wrap}
+.aq .aqh{flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;font:700 12.5px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffe4c4;margin:0 0 6px}
+.aq .qb svg{color:#ffd28a;filter:drop-shadow(0 0 10px rgba(255,190,90,.7))}
+.aq #qt{font-family:'Cormorant Garamond',Georgia,serif!important;font-style:italic;font-weight:600;font-size:23px!important;line-height:1.22!important;color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.aq .qa{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important}
+.aq .qd i.on{background:#ffd28a!important}
+.aqs{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3d6;box-shadow:0 0 10px #ffd28a;pointer-events:none;opacity:0;animation:aqtw 3.6s ease-in-out infinite}
+.aqs.a{top:14px;left:12%}.aqs.b{top:12px;right:14%;animation-delay:1.2s}.aqs.c{bottom:14px;left:46%;animation-delay:2.4s}
+@keyframes aqtw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+body.ovo .aqs{animation-play-state:paused}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -1693,10 +1705,10 @@ m.rpc=async(fn,a)=>{ld();const R=await (async()=>{
 
  const permOn=k=>{const o=LS.get('set')||{};const P=o.perms||db.perms||{};return P[k]!==false};
  const SELFC=()=>({on:false,h:24,mv:true,cx:true,txt:'',...(((db.biz||{}).bk||{}).self||{})});
- if(fn==='bk_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase());if(!b)return{data:null,error:null};return{data:{service:b.service,product_id:b.product_id,starts_at:b.starts_at,ends_at:b.ends_at,status:b.status,pro:(db.products.find(p=>p.id===b.product_id)||{}).pro||'',pay_mode:b.pay_mode,due:b.due,price:b.price,moved:!!b.moved_at,self:SELFC()},error:null}}
- if(fn==='bk_cancel_my'||fn==='bk_move_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase()),S=SELFC();if(!b)return{error:{message:'NO_EXISTE'}};if(!S.on||!['pendiente','reservado'].includes(b.status))return{error:{message:'NO_PERMITIDO'}};if(Date.now()>Date.parse(b.starts_at)-(+S.h||24)*36e5)return{error:{message:'FUERA_DE_PLAZO'}};if(fn==='bk_move_my'&&b.moved_at)return{error:{message:'YA_CAMBIADO'}};
+ if(fn==='bk_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase());if(!b)return{data:null,error:null};return{data:{service:b.service,product_id:b.product_id,starts_at:b.starts_at,ends_at:b.ends_at,status:b.status,pro:(db.products.find(p=>p.id===b.product_id)||{}).pro||'',pay_mode:b.pay_mode,due:b.due,price:b.price,moved:!!b.moved_at,moves:b.moves!=null?+b.moves:(b.moved_at?1:0),self:SELFC()},error:null}}
+ if(fn==='bk_cancel_my'||fn==='bk_move_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase()),S=SELFC();if(!b)return{error:{message:'NO_EXISTE'}};if(!S.on||!['pendiente','reservado'].includes(b.status))return{error:{message:'NO_PERMITIDO'}};if(Date.now()>Date.parse(b.starts_at)-(+S.h||24)*36e5)return{error:{message:'FUERA_DE_PLAZO'}};if(fn==='bk_move_my'){const mx=S.mx===undefined||S.mx===null?1:+S.mx,used=b.moves!=null?+b.moves:(b.moved_at?1:0);if(mx>0&&used>=mx)return{error:{message:'YA_CAMBIADO'}}}
   if(fn==='bk_cancel_my'){if(!S.cx)return{error:{message:'NO_PERMITIDO'}};b.status='cancelado';b.cxl_by='clienta';sv();return{data:true,error:null}}
-  if(!S.mv)return{error:{message:'NO_PERMITIDO'}};const s=Date.parse(a.p_start),e=s+(Date.parse(b.ends_at)-Date.parse(b.starts_at));if(overl(s,e,b,b.pro))return{error:{message:'TURNO_OCUPADO'}};b.starts_at=new Date(s).toISOString();b.ends_at=new Date(e).toISOString();b.moved_at=new Date().toISOString();sv();return{data:true,error:null}}
+  if(!S.mv)return{error:{message:'NO_PERMITIDO'}};const s=Date.parse(a.p_start),e=s+(Date.parse(b.ends_at)-Date.parse(b.starts_at));if(overl(s,e,b,b.pro))return{error:{message:'TURNO_OCUPADO'}};b.starts_at=new Date(s).toISOString();b.ends_at=new Date(e).toISOString();b.moved_at=new Date().toISOString();b.moves=(b.moves!=null?+b.moves:0)+1;sv();return{data:true,error:null}}
  if((fn==='gc_buy'&&!permOn('gc'))||(fn==='aca_join'&&!permOn('aca'))||(fn==='wl_add'&&(!permOn('wl')||!permOn('turnos'))))return{error:{message:'DESACTIVADO'}};
  if(fn==='gc_buy'||fn==='gc_admin_new'){let amt=Math.round(+a.p_amount||0),svc='';if(a.p_kind==='servicio'){const p=db.products.find(x=>x.id===a.p_product);if(!p||!(+p.price>0))return{error:{message:'MONTO'}};amt=+p.price;svc=p.name}if(a.p_kind==='curso'){const k=((db.biz.aca||{}).items||[]).find(x=>x.id===a.p_course);if(!k||!(+k.pr>0))return{error:{message:'MONTO'}};amt=+k.pr;svc=k.t}if(!(amt>0))return{error:{message:'MONTO'}};
   const adm=fn==='gc_admin_new',gcf=(db.biz||{}).gc||{},fisC=a.p_fmt==='fisica'&&!adm&&gcf.fis!==false?Math.max(0,Math.round(+(gcf.fisCost??2000)||0)):0,g={charge:amt+fisC,id:'g'+Date.now(),code:gcode(),kind:a.p_kind,product_id:a.p_product,course:a.p_course||null,svc,amount:amt,balance:amt,de:a.p_de,para:a.p_para,msg:a.p_msg,tel:a.p_tel,fmt:a.p_fmt,pay:adm?'studio':a.p_pay,status:adm?'activa':'pendiente',created_at:new Date().toISOString(),active_at:adm?new Date().toISOString():null,expires_at:adm?((a.p_days??gdias())>0?new Date(Date.now()+(a.p_days??gdias())*864e5).toISOString():null):null,uses:[]};X.gc.unshift(g);xs();return{data:{code:g.code,amount:amt,charge:g.charge,expires_at:g.expires_at},error:null}}
@@ -4197,14 +4209,20 @@ const _oc=openCart;openCart=function(){cartClean();return _oc.apply(this,argumen
 const _ck=openCheckout;openCheckout=function(){cartClean();return _ck.apply(this,arguments)};
 cartClean()}
 
-/* ===== v27a: la clienta puede cambiar su turno una sola vez ===== */
-const mvWa=b=>wa('¡Hola! Ya cambié una vez mi turno de '+b.service+' ('+cap1(fWhen(Date.parse(b.starts_at)))+') y necesito cambiarlo de nuevo. ¿Me ayudás?');
-{const _m=bkMy;bkMy=async function(tok){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&b.moved){const B=[...document.querySelectorAll('#ov .ttb')],bt=B.find(x=>(x.getAttribute('onclick')||'').includes('bkMoveStart'));
- if(bt){const bs=bt.closest('.ttbs');bs&&bs.insertAdjacentHTML('beforebegin',`<div class="ttl w mv1">${TS('hg',24)}<span><b>Ya cambiaste este turno una vez.</b><br>Si necesitás otro cambio, comunicate con el studio.</span></div>`);bt.insertAdjacentHTML('beforebegin',ttBtn('p',WAI(26),'Consultar con el studio','',mvWa(b)));bt.remove();const gen=B.find(x=>x.tagName==='A'&&/Escribir al Studio/.test(x.textContent));gen&&gen.remove()}
- const tl=document.querySelector('#ov .ttl:not(.w) span');if(tl)tl.innerHTML=tl.innerHTML.replace('cambiarlo o cancelarlo','cancelarlo')}}catch(e){console.error(e)}return r}}
-{const _s=bkMoveStart;bkMoveStart=function(){const b=window._bkMy;if(b&&b.moved){toast('Ya cambiaste este turno una vez. Para otro cambio, comunicate con el studio.');return}return _s.apply(this,arguments)}}
-{const _r=sb.rpc.bind(sb);sb.rpc=async function(fn,a){const r=await _r(fn,a);if(fn==='bk_move_my'&&r&&r.error&&/YA_CAMBIADO/.test(String(r.error.message))){r.error.message='FUERA_DE_PLAZO_YA_CAMBIADO';setTimeout(()=>toast('Ya cambiaste este turno una vez. Para otro cambio, comunicate con el studio.'),30)}return r}}
-
+/* ===== v27a: la clienta puede cambiar su turno hasta N veces (lo elige la dueña) ===== */
+const mvMax=b=>{const s=(b&&b.self)||{};return s.mx===undefined||s.mx===null||s.mx===''?1:+s.mx};
+const mvUsed=b=>b?(b.moves!=null?+b.moves:(b.moved?1:0)):0;
+const mvLeft=b=>mvMax(b)===0?99:mvMax(b)-mvUsed(b);
+const mvWa=b=>wa('¡Hola! Ya cambié mi turno de '+b.service+' ('+cap1(fWhen(Date.parse(b.starts_at)))+') y necesito cambiarlo de nuevo. ¿Me ayudás?');
+const mvMsg=b=>{const m=mvMax(b);return m===1?'Ya cambiaste este turno una vez.':'Ya cambiaste este turno '+m+' veces, que es el máximo permitido.'};
+{const _m=bkMy;bkMy=async function(tok){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(!b)return r;const B=[...document.querySelectorAll('#ov .ttb')],bt=B.find(x=>(x.getAttribute('onclick')||'').includes('bkMoveStart'));
+ if(bt&&mvLeft(b)<=0){const bs=bt.closest('.ttbs');bs&&bs.insertAdjacentHTML('beforebegin',`<div class="ttl w mv1">${TS('hg',24)}<span><b>${mvMsg(b)}</b><br>Si necesitás otro cambio, comunicate con el studio.</span></div>`);bt.insertAdjacentHTML('beforebegin',ttBtn('p',WAI(26),'Consultar con el studio','',mvWa(b)));bt.remove();const gen=B.find(x=>x.tagName==='A'&&/Escribir al Studio/.test(x.textContent));gen&&gen.remove();const tl=document.querySelector('#ov .ttl:not(.w) span');if(tl)tl.innerHTML=tl.innerHTML.replace('cambiarlo o cancelarlo','cancelarlo')}
+ else if(bt&&mvMax(b)>0){const n=mvLeft(b),bs=bt.closest('.ttbs');bs&&bs.insertAdjacentHTML('beforebegin',`<div class="ttl mv1">${TS('cal',24)}<span>${n===1?'Te queda <b>1 cambio</b> de día u horario.':'Te quedan <b>'+n+' cambios</b> de día u horario.'}</span></div>`)}}catch(e){console.error(e)}return r}}
+{const _s=bkMoveStart;bkMoveStart=function(){const b=window._bkMy;if(b&&mvLeft(b)<=0){toast(mvMsg(b)+' Para otro cambio, comunicate con el studio.');return}return _s.apply(this,arguments)}}
+{const _r=sb.rpc.bind(sb);sb.rpc=async function(fn,a){const r=await _r(fn,a);if(fn==='bk_move_my'&&r&&r.error&&/YA_CAMBIADO/.test(String(r.error.message))){r.error.message='FUERA_DE_PLAZO_YA_CAMBIADO';setTimeout(()=>toast('Ya usaste los cambios permitidos. Para otro cambio, comunicate con el studio.'),30)}return r}}
+/* panel: la dueña elige cuántas veces se puede cambiar */
+{const _c=bkCfg;bkCfg=function(){const r=_c.apply(this,arguments);try{const w=$('#bkw'),c=w&&w.querySelector('.selfc');if(!c||c.querySelector('.mxsel'))return r;const S=SELF();if(!S.on||!S.mv)return r;const mx=S.mx===undefined?1:+S.mx;const lab=[...c.querySelectorAll('label.stsw')].find(x=>/cambiar el día/.test(x.textContent));
+ const h=`<label class="lbl mxsel">Cuántas veces puede cambiar cada turno<select onchange="selfSet('mx',+this.value)">${[[1,'1 vez'],[2,'2 veces'],[3,'3 veces'],[5,'5 veces'],[0,'Sin límite']].map(([v,l])=>`<option value="${v}" ${mx===v?'selected':''}>${l}</option>`).join('')}</select><small style="display:block;margin-top:4px">Cuando llega al límite, la página le pide que se comunique con el studio por WhatsApp.</small></label>`;lab?lab.insertAdjacentHTML('afterend',h):c.insertAdjacentHTML('beforeend',h)}catch(e){console.error(e)}return r}}
 /* ===== v27b: panel ordenado y fácil de usar (celular y PC) ===== */
 IP.grid=IP.grid||'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>';
 IP.settings=IP.settings||IP.gear;
@@ -4221,21 +4239,24 @@ function secHub(){ov(`<div class="sh schub"><div class="sb"><button class="btn o
 function pvKey(){if(tab==='Productos')return _nv==='productos'?'Productos':_nv==='stats'?'Estadísticas':'ini';return tab}
 function navBuild(){const n=$('.nav2');if(!n)return;const k=pvKey(),b=(on,ic,l,js,id)=>`<button class="${on?'on':''}" onclick="${js}"${id?` id="${id}"`:''}>${I(ic,24)}<span>${l}</span></button>`,H=[b(k==='ini','home','Inicio',"admTab('Productos','inicio')",'nvini')];
  if(BK())H.push(b(k==='Turnos','cal','Turnos',"admTab('Turnos')"));H.push(b(k==='Productos','box',TL('Productos'),"admTab('Productos','productos')"));if(can('pedidos'))H.push(b(k==='Pedidos','cart','Pedidos',"admTab('Pedidos')"));if(can('stats'))H.push(b(k==='Estadísticas','bars','Estadísticas',"admTab('Productos','stats')"));
- H.push(b(!['ini','Turnos','Productos','Pedidos','Estadísticas'].includes(k),'grid','Más',"secHub()"));n.innerHTML=H.join('')}
+ if(can('negocio'))H.push(b(!['ini','Turnos','Productos','Pedidos','Estadísticas'].includes(k),'gear','Configuración',"admTab('Negocio')"));n.innerHTML=H.join('')}
 function avBadge(){const n=(typeof AVL!=='undefined'&&AVL||[]).length;const e=$('#avbn');if(e){e.textContent=n||'';e.style.display=n?'':'none'}const h=$('#nvini');if(h){let x=h.querySelector('em');if(n){if(!x){h.insertAdjacentHTML('beforeend','<em class="nvb"></em>');x=h.querySelector('em')}x.textContent=n}else if(x)x.remove()}}
 function avBell(){if(pvKey()!=='ini')admTab('Productos','inicio');setTimeout(()=>{scrollTo({top:0,behavior:'smooth'})},80)}
+function secOrd(){const L=secList(),A=L.filter(t=>SECDAY.includes(t)).sort((a,b)=>SECDAY.indexOf(a)-SECDAY.indexOf(b)),B=L.filter(t=>!SECDAY.includes(t));return[...A,...B]}
+function atBuild(k){const e=$('#atabs');if(!e)return;const L=[['ini','Inicio','home',"admTab('Productos','inicio')"],...secOrd().map(t=>[t,secName(t),(SECM[t]||{}).ic||'gear',secGo(t)])];
+ e.innerHTML=L.map(([key,l,ic,js])=>{const n=key==='ini'?0:secBadge(key);return`<button class="${key===k?'on':''}" onclick="${js}">${I(ic,20)}<span>${esc(l)}</span>${n?`<em class="atn">${n}</em>`:''}</button>`}).join('');
+ setTimeout(()=>{const b=e.querySelector('.on');if(b)e.scrollLeft=Math.max(0,b.offsetLeft-e.clientWidth/2+b.offsetWidth/2);atUpd()},30)}
+function aqBoost(){const q=$('.am>.aq');if(!q||q.querySelector('.aqh'))return;q.insertAdjacentHTML('afterbegin','<div class="aqh"><span>☀️</span>Tu energía de hoy</div><i class="aqs a"></i><i class="aqs b"></i><i class="aqs c"></i>');let x0=null;q.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});q.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)qMove(d<0?1:-1,1);x0=null},{passive:true})}
 function pvApply(){const k=pvKey(),B=document.body,am=$('.am');if(!am)return;B.classList.remove('pv-ini','pv-sec');B.classList.add(k==='ini'?'pv-ini':'pv-sec');B.dataset.pv=k;
  const ah=am.querySelector('.ah');if(ah&&!$('#avbell')){const lo=ah.querySelector('.pb2');lo&&lo.insertAdjacentHTML('beforebegin',`<button class="avbell" id="avbell" aria-label="Novedades" onclick="avBell()">${I('bell',22)}<em id="avbn"></em></button>`)}
- const o=$('#sech');o&&o.remove();if(k!=='ini'&&ah){const m=SECM[k]||{c:'#a855f7',ic:'gear',d:''};ah.insertAdjacentHTML('afterend',`<div id="sech" style="--sc:${m.c}"><button class="schb" onclick="admTab('Productos','inicio')">${I('back',20)}<span>Inicio</span></button><div class="schm"><span class="scti">${I(m.ic,30)}</span><span class="sctt"><b>${esc(secName(k))}</b><small>${m.d}</small></span></div></div>`)}
- const g=$('#scgrid');g&&g.remove();if(k==='ini')am.insertAdjacentHTML('beforeend',`<div id="scgrid">${secGrid()}</div>`);
- navBuild();avBadge()}
+ ['#sech','#scgrid'].forEach(x=>{const o=$(x);o&&o.remove()});atBuild(k);aqBoost();navBuild();avBadge()}
 {const _a=admin;admin=function(){const r=_a.apply(this,arguments);try{if(window._sess&&$('.am'))pvApply()}catch(e){console.error(e)}return r}}
 /* novedades: solo en Inicio; «Ver» marca como leído y lleva a donde corresponde */
 function avOpen(k){const x=AVL.find(y=>y.k===k);if(!x)return;avRead(k);try{(new Function(x.go))()}catch(e){console.error(e)}}
 avRender=function(){const tb=$('#tb');if(!tb)return;let w=$('#avc');if(!w){tb.insertAdjacentHTML('beforebegin','<div id="avc"></div>');w=$('#avc')}avBadge();const ini=document.body.classList.contains('pv-ini');
  if(!ini){w.innerHTML='';return}if(!AVL.length){w.innerHTML=`<section class="avc avnone"><span class="avic">✅</span><b>Estás al día. No hay novedades.</b></section>`;return}
  w.innerHTML=`<section class="avc"><div class="avh"><span class="avdot"></span><b>Novedades (${AVL.length})</b>${AVL.length>1?'<button class="avall" onclick="avReadAll()">✓ Marcar todas como leídas</button>':''}</div>${AVL.slice(0,8).map(x=>`<div class="avi t-${x.t}"><span class="avic">${x.ic}</span><div class="avtx" onclick="avOpen('${x.k}')"><b>${x.h}</b><small>${x.d}</small></div><div class="avac"><button class="avver" onclick="avOpen('${x.k}')">Ver</button><button class="avok" aria-label="Marcar como leído" onclick="avRead('${x.k}')">✓ Leído</button></div></div>`).join('')}${AVL.length>8?`<p class="avmas">y ${AVL.length-8} más…</p>`:''}</section>`;
- try{const g=$('#scgrid');if(g)g.innerHTML=secGrid()}catch(e){}};
+ try{atBuild(pvKey())}catch(e){}};
 {const _g=avGo;avGo=function(w){if(w==='cxl'){admTab('Turnos');setTimeout(()=>{try{BKV='agenda';BKF='cxl';bkTab()}catch(e){}},80);return}return _g.apply(this,arguments)}}
 /* Turnos: «Cancelados» pasa a ser un número más de la franja (filtra la lista) */
 {const _ag=bkAg;bkAg=function(){let r;if(BKF==='cxl'){BKF='prox';r=_ag.apply(this,arguments);BKF='cxl'}else r=_ag.apply(this,arguments);

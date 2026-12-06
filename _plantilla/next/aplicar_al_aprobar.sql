@@ -1,16 +1,22 @@
--- PENDIENTE (demo v9.18): el turno se puede cambiar una sola vez desde el link de la clienta
+-- PENDIENTE (demo v9.18): la clienta puede cambiar su turno hasta N veces (bk.self.mx, 0 = sin límite, por defecto 1)
+alter table public.bookings add column if not exists moves int not null default 0;
+update public.bookings set moves=1 where moved_at is not null and moves=0;
+create or replace function public.bk_self()
+ returns jsonb language sql stable security definer set search_path to 'public' as $function$
+  select jsonb_build_object('on',false,'h',24,'mv',true,'cx',true,'mx',1,'txt','Si cancelás el turno, la seña no se devuelve.')||coalesce(public.bk_cfg()->'self','{}'::jsonb) $function$;
 create or replace function public.bk_move_my(p_tok text, p_start timestamp with time zone)
  returns boolean language plpgsql security definer set search_path to 'public','extensions' as $function$
-declare b public.bookings%rowtype; e timestamptz; c record;
+declare b public.bookings%rowtype; e timestamptz; c record; mx int;
 begin
   select * into b from public.bookings where mtok=upper(trim(p_tok)) for update;
   if not found then raise exception 'NO_EXISTE'; end if;
   perform public.bk_self_ok(b,'mv');
-  if b.moved_at is not null then raise exception 'YA_CAMBIADO'; end if;
+  mx := coalesce(nullif(public.bk_self()->>'mx','')::int,1);
+  if mx > 0 and b.moves >= mx then raise exception 'YA_CAMBIADO'; end if;
   e := p_start + (b.ends_at - b.starts_at);
   if not public.bk_slot_ok(p_start,e,b.pro) then raise exception 'TURNO_NO_DISPONIBLE'; end if;
   begin
-    update public.bookings set starts_at=p_start, ends_at=e, moved_at=now() where id=b.id;
+    update public.bookings set starts_at=p_start, ends_at=e, moved_at=now(), moves=moves+1 where id=b.id;
   exception when exclusion_violation then raise exception 'TURNO_OCUPADO';
   end;
   begin select * into c from public.push_cfg where id=1;
@@ -19,6 +25,7 @@ begin
   exception when others then null; end;
   return true;
 end $function$;
+-- bk_my: agregar 'moves',b.moves al jsonb_build_object (junto a 'moved') al aplicar.
 -- FIN PENDIENTE v9.18
 
 -- APLICADO EN LA REAL el 2026-12-06 (migración studio_v13_v24_aprobado_0612 + notify-order v4 con avisos de cancelación y cambio). Todo lo de abajo ya está aplicado.
