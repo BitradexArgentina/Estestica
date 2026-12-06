@@ -1764,6 +1764,7 @@ body.prmo{overflow:hidden}
 @keyframes vipI{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:760px){body:not(.adm) .viptst{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .exgb{display:block;margin:12px auto;width:auto}
+body:not(.adm) .sbb{position:static;margin:22px 0 4px;padding:0;border-top:0;background:none;z-index:auto}
 .bknw{font-size:12.5px;line-height:1.35;color:#fbbf24;margin:6px 0 2px;white-space:normal;overflow-wrap:anywhere}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
@@ -4138,7 +4139,7 @@ const cupSave=()=>_lines0().reduce((a,x)=>{const C=window._cup;return a+(C&&x.p&
 const cupBox=()=>{if(!MOD('cup')||bkMode==='vip'||bkMode==='gift')return'';const C=window._cup;return `<details class="ckc cupb"${C?' open':''}><summary><span class="ckt">🏷️ ¿Tenés un cupón?</span><span class="cnt">${C?'✓ Aplicado':'Usar código'}</span></summary>${C?`<div class="gcok"><span>🏷️</span><div><b>${esc(C.c)}</b><small>${C.p}% de descuento · ahorrás ${$$(cupSave())}</small></div><button class="btn s o" onclick="cupQuit()">Quitar</button></div>`:`<div class="gcin"><label class="fld">${I('tag',20)}<input id="cup_code" placeholder="Ej: VERANO10" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter')cupApply()"></label><button class="btn s" onclick="cupApply()">Aplicar</button></div>`}</details>`};
 {const _s2=bkS2;bkS2=function(){let h=_s2.apply(this,arguments);try{if(bkMode==='vip'&&window._cup)window._cup=null;const b=cupBox();if(b){const k1=h.indexOf('<details class="ckc gcb"'),k2=h.indexOf('<details class="ckc polk"'),k3=h.lastIndexOf('<button class="cbtn"'),k=k1>=0?k1:k2>=0?k2:k3;if(k>=0)h=h.slice(0,k)+b+h.slice(k)}}catch(e){}return h}}
 {const _b=bkSum;bkSum=function(){let h=_b.apply(this,arguments);try{const C=window._cup;if(C&&MOD('cup')){const sv=cupSave();if(sv>0){const k=h.indexOf('<div class="tot">');if(k>=0)h=h.slice(0,k)+`<div class="rr cupr2">🏷️<span>Cupón ${esc(C.c)} (−${C.p}%)</span><b>−${$$(sv)}</b></div>`+h.slice(k)}}}catch(e){}return h}}
-{const _r=sb.rpc.bind(sb);sb.rpc=function(fn,a){if(fn==='place_booking'&&window._cup&&MOD('cup')&&a&&a.p_mode!=='vip')a={...a,p_cup:window._cup.c};const p=_r(fn,a);if(fn==='place_booking')p.then(r=>{if(r&&!r.error)window._cup=null}).catch(()=>{});return p}}
+{const _r=sb.rpc.bind(sb);sb.rpc=async function(fn,a){if(fn==='place_booking'&&window._cup&&MOD('cup')&&a&&a.p_mode!=='vip')a={...a,p_cup:window._cup.c};const r=await _r(fn,a);if(fn==='place_booking'&&r&&!r.error)window._cup=null;return r}}
 /* Google: datos estructurados del studio */
 function seoLd(){try{if(!can('seo')||document.body.classList.contains('adm'))return;const b=db.biz||{},o=location.origin,ig=b.ig?(/^https?:/.test(b.ig)?b.ig:'https://www.instagram.com/'+String(b.ig).replace(/^@/,'')):'';
  const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],c=BKC(),hrs=Object.keys(c.days).filter(k=>c.days[k]&&c.days[k].on).map(k=>({'@type':'OpeningHoursSpecification',dayOfWeek:DN[+k],opens:c.days[k].from,closes:c.days[k].to}));
@@ -4476,6 +4477,9 @@ setInterval(()=>{try{if(document.visibilityState==='visible'&&$('#bkc')&&BKS.id)
 bkWatch=async function(){if(!window._sess||!BK()||location.hash!=='#admin')return;try{const r=await sb.from('bookings').select('id,service,starts_at,customer,created_at,order_id,pay_mode,due,status,orders(wa_sent_at)').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at').limit(200);if(r.error||!r.data)return;
  const L=r.data.filter(b=>b.order_id&&!(b.orders&&b.orders.wa_sent_at===null));if(_bkKn===null){_bkKn=new Set(L.map(b=>b.id));return}const nw=L.filter(b=>!_bkKn.has(b.id));L.forEach(b=>_bkKn.add(b.id));if(nw.length)bkAlert(nw)}catch(e){}};
 {const _i=bkItem;bkItem=function(b){let h=_i.apply(this,arguments);try{if(b.status==='pendiente'&&b.orders&&b.orders.wa_sent_at===null){const t='<div class="bknw">⏳ Todavía no envió el comprobante por WhatsApp</div>';const k=h.indexOf('</div>');h=k>0?h.slice(0,k)+t+h.slice(k):h+t}}catch(e){}return h}}
+
+/* --- v36: una sola reserva por toque (aunque se toque dos veces el botón) --- */
+{const _p=bkPlace;bkPlace=async function(){if(window._pbRun)return;window._pbRun=1;try{return await _p.apply(this,arguments)}finally{window._pbRun=0}}}
 svMark();
 bootApp();
 </script></body></html>
