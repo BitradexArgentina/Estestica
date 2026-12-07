@@ -1,4 +1,4 @@
--- PENDIENTE (demo v9.31 + v9.32) — aplicar al aprobar:
+-- PENDIENTE (demo v9.31 + v9.32 + v9.33) — aplicar al aprobar:
 -- ===== v9.31: anticipación por servicio + aviso de gift card al enviar el comprobante =====
 create or replace function public.bk_leadp(p uuid) returns numeric language sql stable security definer set search_path to 'public' as $f$
   select case when (public.bk_cfg()->'leadp'->>(p::text)) ~ '^\d+(\.\d+)?$' then (public.bk_cfg()->'leadp'->>(p::text))::numeric end $f$;
@@ -95,6 +95,146 @@ begin
 end $f$;
 revoke all on function public.pin_has(text), public.pin_set(text,text), public.pin_check(text,text) from public, anon;
 grant execute on function public.pin_has(text), public.pin_set(text,text), public.pin_check(text,text) to authenticated;
+-- ===== v9.33: quién está a cargo, registro de movimientos, sobreturnos =====
+create table if not exists public.panel_who(user_id uuid primary key, name text not null, at timestamptz not null default now());
+alter table public.panel_who enable row level security;
+revoke all on public.panel_who from public, anon, authenticated;
+create or replace function public.panel_who_set(p_name text) returns boolean language plpgsql security definer set search_path to 'public' as $f$
+begin
+  if auth.uid() is null or not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  insert into public.panel_who(user_id,name,at) values(auth.uid(), left(btrim(coalesce(p_name,'')),40), now())
+  on conflict (user_id) do update set name=excluded.name, at=now();
+  return true;
+end $f$;
+revoke all on function public.panel_who_set(text) from public, anon;
+grant execute on function public.panel_who_set(text) to authenticated;
+create table if not exists public.audit_log(id bigserial primary key, at timestamptz not null default now(), user_id uuid, email text, who text, area text not null, action text not null, detail text);
+create index if not exists audit_log_area_at on public.audit_log(area, at desc);
+alter table public.audit_log enable row level security;
+revoke all on public.audit_log from public, anon, authenticated;
+revoke all on sequence public.audit_log_id_seq from public, anon, authenticated;
+create or replace function public.audit_add(p_area text, p_action text, p_detail text) returns void language plpgsql security definer set search_path to 'public' as $f$
+declare u uuid := auth.uid(); em text; w text;
+begin
+  if u is not null then select email into em from auth.users where id=u; select name into w from public.panel_who where user_id=u; end if;
+  insert into public.audit_log(user_id,email,who,area,action,detail) values(u, em, coalesce(w, em, 'Sistema'), p_area, p_action, left(coalesce(p_detail,''),600));
+end $f$;
+revoke all on function public.audit_add(text,text,text) from public, anon, authenticated;
+create or replace function public.audit_list(p_area text, p_limit int default 150) returns table(at timestamptz, who text, email text, action text, detail_txt text) language plpgsql stable security definer set search_path to 'public' as $f$
+begin
+  if public.my_role() not in ('propietario','creador') then raise exception 'NO_AUTORIZADO'; end if;
+  return query select a.at, a.who, a.email, a.action, a.detail from public.audit_log a where a.area=p_area order by a.at desc limit least(greatest(coalesce(p_limit,150),1),500);
+end $f$;
+revoke all on function public.audit_list(text,int) from public, anon;
+grant execute on function public.audit_list(text,int) to authenticated;
+-- caja / turnos: se registra solo lo que hace alguien del panel
+create or replace function public.trg_audit_bk() returns trigger language plpgsql security definer set search_path to 'public' as $f$
+declare d text; m text;
+begin
+  if auth.uid() is null or not public.is_owner() then return new; end if;
+  d := coalesce(new.customer->>'n','Sin nombre')||' · '||new.service||' · '||to_char(new.starts_at at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI');
+  if new.rest is distinct from old.rest then
+    if new.rest is null then perform public.audit_add('cobros','Deshizo «abonado»',d);
+    else m := coalesce(new.rest->>'m','');
+      perform public.audit_add('cobros','Marcó abonado',d||' · '||initcap(m)||' $'||to_char(coalesce((new.rest->>'a')::numeric,0),'FM999G999G999'));
+    end if;
+  end if;
+  if new.anote is distinct from old.anote then perform public.audit_add('cobros',case when new.anote is null then 'Borró una nota' else 'Escribió una nota' end,d||case when new.anote is not null then ' · «'||left(new.anote,120)||'»' else '' end); end if;
+  if new.status is distinct from old.status then
+    perform public.audit_add('cobros',case new.status when 'reservado' then 'Confirmó el pago / reservó' when 'cancelado' then 'Canceló el turno' when 'completado' then 'Marcó como realizado' when 'ausente' then 'Marcó que no vino' when 'pendiente' then 'Volvió a pendiente' else 'Cambió el estado a '||new.status end, d);
+  end if;
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_audit_bk() from public, anon, authenticated;
+drop trigger if exists audit_bk on public.bookings;
+create trigger audit_bk after update of rest, anote, status on public.bookings for each row execute function public.trg_audit_bk();
+-- medios de pago
+create or replace function public.trg_audit_pay() returns trigger language plpgsql security definer set search_path to 'public' as $f$
+declare k text; o text; n text; L text := '';
+  lb jsonb := '{"alias":"Alias","cbu":"CBU","cvu":"CVU","titular":"Titular","banco":"Banco","mplink":"Link de Mercado Pago","cuit":"CUIT"}';
+begin
+  if auth.uid() is null then return new; end if;
+  for k in select distinct x from (select jsonb_object_keys(coalesce(old.bank,'{}')) x union select jsonb_object_keys(coalesce(new.bank,'{}'))) q loop
+    o := coalesce(old.bank->>k,''); n := coalesce(new.bank->>k,'');
+    if o is distinct from n then L := L||case when L='' then '' else ' · ' end||coalesce(lb->>k,k)||': «'||left(o,60)||'» → «'||left(n,60)||'»'; end if;
+  end loop;
+  if L<>'' then perform public.audit_add('pagos','Cambió los datos para cobrar',L); end if;
+  if (old.biz->'bk'->>'dep') is distinct from (new.biz->'bk'->>'dep') then perform public.audit_add('pagos','Cambió la seña',coalesce(old.biz->'bk'->>'dep','—')||'% → '||coalesce(new.biz->'bk'->>'dep','—')||'%'); end if;
+  if (old.biz->'pay') is distinct from (new.biz->'pay') then perform public.audit_add('pagos','Cambió los medios de pago',left(coalesce(new.biz->>'pay',''),300)); end if;
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_audit_pay() from public, anon, authenticated;
+drop trigger if exists audit_pay on public.settings;
+create trigger audit_pay after update of bank, biz on public.settings for each row execute function public.trg_audit_pay();
+-- sobreturnos: turnos extra que no ocupan la agenda
+alter table public.bookings add column if not exists sobre boolean not null default false;
+create or replace function public.bk_live(b public.bookings) returns boolean language sql stable set search_path to 'public' as $f$
+  select not coalesce(b.sobre,false) and (b.status in ('reservado','bloqueado') or (b.status='pendiente' and (b.pay_mode in ('gift','vip')
+    or coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24) <= 0
+    or b.created_at >= now() - make_interval(mins => (coalesce(nullif(public.bk_cfg()->>'hold','')::numeric,24)*60)::int)))) $f$;
+do $t$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.bk_guard'::regproc);
+  n := replace(d, E'  np := new.pro;\n', E'  np := new.pro;\n  if coalesce(new.sobre,false) then return new; end if;\n');
+  if n = d then raise exception 'NO_ENCONTRADO bk_guard'; end if; execute n;
+  d := pg_get_functiondef('public.bk_expire'::regproc);
+  n := replace(d, 'pay_mode not in (''gift'',''vip'')', 'pay_mode not in (''gift'',''vip'',''sobre'')');
+  if n = d then raise exception 'NO_ENCONTRADO bk_expire'; end if; execute n;
+end $t$;
+create or replace function public.bk_sobre_ok(pr public.products, p_start timestamptz, p_end timestamptz) returns boolean language plpgsql stable security definer set search_path to 'public' as $f$
+declare c jsonb := public.bk_cfg(); s jsonb := coalesce(public.bk_cfg()->'sobre','{}'); l timestamp := p_start at time zone 'America/Argentina/Buenos_Aires'; le timestamp := p_end at time zone 'America/Argentina/Buenos_Aires';
+  days jsonb := c->'days'; px jsonb := c->'pro'->public.bk_pk(pr.pro); d jsonb; fr time; t2 time;
+begin
+  if le::date<>l::date or c->'off' ? to_char(l::date,'YYYY-MM-DD') then return false; end if;
+  if px is not null and coalesce(px->>'own','false')='true' and px->'days' is not null then days := px->'days'; end if;
+  d := days->(extract(dow from l)::int::text);
+  if d is null or coalesce(d->>'on','false')<>'true' then return false; end if;
+  fr := coalesce(nullif(s->>'from','')::time,(d->>'from')::time); t2 := coalesce(nullif(s->>'to','')::time,(d->>'to')::time);
+  return l::time >= fr and le::time <= t2;
+end $f$;
+revoke all on function public.bk_sobre_ok(public.products,timestamptz,timestamptz) from public, anon, authenticated;
+create or replace function public.bk_sobre_req(p_product uuid, p_start timestamptz, p_customer jsonb) returns jsonb language plpgsql security definer set search_path to 'public','extensions' as $f$
+declare c jsonb := public.bk_cfg(); s jsonb := coalesce(public.bk_cfg()->'sobre','{}'); pr public.products%rowtype; e timestamptz; dur int; n int; i uuid; tel text; nm text; cf record;
+begin
+  if not public.perm_on('turnos') or coalesce((s->>'on')::boolean,false)=false or coalesce((s->>'pub')::boolean,true)=false then raise exception 'SOBRE_OFF'; end if;
+  nm := left(btrim(coalesce(p_customer->>'n','')),60); tel := regexp_replace(coalesce(p_customer->>'te',''),'\D','','g');
+  if length(nm)<3 or length(tel)<8 then raise exception 'DATOS_INVALIDOS'; end if;
+  select * into pr from public.products where id=p_product and active; if not found or pr.price<=0 then raise exception 'PRODUCTO_NO_DISPONIBLE'; end if;
+  dur := greatest(5,coalesce(nullif(c->'dur'->>(pr.id::text),'')::int,60)); e := p_start+make_interval(mins=>dur);
+  if p_start < now()+make_interval(mins=>(coalesce(public.bk_leadp(pr.id),nullif(c->>'lead','')::numeric,2)*60)::int) or p_start > now()+make_interval(days=>coalesce(nullif(c->>'ahead','')::int,30)+1) then raise exception 'SOBRE_FUERA'; end if;
+  if not public.bk_sobre_ok(pr,p_start,e) then raise exception 'SOBRE_FUERA'; end if;
+  perform pg_advisory_xact_lock(7012);
+  select count(*) into n from public.bookings b where b.sobre and b.status in ('pendiente','reservado') and b.pro=public.bk_pk(pr.pro) and (b.starts_at at time zone 'America/Argentina/Buenos_Aires')::date=(p_start at time zone 'America/Argentina/Buenos_Aires')::date;
+  if n >= greatest(1,coalesce(nullif(s->>'max','')::int,2)) then raise exception 'SOBRE_LLENO'; end if;
+  if exists(select 1 from public.bookings b where b.sobre and b.status='pendiente' and regexp_replace(coalesce(b.customer->>'te',''),'\D','','g')=tel and (b.starts_at at time zone 'America/Argentina/Buenos_Aires')::date=(p_start at time zone 'America/Argentina/Buenos_Aires')::date) then raise exception 'SOBRE_REPETIDO'; end if;
+  insert into public.bookings(product_id,service,starts_at,ends_at,status,pay_mode,price,due,customer,pro,sobre)
+  values(pr.id,pr.name,p_start,e,'pendiente','sobre',pr.price+greatest(0,coalesce(nullif(s->>'fee','')::numeric,0)),0,jsonb_build_object('n',nm,'te',left(coalesce(p_customer->>'te',''),20)),public.bk_pk(pr.pro),true) returning id into i;
+  begin select * into cf from public.push_cfg where id=1;
+    if found then perform net.http_post(url:=cf.url, headers:=jsonb_build_object('Content-Type','application/json','x-push-secret',cf.secret),
+      body:=jsonb_build_object('kind','sobre','name',nm,'service',pr.name,'when',to_char(p_start at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'))); end if;
+  exception when others then null; end;
+  return jsonb_build_object('id',i);
+end $f$;
+revoke all on function public.bk_sobre_req(uuid,timestamptz,jsonb) from public;
+grant execute on function public.bk_sobre_req(uuid,timestamptz,jsonb) to anon, authenticated;
+create or replace function public.bk_sobre_add(p_product uuid, p_start timestamptz, p_customer jsonb) returns uuid language plpgsql security definer set search_path to 'public' as $f$
+declare c jsonb := public.bk_cfg(); s jsonb := coalesce(public.bk_cfg()->'sobre','{}'); pr public.products%rowtype; i uuid; dur int;
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  select * into pr from public.products where id=p_product; if not found then raise exception 'PRODUCTO_NO_DISPONIBLE'; end if;
+  dur := greatest(5,coalesce(nullif(c->'dur'->>(pr.id::text),'')::int,60));
+  insert into public.bookings(product_id,service,starts_at,ends_at,status,pay_mode,price,due,customer,pro,sobre,confirmed_at)
+  values(pr.id,pr.name,p_start,p_start+make_interval(mins=>dur),'reservado','sobre',pr.price+greatest(0,coalesce(nullif(s->>'fee','')::numeric,0)),0,
+         jsonb_build_object('n',left(btrim(coalesce(p_customer->>'n','')),60),'te',left(coalesce(p_customer->>'te',''),20)),public.bk_pk(pr.pro),true,now()) returning id into i;
+  perform public.audit_add('cobros','Cargó un sobreturno',coalesce(p_customer->>'n','')||' · '||pr.name||' · '||to_char(p_start at time zone 'America/Argentina/Buenos_Aires','DD/MM HH24:MI'));
+  return i;
+end $f$;
+revoke all on function public.bk_sobre_add(uuid,timestamptz,jsonb) from public, anon;
+grant execute on function public.bk_sobre_add(uuid,timestamptz,jsonb) to authenticated;
+-- + actualizar la función notify-order: kind «sobre» → «⚡ Pedido de sobreturno» (ver _plantilla/next/notify-order-v5.ts)
 -- FIN PENDIENTE v9.31
 
 -- APLICADO EN LA REAL el 2026-12-06 13:40 (migración studio_v929_aviso_al_enviar_comprobante):
