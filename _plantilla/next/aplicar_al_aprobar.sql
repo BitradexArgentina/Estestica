@@ -1,14 +1,14 @@
--- PENDIENTE (demo v9.31) — aplicar al aprobar:
+-- PENDIENTE (demo v9.31 + v9.32) — aplicar al aprobar:
 -- ===== v9.31: anticipación por servicio + aviso de gift card al enviar el comprobante =====
 create or replace function public.bk_leadp(p uuid) returns numeric language sql stable security definer set search_path to 'public' as $f$
   select case when (public.bk_cfg()->'leadp'->>(p::text)) ~ '^\d+(\.\d+)?$' then (public.bk_cfg()->'leadp'->>(p::text))::numeric end $f$;
 revoke all on function public.bk_leadp(uuid) from public, anon, authenticated;
 drop function if exists public.bk_slot_ok(timestamptz,timestamptz,text);
-create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default '', p_lead numeric default null)
+create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default '', p_lead numeric default null, p_step int default null)
  returns boolean language plpgsql stable security definer set search_path to 'public' as $function$
 declare c jsonb := public.bk_cfg(); l timestamp := p_start at time zone 'America/Argentina/Buenos_Aires';
   le timestamp := p_end at time zone 'America/Argentina/Buenos_Aires'; d jsonb; days jsonb; px jsonb;
-  st int := greatest(5,coalesce(nullif(c->>'step','')::int,30)); fr time; t2 time; mins int;
+  st int := greatest(5,coalesce(p_step,nullif(c->>'step','')::int,30)); fr time; t2 time; mins int;
 begin
   if p_start < now() + make_interval(mins => (coalesce(p_lead, nullif(c->>'lead','')::numeric, 2)*60)::int) then return false; end if;
   if p_start > now() + make_interval(days => coalesce(nullif(c->>'ahead','')::int,30)+1) then return false; end if;
@@ -25,15 +25,18 @@ begin
   if mins % st <> 0 then return false; end if;
   return true;
 end $function$;
-revoke all on function public.bk_slot_ok(timestamptz,timestamptz,text,numeric) from public, anon, authenticated;
+revoke all on function public.bk_slot_ok(timestamptz,timestamptz,text,numeric,int) from public, anon, authenticated;
+create or replace function public.bk_stepp(p uuid) returns int language sql stable security definer set search_path to 'public' as $f$
+  select case when (public.bk_cfg()->'stepp'->>(p::text)) ~ '^\d+$' and (public.bk_cfg()->'stepp'->>(p::text))::int>=5 then (public.bk_cfg()->'stepp'->>(p::text))::int end $f$;
+revoke all on function public.bk_stepp(uuid) from public, anon, authenticated;
 do $t$
 declare d text; n text;
 begin
   d := pg_get_functiondef('public.place_booking'::regproc);
-  n := replace(d, 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro))', 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro),public.bk_leadp(pr.id))');
+  n := replace(d, 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro))', 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro),public.bk_leadp(pr.id),public.bk_stepp(pr.id))');
   if n = d then raise exception 'NO_ENCONTRADO place_booking'; end if; execute n;
   d := pg_get_functiondef('public.bk_move_my'::regproc);
-  n := replace(d, 'public.bk_slot_ok(p_start,e,b.pro)', 'public.bk_slot_ok(p_start,e,b.pro,public.bk_leadp(b.product_id))');
+  n := replace(d, 'public.bk_slot_ok(p_start,e,b.pro)', 'public.bk_slot_ok(p_start,e,b.pro,public.bk_leadp(b.product_id),public.bk_stepp(b.product_id))');
   if n = d then raise exception 'NO_ENCONTRADO bk_move_my'; end if; execute n;
 end $t$;
 -- gift cards: el aviso a la dueña sale cuando la clienta toca «Enviar comprobante por WhatsApp»
@@ -65,6 +68,33 @@ create trigger push_gift_wa after update of wa_at on public.gift_cards for each 
 -- (las gift cards que la dueña crea en el panel nacen activas y no avisan, igual que antes)
 -- turnos guardados cuando su servicio todavía no tenía profesional: pasan a la profesional actual del servicio (si no, ocupan la agenda de todas)
 update public.bookings b set pro=public.bk_pk(p.pro) from public.products p where b.product_id=p.id and coalesce(b.pro,'')='' and btrim(coalesce(p.pro,''))<>'' and b.status in ('pendiente','reservado','bloqueado') and b.ends_at>now();
+-- claves de Pagos y Cobros del día (las crea y cambia solo la dueña; las verifica cualquier admin del panel)
+create table if not exists public.panel_pins(kind text primary key check (kind in ('pagos','cobros')), hash text not null, fails int not null default 0, locked_until timestamptz, updated_at timestamptz not null default now());
+alter table public.panel_pins enable row level security;
+revoke all on public.panel_pins from public, anon, authenticated;
+create or replace function public.pin_has(p_kind text) returns boolean language sql stable security definer set search_path to 'public' as $f$
+  select public.is_owner() and exists(select 1 from public.panel_pins where kind=p_kind) $f$;
+create or replace function public.pin_set(p_kind text, p_pin text) returns boolean language plpgsql security definer set search_path to 'public','extensions' as $f$
+begin
+  if public.my_role() not in ('propietario','creador') then raise exception 'NO_AUTORIZADO'; end if;
+  if p_kind not in ('pagos','cobros') or coalesce(p_pin,'') !~ '^\d{4,8}$' then raise exception 'DATOS_INVALIDOS'; end if;
+  insert into public.panel_pins(kind,hash) values(p_kind, extensions.crypt(p_pin, extensions.gen_salt('bf')))
+  on conflict (kind) do update set hash=excluded.hash, fails=0, locked_until=null, updated_at=now();
+  return true;
+end $f$;
+create or replace function public.pin_check(p_kind text, p_pin text) returns boolean language plpgsql security definer set search_path to 'public','extensions' as $f$
+declare r public.panel_pins%rowtype;
+begin
+  if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  select * into r from public.panel_pins where kind=p_kind for update;
+  if not found then return false; end if;
+  if r.locked_until is not null and r.locked_until>now() then raise exception 'BLOQUEADO'; end if;
+  if r.hash = extensions.crypt(coalesce(p_pin,''), r.hash) then update public.panel_pins set fails=0, locked_until=null where kind=p_kind; return true; end if;
+  update public.panel_pins set fails=fails+1, locked_until=case when fails+1>=5 then now()+interval '5 minutes' end where kind=p_kind;
+  return false;
+end $f$;
+revoke all on function public.pin_has(text), public.pin_set(text,text), public.pin_check(text,text) from public, anon;
+grant execute on function public.pin_has(text), public.pin_set(text,text), public.pin_check(text,text) to authenticated;
 -- FIN PENDIENTE v9.31
 
 -- APLICADO EN LA REAL el 2026-12-06 13:40 (migración studio_v929_aviso_al_enviar_comprobante):
