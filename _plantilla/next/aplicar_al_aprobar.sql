@@ -1,3 +1,28 @@
+-- PENDIENTE (demo v9.48) — gift cards: quién descontó + saldo y movimientos para quien la recibe (sin DROP):
+create or replace function public.gc_use(p_code text, p_amount numeric, p_note text default ''::text)
+ returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+declare g public.gift_cards%rowtype; n numeric := round(coalesce(p_amount,0)); w text;
+begin if not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  select * into g from public.gift_cards where code=upper(trim(p_code)) for update;
+  if not found then raise exception 'NO_EXISTE'; end if;
+  if g.status<>'activa' then raise exception 'NO_ACTIVA'; end if;
+  if g.expires_at is not null and g.expires_at<now() then raise exception 'VENCIDA'; end if;
+  if n<=0 or n>g.balance then raise exception 'SALDO_INSUFICIENTE'; end if;
+  select nullif(btrim(name),'') into w from public.panel_who where user_id=auth.uid();
+  update public.gift_cards set balance=balance-n, uses=uses||jsonb_build_array(jsonb_build_object('a',n,'note',left(coalesce(p_note,''),80),'at',now(),'who',coalesce(w,'El studio'))) where id=g.id returning * into g;
+  return jsonb_build_object('balance',g.balance); end $function$;
+create or replace function public.gc_movs(p_code text)
+ returns jsonb language sql stable security definer set search_path to 'public' as $function$
+  select jsonb_build_object('code',g.code,'kind',g.kind,'svc',g.svc,'amount',g.amount,'balance',g.balance,'para',g.para,'expires_at',g.expires_at,
+    'status',case when g.status='activa' and g.expires_at is not null and g.expires_at<now() then 'vencida' else g.status end,
+    'uses',coalesce((select jsonb_agg(jsonb_build_object('a',(u->>'a')::numeric,'at',u->'at','note',coalesce(u->>'note',''),'no',u->'no',
+        'who',coalesce(nullif(u->>'who',''),case when u ? 'no' then 'Reserva online' when (u->>'a')::numeric<0 then 'Devolución automática' else 'El studio' end))
+        order by u->>'at') from jsonb_array_elements(coalesce(g.uses,'[]'::jsonb)) u),'[]'::jsonb))
+  from public.gift_cards g where g.code=upper(trim(p_code)) and g.status<>'pendiente' $function$;
+revoke all on function public.gc_movs(text) from public;
+grant execute on function public.gc_movs(text) to anon, authenticated;
+-- FIN PENDIENTE v9.48
+
 -- PENDIENTE (demo v9.40) — aplicar al aprobar (sin DROP):
 -- mensajes de WhatsApp ya enviados a cada clienta (para avisar antes de repetir uno)
 create table if not exists public.wa_log(k text primary key, at timestamptz not null default now(), who text);
