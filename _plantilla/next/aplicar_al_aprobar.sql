@@ -1,3 +1,27 @@
+-- PENDIENTE (demo v9.40) — aplicar al aprobar (sin DROP):
+-- mensajes de WhatsApp ya enviados a cada clienta (para avisar antes de repetir uno)
+create table if not exists public.wa_log(k text primary key, at timestamptz not null default now(), who text);
+alter table public.wa_log enable row level security;
+revoke all on public.wa_log from public, anon, authenticated;
+create or replace function public.wa_mark(p_k text) returns boolean language plpgsql security definer set search_path to 'public' as $f$
+declare w text;
+begin
+  if auth.uid() is null or not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  if coalesce(p_k,'') !~ '^[0-9]{8,15}\.[0-9a-z]{1,10}$' then return false; end if;
+  select name into w from public.panel_who where user_id=auth.uid();
+  insert into public.wa_log(k,at,who) values(p_k,now(),w) on conflict (k) do update set at=now(), who=excluded.who;
+  delete from public.wa_log where at < now()-interval '60 days';
+  return true;
+end $f$;
+create or replace function public.wa_list(p_days int default 45) returns table(k text, at timestamptz, who text) language plpgsql stable security definer set search_path to 'public' as $f$
+begin
+  if auth.uid() is null or not public.is_owner() then raise exception 'NO_AUTORIZADO'; end if;
+  return query select l.k, l.at, l.who from public.wa_log l where l.at > now()-make_interval(days=>least(greatest(coalesce(p_days,45),1),60));
+end $f$;
+revoke all on function public.wa_mark(text), public.wa_list(int) from public, anon;
+grant execute on function public.wa_mark(text), public.wa_list(int) to authenticated;
+-- FIN PENDIENTE v9.40
+
 -- APLICADO EN LA REAL el 2026-12-07 09:10 (migración studio_v931_v939_aprobado_0712 + notify-order v5). Todo el bloque de abajo ya está aplicado.
 -- (era PENDIENTE demo v9.31 + v9.32 + v9.33 + v9.37)
 -- ===== v9.37: tarjeta «Turno confirmado» en el link del turno (bk_my devuelve los datos de la tarjeta) =====
