@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DEMO 4 · Luciana Moyano Studio</title>
+<title>Luciana Moyano Academy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--b:#b13cf0;--g:#e3a3ff;--c:#1a0d29;--l:rgba(255,255,255,.12);--m:#cdb9ea;--ok:#10b981}
@@ -573,7 +573,7 @@ function pVentas4(){return'<div class="card"><h2>Gift cards y cupones</h2><p cla
  '<div class="card"><h2>Garantía</h2>'+fld("pay","garantia","Texto que ve la alumna en la pre-sala",1)+'<div class="ban">Dejalo vacío para ocultarla.</div></div>'+
  '<div class="card"><h2>Opiniones de alumnas</h2>'+D.testi.map(function(t,i){return'<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--l)"><img class="thumb" src="'+esc(im(t.s))+'" alt=""><div style="flex:1"><input data-tn="'+i+'" value="'+esc(t.name)+'"><textarea data-tx="'+i+'" style="min-height:60px;margin-top:6px">'+esc(t.txt)+'</textarea></div><button class="btn s no" data-td="'+i+'">✕</button></div>'}).join("")+'<label class="btn w g" style="cursor:pointer;margin-top:10px">📷 Agregar opinión con foto<input type="file" accept="image/*" id="tup" hidden></label></div>'}
 function pAjustes(){var P=D.pay;return'<div class="card"><h2>Datos para cobrar</h2><p class="m" style="font-size:13px">Es lo que ve el alumno al reservar.</p>'+fld("pay","alias","Alias")+fld("pay","cbu","CBU / CVU")+fld("pay","titular","Titular")+fld("pay","banco","Banco")+'<label class="l"><input type="checkbox" data-o="pay" data-f="mp" '+(P.mp?"checked":"")+'> Ofrecer Mercado Pago</label></div><div class="card"><h2>Reserva y acceso</h2>'+fld("pay","senia","Seña para reservar (% del total)",0,"number")+fld("pay","meses","Duración del acceso online (meses)",0,"number")+'<div class="ban">Los cambios se guardan solos.</div></div>'}
-function pCursos(){
+function pCursos_o(){
  if(editId){var c=course(editId),F=function(k,l,ta){return'<label class="l">'+l+'</label>'+(ta?'<textarea data-c="'+k+'">'+esc(c[k]||"")+'</textarea>':'<input data-c="'+k+'" value="'+esc(c[k]==null?"":c[k])+'">')};
   return'<button class="btn s o" id="bk">← Volver</button><div class="card" style="margin-top:10px"><h2>Editar curso</h2><label class="l"><input type="checkbox" data-c="act" '+(c.act?"checked":"")+'> Mostrar este curso en el sitio</label><label class="l">Tipo</label><select data-c="tipo"><option value="online"'+(c.tipo==="online"?" selected":"")+'>💻 Online (con campus)</option><option value="presencial"'+(c.tipo==="presencial"?" selected":"")+'>📍 Presencial</option><option value="pack"'+(c.tipo==="pack"?" selected":"")+'>🎁 Pack</option></select>'+F("t","Título")+F("sub","Subtítulo")+F("price","Precio ($)")+F("oldp","Precio anterior tachado ($, 0 = ocultar)")+F("vid","Video de presentación (ID de YouTube)")+F("sample","Clase de muestra gratis (ID de YouTube, vacío = sin muestra)")+(c.tipo==="pack"?F("packOf","Cursos incluidos (IDs separados por coma)"):"")+F("cupos","Cupos (0 = sin límite)")+F("desc","Descripción",1)+F("learn","Lo que vas a aprender",1)+F("mods","Temario: «Título|detalle»",1)+F("who","¿Para quién es?",1)+F("dates","Fechas, horarios y lugar (una línea cada uno)",1)+F("faqs","Preguntas del curso: «Pregunta|Respuesta»",1)+'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn g" id="pv">Ver pre-sala</button><button class="btn s no" id="dc">Eliminar curso</button></div></div>'}
  return D.courses.map(function(c){return'<div class="pr7"><img src="'+esc(im(c.img))+'" alt=""><div style="min-width:0"><b>'+esc(c.t)+'</b><div class="m">'+tipoTag(c)+' · '+money(c.price)+' · '+(c.act?"Visible":"Oculto")+'</div></div><button class="btn s o" data-e="'+c.id+'" aria-label="Editar">✏️</button></div>'}).join("")+'<button class="btn w o" id="nc">+ Nuevo curso</button>'}
@@ -810,7 +810,7 @@ function chooser(){var o=modal('<h2>¿A dónde querés entrar?</h2><p class="m">
 function tiendaPanel(){if(!D.auth||D.auth.role==="academia"){nav("#/ingresar");return}var pend=D.notifs.filter(function(n){return!n.read}).length;
  app.innerHTML='<div class="pbar sp"><div class="w"><img src="'+LOGO+'" alt=""><div style="flex:1"><b style="font-size:14px">Panel de la tienda</b><div class="m" style="font-size:11px">Productos · Turnos · Pedidos</div></div>'+(D.auth.role==="both"?'<button class="btn s g" id="sw">🎓 Academia</button>':"")+'<button class="btn s o" id="so">Salir</button></div></div><div class="w" style="padding-top:14px"><div class="kpi"><div class="card"><b>12</b><span>Pedidos de hoy</span></div><div class="card"><b>$385.000</b><span>Ventas del mes</span></div><div class="card"><b>5</b><span>Turnos de la semana</span></div></div><div class="card"><h3>Pedidos recientes</h3><p class="m" style="font-size:13px">Acá va el panel real de la tienda que Luciana ya usa (productos, turnos, gift cards y descuentos). No se toca.</p></div><div class="ban">La alerta de un pago de la academia aparece SOLO en el panel de la academia'+(pend?" ("+pend+" sin leer)":"")+'.</div></div>';
  var sw=$("#sw");if(sw)sw.onclick=function(){nav("#/panel")};$("#so").onclick=function(){logoutAll();nav("#/")}}
-function render_o(){ensureD();var h=location.hash||"#/";
+function render_o(){ensureD();var h=location.hash||"#/";if(h==="#/"||h===""||h==="#/tienda"){nav("#/academia");return}
  if(h==="#/campus"&&!D.me)D.next="";
  if(h==="#/panel"&&!(D.auth&&(D.auth.role==="academia"||D.auth.role==="both"))){nav("#/ingresar");return}
  document.body.classList.toggle("gold",!isStore(h));theme();
@@ -825,7 +825,7 @@ function render_o(){ensureD();var h=location.hash||"#/";
  else if(h==="#/panel"){panel();var sw=$("#sw7");if(sw)sw.onclick=function(){nav("#/tienda-panel")};var so=$("#so7");if(so)so.onclick=function(){logoutAll();nav("#/")}}
  else if(h==="#/ingresar")ingresar();
  else if(h==="#/tienda-panel")tiendaPanel();
- else tienda();
+ else nav("#/academia");
  if(h!=="#/academia")window.scrollTo(0,0)}
 
 
@@ -934,7 +934,7 @@ var CL={sb:null,ses:null,owner:false,ready:false,link:{studio:true,campus:true},
 try{CL.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"sb-ydwbqbrdejtghydpczas-auth-token"}})}catch(e){}
 var LOCALKEYS=["students","auth","me","next","done","sel","notifs","exam","examRes"];
 function realSeed(){var b=seed();b.students=[];b.notifs=[];b.certs=[];b.refUses=[];b.ord=0;b.codes=[];(b.lives||[]).forEach(function(l){l.res=[]});return b}
-function pubState(){var o={};Object.keys(D).forEach(function(k){if(LOCALKEYS.indexOf(k)<0&&k!=="certs"&&k!=="refUses")o[k]=D[k]});return o}
+function pubState(){var o={};Object.keys(D).forEach(function(k){if(LOCALKEYS.indexOf(k)<0&&k!=="certs"&&k!=="refUses")o[k]=D[k]});o.courses=(D.courses||[]).filter(function(c){return!c.src});return o}
 function sOut(s){var c=JSON.parse(JSON.stringify(s));delete c.pass;delete c.rid;return c}
 function mapRow(r){var s=Object.assign({},(r.data&&r.data.s)||{});s.rid=r.id;s.name=s.name||r.name;s.email=s.email||r.email;s.wa=s.wa||r.wa;s.cid=s.cid||r.course_id;s.id=s.id||("r"+r.id);if(r.data&&r.data.proof&&!s.comp)s.comp=r.data.proof;s.pass=s.pass||"";return s}
 function cloudErr(e){try{console.warn("cloud",e)}catch(x){}}
@@ -944,7 +944,7 @@ function save(){saveLocal();clearTimeout(_pt);_pt=setTimeout(cloudPush,700)}
 async function cloudPush(){if(!CL.sb||!CL.ready)return;try{
  if(CL.owner){var st=JSON.stringify(pubState());
   if(st!==CL.hs){var r=await CL.sb.from("academia_cfg").upsert({key:"state",val:JSON.parse(st),updated_at:new Date().toISOString()});if(!r.error)CL.hs=st;else cloudErr(r.error);
-   var cs=(D.courses||[]).map(function(c,i){return{id:c.id,sort:i,active:c.act!==false,data:{title:c.t,price:c.price,senaPct:(D.pay&&D.pay.senia)||30,tipo:c.tipo},updated_at:new Date().toISOString()}});
+   var cs=(D.courses||[]).filter(function(c){return!c.src}).map(function(c,i){return{id:c.id,sort:i,active:c.act!==false,data:{title:c.t,price:c.price,senaPct:(D.pay&&D.pay.senia)||30,tipo:c.tipo},updated_at:new Date().toISOString()}});
    if(cs.length){var r2=await CL.sb.from("academia_courses").upsert(cs);if(r2.error)cloudErr(r2.error)}}
   var ce=JSON.stringify(D.certs||[]);if(CL.certH!==ce){CL.certH=ce}
   for(var i=0;i<D.students.length;i++){var s=D.students[i],h=JSON.stringify(sOut(s));if(CL.sh[s.id]===h)continue;
@@ -968,6 +968,7 @@ async function cloudLoad(){var t0=Date.now();try{
  CL.owner=!!rs[1].data;
  if(CL.ses){await cloudSession()}
 }catch(e){cloudErr(e)}
+ try{await studioSync()}catch(e){cloudErr(e)}
  if(!D.students)D.students=[];CL.ready=true;ensureD();CL.paused=CL.link.campus===false&&!CL.owner;saveLocal();document.documentElement.classList.add("rdy");render()}
 async function cloudSession(){
  if(CL.owner){D.auth={role:"both",email:CL.ses.user.email};D.me="";await cloudStudents(true)}
@@ -1021,5 +1022,30 @@ var genPass_n=null;function genPass(){return genPass_n||genPass_o()}
 (function(){var st=document.createElement("style");st.textContent="html:not(.rdy) #app{visibility:hidden}";document.head.appendChild(st);setTimeout(function(){document.documentElement.classList.add("rdy")},3500);
  if(CL.sb)cloudLoad();else{CL.ready=true;document.documentElement.classList.add("rdy");render()}
  if(CL.sb)CL.sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){var o=modal('<h2>Nueva clave</h2><label class="l">Mínimo 8 caracteres</label><input id="np" type="password" autocomplete="new-password"><button class="btn w sb" style="margin-top:12px" id="ns">Guardar</button>');$("#ns",o).onclick=async function(){var p=$("#np",o).value;if(p.length<8){toast("Mínimo 8 caracteres");return}var r=await CL.sb.auth.updateUser({password:p});if(!r.error){o.remove();toast("Clave actualizada")}else toast("No se pudo guardar")}}})})();
+
+/* ===== Sincronización con el Studio (fuente única: panel del Studio > Academia) ===== */
+function stLines(a){return a.filter(function(x){return String(x||"").trim()}).join("\n")}
+function stDate(f){if(!f)return"";try{var d=new Date(f+"T12:00:00");var t=d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)}catch(e){return String(f)}}
+function stMap(c,dir){var tem=String(c.tem||"").split("\n").map(function(x){return x.replace(/^\s*[•\-\*]\s*/,"").trim()}).filter(Boolean).join("\n");
+ var det=[stDate(c.fecha),c.hor,c.dur].filter(Boolean);
+ return{id:"st-"+c.id,src:"studio",tipo:c.m==="online"?"online":"presencial",act:true,img:c.img||"k:aca",t:c.t,sub:det.slice(1).join(" · ")||det.join(" · "),price:+c.pr||0,oldp:0,vid:"",sample:"",
+  desc:(c.desc||"")+(c.inc?"\n\nIncluye: "+c.inc:""),learn:tem,mods:"",who:c.req||"",
+  dates:stLines([stDate(c.fecha),c.hor,c.dur,c.m==="online"?"":dir,+c.cup>0?"Cupo: "+c.cup+" alumnas":""]),cupos:+c.cup||0,cuotas:1,sen:+c.dep||0,faqs:"",soon:c.s==="proximamente",agot:c.s==="agotado"}}
+async function studioSync(){var r=await CL.sb.from("settings").select("biz").eq("id",1).maybeSingle();var b=r.data&&r.data.biz;if(!b)return;
+ var a=b.aca||{},items=Array.isArray(a.items)?a.items:[],on=a.on!==false;
+ var ok=on?items.filter(function(c){return c&&String(c.t||"").trim()&&c.s!=="proximamente"&&+c.pr>0&&String(c.fecha||c.hor||"").trim()}):[];
+ var map=ok.map(function(c){return stMap(c,b.dir||"")});
+ var keep=D.courses.filter(function(c){return!c.src});
+ if(map.length){keep=keep.filter(function(c){return c.id!=="c3"});var p=map.filter(function(c){return c.tipo==="presencial"})[0];
+  keep.forEach(function(c){if(c.tipo==="pack"&&p)c.packOf=String(c.packOf||"").replace(/\bc3\b/,p.id)})}
+ D.courses=map.concat(keep);CL.studioN=map.length}
+/* seña por curso (la define el Studio) */
+function curCourseId(){var h=location.hash||"",p=h.split("/");if(p[1]==="curso"||p[1]==="pago")return p[2];if(p[1]==="pagar"||p[1]==="saldo"){var s=D.students.filter(function(x){return x.id===p[2]})[0];return s&&s.cid}return""}
+function senia(t){var c=course(curCourseId()),pc=c&&c.sen>0?c.sen:D.pay.senia;return Math.round(t*pc/100)}
+/* cursos del Studio: solo lectura en el panel de la academia */
+function pCursos(){var h=pCursos_o();if(editId){var c=course(editId);if(c&&c.src){return'<div class="ban" style="margin-bottom:10px">🔗 Este curso se edita desde el <b>panel del Studio → Academia</b>. Acá se ve igual, sincronizado.<br><a class="btn s g" style="margin-top8px;display:inline-block;margin-top:8px" href="/#admin">Abrir panel del Studio</a></div><div style="pointer-events:none;opacity:.55">'+h+'</div>'}}else{h=h.replace(/(data-ed="[^"]*")/g,"$1")}return h}
+/* ir directo a los cursos si viene del Studio */
+(function(){var st=document.createElement("style");st.textContent=".dock{display:none!important}";document.head.appendChild(st);document.title="Luciana Moyano Academy";
+ window.addEventListener("load",function(){setTimeout(function(){try{if(/[?&]go=cursos/.test(location.search)){history.replaceState(null,"",location.pathname+location.hash);var e=document.getElementById("cursos")||document.getElementById("acaS");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}}catch(x){}},1600)})})();
 
 </script></body></html>
