@@ -1,3 +1,72 @@
+-- PENDIENTE (demo v9.31) — aplicar al aprobar:
+-- ===== v9.31: anticipación por servicio + aviso de gift card al enviar el comprobante =====
+create or replace function public.bk_leadp(p uuid) returns numeric language sql stable security definer set search_path to 'public' as $f$
+  select case when (public.bk_cfg()->'leadp'->>(p::text)) ~ '^\d+(\.\d+)?$' then (public.bk_cfg()->'leadp'->>(p::text))::numeric end $f$;
+revoke all on function public.bk_leadp(uuid) from public, anon, authenticated;
+drop function if exists public.bk_slot_ok(timestamptz,timestamptz,text);
+create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default '', p_lead numeric default null)
+ returns boolean language plpgsql stable security definer set search_path to 'public' as $function$
+declare c jsonb := public.bk_cfg(); l timestamp := p_start at time zone 'America/Argentina/Buenos_Aires';
+  le timestamp := p_end at time zone 'America/Argentina/Buenos_Aires'; d jsonb; days jsonb; px jsonb;
+  st int := greatest(5,coalesce(nullif(c->>'step','')::int,30)); fr time; t2 time; mins int;
+begin
+  if p_start < now() + make_interval(mins => (coalesce(p_lead, nullif(c->>'lead','')::numeric, 2)*60)::int) then return false; end if;
+  if p_start > now() + make_interval(days => coalesce(nullif(c->>'ahead','')::int,30)+1) then return false; end if;
+  if le::date <> l::date then return false; end if;
+  if c->'off' ? to_char(l::date,'YYYY-MM-DD') then return false; end if;
+  days := c->'days';
+  px := c->'pro'->coalesce(p_pro,'');
+  if coalesce(p_pro,'') not in ('','*') and px is not null and coalesce(px->>'own','false')='true' and px->'days' is not null then days := px->'days'; end if;
+  d := days->(extract(dow from l)::int::text);
+  if d is null or coalesce(d->>'on','false')<>'true' then return false; end if;
+  fr := (d->>'from')::time; t2 := (d->>'to')::time;
+  if l::time < fr or le::time > t2 then return false; end if;
+  mins := (extract(epoch from (l::time - fr))/60)::int;
+  if mins % st <> 0 then return false; end if;
+  return true;
+end $function$;
+revoke all on function public.bk_slot_ok(timestamptz,timestamptz,text,numeric) from public, anon, authenticated;
+do $t$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.place_booking'::regproc);
+  n := replace(d, 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro))', 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro),public.bk_leadp(pr.id))');
+  if n = d then raise exception 'NO_ENCONTRADO place_booking'; end if; execute n;
+  d := pg_get_functiondef('public.bk_move_my'::regproc);
+  n := replace(d, 'public.bk_slot_ok(p_start,e,b.pro)', 'public.bk_slot_ok(p_start,e,b.pro,public.bk_leadp(b.product_id))');
+  if n = d then raise exception 'NO_ENCONTRADO bk_move_my'; end if; execute n;
+end $t$;
+-- gift cards: el aviso a la dueña sale cuando la clienta toca «Enviar comprobante por WhatsApp»
+alter table public.gift_cards add column if not exists wa_at timestamptz;
+update public.gift_cards set wa_at=created_at where wa_at is null;
+create or replace function public.gc_wa(p_code text) returns boolean language plpgsql security definer set search_path to 'public' as $f$
+begin
+  update public.gift_cards set wa_at=now() where code=upper(trim(coalesce(p_code,''))) and wa_at is null and status='pendiente' and created_at > now()-interval '2 days';
+  return found;
+end $f$;
+grant execute on function public.gc_wa(text) to anon, authenticated;
+create or replace function public.trg_push_gift() returns trigger language plpgsql security definer set search_path to 'public', 'extensions' as $f$
+declare c record;
+begin
+  if old.wa_at is null and new.wa_at is not null and new.status='pendiente' then
+    select * into c from public.push_cfg where id=1;
+    if found then
+      perform net.http_post(url:=c.url, headers:=jsonb_build_object('Content-Type','application/json','x-push-secret',c.secret),
+        body:=jsonb_build_object('kind','gift','de',new.de,'para',new.para,'total',coalesce(new.charge,new.amount)));
+    end if;
+  end if;
+  return new;
+exception when others then return new;
+end $f$;
+revoke all on function public.trg_push_gift() from public, anon, authenticated;
+drop trigger if exists push_new_gift on public.gift_cards;
+drop trigger if exists push_gift_wa on public.gift_cards;
+create trigger push_gift_wa after update of wa_at on public.gift_cards for each row execute function public.trg_push_gift();
+-- (las gift cards que la dueña crea en el panel nacen activas y no avisan, igual que antes)
+-- turnos guardados cuando su servicio todavía no tenía profesional: pasan a la profesional actual del servicio (si no, ocupan la agenda de todas)
+update public.bookings b set pro=public.bk_pk(p.pro) from public.products p where b.product_id=p.id and coalesce(b.pro,'')='' and btrim(coalesce(p.pro,''))<>'' and b.status in ('pendiente','reservado','bloqueado') and b.ends_at>now();
+-- FIN PENDIENTE v9.31
+
 -- APLICADO EN LA REAL el 2026-12-06 13:40 (migración studio_v929_aviso_al_enviar_comprobante):
 -- place_booking ya NO marca orders.wa_sent_at al reservar. El aviso push a la dueña (trigger push_on_order_sent) sale recién
 -- cuando la clienta toca «Enviar comprobante por WhatsApp» (confirm_order_wa). Se aplicó quitando de place_booking la línea
