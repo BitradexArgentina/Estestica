@@ -1792,6 +1792,12 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+/* v54 */
+.nxi img.soci{width:22px!important;height:22px!important;align-self:center;justify-self:center}
+.gcam{gap:6px!important;margin:6px 0!important}.gcam button{min-height:36px!important}
+.gcot{margin-top:2px}.gcot.on input{border-color:#c13cff!important;box-shadow:0 0 0 1px #c13cff inset!important}
+.gcsh{margin:10px 0 4px}.gcsh .tcig2{margin-top:8px}
+
 /* v53: misma identidad en la web pública (solo estilo) */
 body:not(.adm) .pcd,body:not(.adm) .prbn,body:not(.adm) .gcsw,body:not(.adm) .acx,body:not(.adm) .stc,body:not(.adm) .stct,body:not(.adm) .pdx,body:not(.adm) .bkc,body:not(.adm) .rc,body:not(.adm) .it,body:not(.adm) .ttc,body:not(.adm) .tcig2,body:not(.adm) .ckc{background:linear-gradient(165deg,rgba(30,9,44,.62),rgba(7,2,11,.94))!important;border-color:rgba(186,85,255,.5)!important;box-shadow:0 0 14px rgba(170,60,255,.2),inset 0 0 16px rgba(170,60,255,.05)!important}
 body:not(.adm) .sh{border:1px solid rgba(186,85,255,.45)!important;box-shadow:0 0 30px rgba(170,60,255,.22)!important}
@@ -4010,7 +4016,7 @@ const f=(k,ph,ty,mx)=>`<label class="fld"><input ${ty?`type="${ty}"`:''} ${mx?`m
 const A=gcAmt(),CU=gcCursos();
 ov(`<div class="sh ck gcbuy"><h1 class="ckh">🎁 Regalá una gift card</h1><p class="cks">Completá los datos y mirá cómo queda.</p><div id="gcpv" class="gcpv"></div>
 <section class="ckc"><div class="ckt">1 · ¿Qué querés regalar?</div><div class="gcsg">${(m.length||c.libre)?`<button class="${GCB.k==='monto'?'on':''}" onclick="GCB.k='monto';gcBuyR()">💰 Un monto</button>`:''}${c.svc&&(S.length||CU.length)?`<button class="${GCB.k==='servicio'?'on':''}" onclick="GCB.k='servicio';gcBuyR()">💅 ${CU.length?'Servicio o curso':'Un servicio'}</button>`:''}</div>
-${GCB.k==='monto'?`<div class="gcam">${m.map(x=>`<button class="${GCB.a===x?'on':''}" onclick="GCB.a=${x};gcBuyR()">${$$(x)}</button>`).join('')}${c.libre?`<button class="${GCB.a==='otro'?'on':''}" onclick="GCB.a='otro';gcBuyR()">Otro monto</button>`:''}</div>${GCB.a==='otro'?`<label class="fld"><span class="gcps">$</span><input type="number" inputmode="numeric" placeholder="Mínimo ${$$(+c.min||0)}" value="${esc(GCB.otro)}" oninput="GCB.otro=this.value;gcPrev();const t=$('#gctb');t&&(t.textContent=$$(gcAmt()+(GCB.f==='fisica'?gcFisC():0)))"></label>`:''}`
+${GCB.k==='monto'?`<div class="gcam">${m.map(x=>`<button class="${GCB.a===x?'on':''}" onclick="GCB.a=${x};gcBuyR()">${$$(x)}</button>`).join('')}</div>${c.libre?`<label class="fld gcot${GCB.a==='otro'?' on':''}"><span class="gcps">$</span><input type="number" inputmode="numeric" placeholder="Otro monto · mínimo ${$$(+c.min||0)}" value="${GCB.a==='otro'?esc(GCB.otro):''}" oninput="GCB.otro=this.value;if(this.value){GCB.a='otro';document.querySelectorAll('.gcam button').forEach(b=>b.classList.remove('on'));this.parentNode.classList.add('on')}gcPrev();const t=$('#gctb');t&&(t.textContent=$$(gcAmt()+(GCB.f==='fisica'?gcFisC():0)))"></label>`:''}`
 :`${S.length?`<p class="gcgh">💅 Servicios</p><div class="pmw">${S.map(p=>pill(GCB.p===p.id,`GCB.p='${p.id}'`,esc(p.name),$$(p.price))).join('')}</div>`:''}${CU.length?`<p class="gcgh">🎓 Cursos de la Academia</p><div class="pmw">${CU.map(c=>pill(GCB.p==='aca:'+c.id,`GCB.p='aca:${c.id}'`,esc(c.t),$$(+c.pr)+' · '+(c.m==='online'?'Online':'Presencial'))).join('')}</div>`:''}`}</section>
 ${c.fis?`<section class="ckc"><div class="ckt">2 · ¿Cómo la querés?</div><div class="pmw">${pill(GCB.f==='digital',"GCB.f='digital'",'📲 Digital','Te llega un link para mandarla por WhatsApp.')}${pill(GCB.f==='fisica',"GCB.f='fisica'",'🎀 Impresa'+(gcFisC()?' · +'+$$(gcFisC()):''),esc(c.fistxt||'')+(gcFisC()?' La tarjeta impresa tiene un costo de '+$$(gcFisC())+'; el regalo sigue valiendo lo mismo.':''))}</div></section>`:''}
 <section class="ckc"><div class="ckt">${c.fis?3:2} · Dedicatoria</div><div class="g2">${f('para','Para (quien la recibe) *','',GCMAX.para)}${f('de','De (quien la regala) *','',GCMAX.de)}</div><label class="fld gcta"><textarea rows="2" maxlength="${GCMAX.msg}" placeholder="Dedicatoria (opcional, aparece en la tarjeta)" oninput="GCB.msg=this.value;gcPrev();$('#gcmc').textContent=this.value.length+'/${GCMAX.msg}'">${esc(GCB.msg||'')}</textarea><small id="gcmc">${(GCB.msg||'').length}/${GCMAX.msg}</small></label>${f('tel','Tu WhatsApp * (para mandarte la gift card)','tel',30)}</section>
@@ -5370,6 +5376,27 @@ function tgCard(){const c=tgCfg(),net=c.tagnet||'ig',md=c.tagmode||'share';retur
  <label class="lbl" style="margin-top:12px">Al tocar el botón principal</label><select id="tg_md"><option value="share"${md==='share'?' selected':''}>Compartir su tarjeta en la historia y copiar tu usuario (recomendado)</option><option value="open"${md==='open'?' selected':''}>Abrir tu perfil en la red elegida</option></select>
  <button class="btn s" style="margin-top:12px" onclick="tgSave()">Guardar redes</button></div>`}
 function tgSave(){const n={};TGN.forEach(([k])=>{n[k]=String(($('#tg_'+k)||{}).value||'').trim()});n.tagnet=($('#tg_net')||{}).value||'ig';n.tagmode=($('#tg_md')||{}).value||'share';db.biz.tagn=n;saveSettings();try{o4Save()}catch(e){}toast('Redes guardadas ✓')}
+
+/* --- v54: gift card para compartir en historias + redes (quien la recibe) --- */
+async function gcStory(g){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const card=await gcCanvas(g);
+ const bg=new Image();bg.src=TCST;try{await Promise.race([bg.decode(),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+ if(bg.naturalWidth)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#12031c';x.fillRect(0,0,W,H)}
+ const sx=W/938,sy=H/1677,cw=890*sx,ch=cw*card.height/card.width,cx=(W-cw)/2,cy=Math.min(743*sy-ch/2+10,1215-ch),r=28;
+ x.save();x.shadowColor='rgba(220,90,255,.6)';x.shadowBlur=50;x.beginPath();x.moveTo(cx+r,cy);x.arcTo(cx+cw,cy,cx+cw,cy+ch,r);x.arcTo(cx+cw,cy+ch,cx,cy+ch,r);x.arcTo(cx,cy+ch,cx,cy,r);x.arcTo(cx,cy,cx+cw,cy,r);x.closePath();x.fillStyle='#0a0310';x.fill();x.shadowBlur=0;x.clip();x.drawImage(card,cx,cy,cw,ch);x.restore();
+ const t=tgCfg(),ig=String(t.ig||'').trim(),h=ig?'@'+ig.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?#].*$/,'').replace(/^@/,''):(db.biz.name||'Luciana Moyano Studio');
+ let z=46;x.font=`600 ${z}px Poppins`;while(x.measureText(h).width>520&&z>24){z--;x.font=`600 ${z}px Poppins`}
+ x.textAlign='left';x.fillStyle='#fff';x.shadowColor='rgba(255,190,255,.7)';x.shadowBlur=12;x.fillText(h,305*sx,1128*sy+z*.36);x.shadowBlur=0;return c}
+async function gcPrepS(){try{const g=window._gcV;if(!g)return;const c=await gcStory(g);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));window._gcFile=new File([bl],'Mi gift card.jpg',{type:'image/jpeg'})}catch(e){}}
+async function gcShareS(){const t=tgTag();const cp=tcCopy(true);let f=window._gcFile;if(!f){toast('Preparando tu imagen…');await gcPrepS();f=window._gcFile}
+ const ok=await cp;const msg=t?(ok?'Copiamos '+t.h+'. En la historia tocá «Aa» o el sticker de mención y pegalo 💜':'Etiquetanos como '+t.h+' 💜'):'¡Gracias por compartir! 💜';
+ try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){tcHint(msg);await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ await gcSaveS();tcHint(msg)}
+async function gcSaveS(){if(!window._gcFile)await gcPrepS();const f=window._gcFile;if(!f)return;const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gift card descargada ✓')}
+function gcBtns(){const c=tgCfg(),t=tgTag(),open=c.tagmode==='open'&&t,L=TGN.map(([k,n])=>[k,n,tgUrl(k,c[k])]).filter(x=>x[2]);
+ return`<div class="gcsh"><button class="cbtn gcdl tcdl" style="width:100%" onclick="${open?`window.open('${esc(t.u)}','_blank')`:'gcShareS()'}">${open?(t.k==='ig'?IGI(20):t.k==='fb'?FBI(20):TKI(20))+' Etiquetanos en '+(TGN.find(x=>x[0]===t.k)||['',''])[1]:'📲 Compartir en mi historia'}</button>
+ <div class="tcl"><button onclick="gcSaveS()">Descargar</button><i>·</i><button onclick="gcPng(window._gcV)">Horizontal</button></div>
+ <div class="tcig2">${t?`<div class="tcgt">💜 Etiquetanos y participá por beneficios ✨</div><button class="tccp" onclick="tcCopy()"><b>${esc(t.h)}</b><span>Copiar</span></button>`:''}${L.length?`<div class="tcfw"><small>Seguinos</small>${L.map(([k,n,u])=>`<a class="tcfi tg-${k}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${k==='ig'?IGI(18):k==='fb'?FBI(18):TKI(18)}</a>`).join('')}</div>`:''}</div></div>`}
+{const _g=gcShow;gcShow=async function(){const r=await _g.apply(this,arguments);try{const g=window._gcV,sh=document.querySelector('#ov .gcshow');if(g&&sh&&gcSt(g)==='activa'&&!sh.querySelector('.gcsh')){const old=sh.querySelector('.gcdl');if(old)old.outerHTML=gcBtns();else{const cd=sh.querySelector('.gcc,.gcw,.gccard')||sh.querySelector('.ckh');cd&&cd.insertAdjacentHTML('afterend',gcBtns())}window._gcFile=null;setTimeout(gcPrepS,400)}}catch(e){console.error(e)}return r}}
 svMark();
 bootApp();
 </script></body></html>
