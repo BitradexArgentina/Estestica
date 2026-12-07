@@ -1792,6 +1792,13 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+/* v44: «Tu turno» sin espacios vacíos de más (mismas letras) */
+.tts .ttt{margin:4px 0 10px!important}.tts .tcw{margin:0 0 10px!important}.tts .tcw .tcdl{margin-top:8px!important}
+.tts .ttc{margin:0 0 10px!important;padding:12px 14px 10px!important}.tts .ttr{gap:12px}.tts .tti{width:44px;height:44px;border-radius:14px}.tts .ttd{margin:9px 0!important}
+.tts .ttfd{margin:0 0 10px!important;padding:10px 14px!important}.tts .ttfdots{margin:6px 0 4px!important}
+.tts .ttl{margin:0 6px 8px!important;gap:12px}.tts .ttbs{gap:8px!important}.tts .ttb{min-height:52px!important}
+.sh.tts{padding-bottom:110px!important}
+
 .tcw{margin:4px 0 14px}.tcim{border-radius:18px;overflow:hidden;background:#12021a;aspect-ratio:1448/1086;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;box-shadow:0 0 24px rgba(200,60,255,.35)}.tcim img{width:100%;height:100%;display:block}.tcw .tcdl{margin-top:10px;width:100%}
 
 /* v42: novedades compactas, turnero +15%, detalle de turnos ordenado */
@@ -4910,7 +4917,8 @@ async function tcDraw(b){const W=1448,H=1086,c=document.createElement('canvas');
 async function tcBlob(){const c=await tcDraw(window._bkMy||{});return await new Promise(r=>c.toBlob(r,'image/jpeg',.93))}
 async function tcSave(){const b=await tcBlob(),n='Turno confirmado.jpg',u=URL.createObjectURL(b);try{const f=new File([b],n,{type:'image/jpeg'});if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Tarjeta descargada ✓')}
 {const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&['reservado','asignado','completado'].includes(b.status)){const sh=document.querySelector('#ov .tts');if(sh&&!sh.querySelector('.tcw')){const h=sh.querySelector('.ttt');h&&h.insertAdjacentHTML('afterend','<div class="tcw"><div class="tcim"><span>Preparando tu tarjeta…</span></div><button class="ttb p tcdl" onclick="tcSave()">📥<span>Descargar mi tarjeta de turno</span></button></div>');const c=await tcDraw(b);const im=sh.querySelector('.tcim');if(im)im.innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="Turno confirmado">`}}}catch(e){console.error(e)}return r}}
-{const _f=bkFill;bkFill=function(k,b){let t=_f.apply(this,arguments);try{if(k==='conf'&&b&&b.mtok&&!/Tu tarjeta de turno/.test(t)){const add='\n\n🎟️ *Tu tarjeta de turno confirmado*\nTocá el link para verla y descargarla:\n👉 '+mtShort(b.mtok);const i=t.indexOf('\n\n🔁');t=i>=0?t.slice(0,i)+add+t.slice(i):t+add}}catch(e){}return t}}
+{const _f=bkFill;bkFill=function(k,b){let t=_f.apply(this,arguments);try{if(k==='conf'&&b&&b.mtok){const c=b.customer||{},nm=String(c.n||'').trim().split(/\s+/)[0]||'';
+ t='¡Hola '+nm+'! 💜 Tu turno quedó confirmado. ¡Te esperamos!\n\n🎟️ Tu tarjeta de turno confirmado:\n👉 '+mtShort(b.mtok)+(selfOn()?'\n\n🔁 ¿Necesitás cambiar o cancelar? Podés hacerlo desde el mismo enlace hasta el límite permitido.':'')+(b.pay_mode==='sena'&&+b.due>0?'\n\n⚠️ La seña no es reembolsable en caso de cancelación.':'')}}catch(e){}return t}}
 svMark();
 bootApp();
 </script></body></html>
