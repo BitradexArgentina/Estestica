@@ -1792,6 +1792,26 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+/* v42: novedades compactas, turnero +15%, detalle de turnos ordenado */
+.avi{display:grid!important;grid-template-columns:24px 1fr auto auto;grid-template-areas:"ic h v k" ". d d d" "w w w w";align-items:center;gap:3px 8px!important;padding:8px 10px!important;margin-top:6px!important}
+.avi:not(:has(.avwa)){grid-template-areas:"ic h v k" ". d d d"}
+.avi .avtx,.avi .avac{display:contents!important}
+.avi .avic{grid-area:ic;font-size:20px!important;width:24px!important;height:24px!important;line-height:24px;align-self:center}
+.avi .avtx b{grid-area:h;line-height:1.2;cursor:pointer}.avi .avtx small{grid-area:d;line-height:1.3;cursor:pointer}
+.avi .avver:not(.avwa){grid-area:v}.avi .avok{grid-area:k}.avi .avwa{grid-area:w;justify-self:end;margin-top:2px}
+.avi .avver,.avi .avok{height:30px!important;min-height:0!important;padding:0 12px!important;font-size:13px!important}
+.bkdc{width:53px!important;padding:3.5px 0!important;border-radius:14px!important}.bkdc small{font-size:11px!important}.bkdc b{font-size:18.5px!important}
+.bks{padding:8.5px 0!important}
+.bkfl .sbadd{border-color:rgba(245,158,11,.6)!important;background:rgba(245,158,11,.1)!important}
+@media(max-width:1099px){.bkfl{grid-auto-flow:row dense}.bkfl .sbadd{grid-column:2}}
+.bkit2>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px!important}
+.bktel{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#b9f5cf!important;text-decoration:none!important;font-size:13.5px;font-weight:600;letter-spacing:.02em}
+.bkdg{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:10px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.3}
+.bkdg .l{color:var(--mut);white-space:nowrap}.bkdg .l i{font-style:normal;display:inline-block;width:22px}
+.bkdg .v{font-weight:600;color:#fff;text-align:right;font-variant-numeric:tabular-nums}.bkdg .v.g{color:#4ade80}.bkdg .v.a{color:#fbbf24}
+.bkdg .f{grid-column:1/-1;color:#e9ddff}
+.bkdg .sep{grid-column:1/-1;height:1px;background:rgba(255,255,255,.08);margin:1px 0}
+
 @media(min-width:1100px){.scw{grid-template-columns:repeat(4,1fr)}.bkv{grid-template-columns:repeat(6,1fr)}}
 </style>
 <template id="spt"><div id="spl" aria-hidden="true"><div class="sp-bg"></div><div class="sp-beams"></div>
@@ -3020,7 +3040,7 @@ return`<div class="o3nt exlow"><div class="o3h"><b>⚠️ Stock bajo <span class
 function exSteps(){const s=[['🏪','Cargar los datos del negocio',!!(db.biz.name&&db.biz.wa),"admTab('Negocio')"],[SRV()?'💅':'🛍️',SRV()?'Cargar tu primer servicio':'Subir tu primer producto',db.products.length>0,"admTab('Productos','productos')"]];if(can('pagos'))s.push(['💳','Configurar los medios de pago',!!(db.bank&&(db.bank.cbu||db.bank.alias||db.bank.titular)),"admTab('Pagos')"]);
 if(window._role==='propietario'&&can('envios'))s.push(['🚚','Configurar los envíos',!!SH().cfg,"admTab('Envíos')"]);s.push(['🔔',SRV()?'Activar los avisos del panel':'Activar los avisos de pedidos',('Notification' in window)&&Notification.permission==='granted',"ntfAsk()"]);s.push(['📲','Instalar el panel en el celular',exStandalone(),"exInstall()"]);return s}
 function exGuide(){if(!can('guia')||!o3Dueno())return'';try{if(localStorage.getItem('rogi_guia_off'))return''}catch(e){}const s=exSteps(),d=s.filter(x=>x[2]).length;if(d===s.length)return'';
-return`<details class="o3nt exg" ${d<3?'open':''}><summary>🚀 Primeros pasos <span class="o3b">${d}/${s.length}</span></summary>${s.map(x=>`<div class="o3i ${x[2]?'':'new'}"><span>${x[2]?'✅':x[0]}</span><div style="flex:1">${x[1]}</div>${x[2]?'':`<button class="o3rd" onclick="${x[3]}">Hacer</button>`}</div>`).join('')}<button class="o3rd" style="margin-top:8px" onclick="try{localStorage.setItem('rogi_guia_off',1)}catch(e){};o3Refresh()">Ocultar esta guía</button></details>`}
+return`<details class="o3nt exg"><summary>🚀 Primeros pasos <span class="o3b">${d}/${s.length}</span></summary>${s.map(x=>`<div class="o3i ${x[2]?'':'new'}"><span>${x[2]?'✅':x[0]}</span><div style="flex:1">${x[1]}</div>${x[2]?'':`<button class="o3rd" onclick="${x[3]}">Hacer</button>`}</div>`).join('')}<button class="o3rd" style="margin-top:8px" onclick="try{localStorage.setItem('rogi_guia_off',1)}catch(e){};o3Refresh()">Ocultar esta guía</button></details>`}
 async function exInstall(){if(exStandalone())return toast('Ya está instalado ✅');if(_exI){_exI.prompt();try{await _exI.userChoice}catch(e){}_exI=null;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 ov(`<div class="sh o3m"><h2 style="margin-top:0">📲 Instalar el panel</h2>${ios?'<p>En iPhone: tocá el botón <b>Compartir</b> (el cuadrado con la flecha) y elegí <b>«Agregar a inicio»</b>. Abrí el panel desde ese ícono: así también te llegan los avisos de pedidos.</p>':'<p>En Android: tocá los tres puntitos <b>⋮</b> de Chrome y elegí <b>«Instalar app»</b> o <b>«Agregar a pantalla principal»</b>.</p>'}<button class="btn" style="width:100%" onclick="closeOv()">Entendido</button></div>`,'')}
 {const _i=o3Inner;o3Inner=function(){return _i()+exLow()+exGuide()}}
@@ -4583,7 +4603,7 @@ async function cobUndo(id){if(!confirm('¿Sacar la marca de abonado de este turn
  if(can('pagos'))s.push(['💳','Datos para cobrar las señas (alias, CBU o Mercado Pago)',!!(db.bank&&(db.bank.cbu||db.bank.alias||db.bank.titular)),"admTab('Pagos')"]);
  s.push(['💰','Seña para reservar (asegura que la clienta venga)',(+C.dep||0)>0,cfg],['🔔','Activar los avisos: turnos nuevos, cancelados y cambios',('Notification' in window)&&Notification.permission==='granted',"ntfAsk()"],['📲','Instalar el panel en el celular',exStandalone(),"exInstall()"],['🔁','Dejar que la clienta cambie o cancele su turno sola',!!S.on,cfg],['🧪','Hacer una reserva de prueba y confirmarla',ls('lm_paso_test'),"try{localStorage.setItem('lm_paso_test',1)}catch(e){};window.open(location.pathname+'#','_blank')"],['📍','Crear o actualizar tu Perfil de Google',ls('lm_paso_gbp'),"try{localStorage.setItem('lm_paso_gbp',1)}catch(e){};window.open('https://business.google.com/create','_blank')"]);return s};}
 exGuide=function(){if(!can('guia'))return'';try{if(localStorage.getItem('lm_guia_off'))return''}catch(e){}const s=exSteps(),d=s.filter(x=>x[2]).length;if(d===s.length)return'';
- return`<details class="o3nt exg" open><summary>🚀 Primeros pasos <span class="o3b">${d}/${s.length}</span></summary><p class="exgp">Completá estos pasos para que la página, los turnos, la app y los avisos funcionen perfecto.</p>${s.map(x=>`<div class="o3i ${x[2]?'':'new'}"><span>${x[2]?'✅':x[0]}</span><div style="flex:1">${x[1]}</div>${x[2]?'':`<button class="o3rd" onclick="${x[3]}">Hacer</button>`}</div>`).join('')}<button class="o3rd" style="margin-top:8px" onclick="if(confirm('¿Ocultar la guía? Podés volver a verla desde Inicio, con el botón «Ver primeros pasos».')){try{localStorage.setItem('lm_guia_off',1)}catch(e){};o3Refresh()}">Ocultar esta guía</button></details>`};
+ return`<details class="o3nt exg"><summary>🚀 Primeros pasos <span class="o3b">${d}/${s.length}</span></summary><p class="exgp">Completá estos pasos para que la página, los turnos, la app y los avisos funcionen perfecto.</p>${s.map(x=>`<div class="o3i ${x[2]?'':'new'}"><span>${x[2]?'✅':x[0]}</span><div style="flex:1">${x[1]}</div>${x[2]?'':`<button class="o3rd" onclick="${x[3]}">Hacer</button>`}</div>`).join('')}<button class="o3rd" style="margin-top:8px" onclick="if(confirm('¿Ocultar la guía? Podés volver a verla desde Inicio, con el botón «Ver primeros pasos».')){try{localStorage.setItem('lm_guia_off',1)}catch(e){};o3Refresh()}">Ocultar esta guía</button></details>`};
 
 /* --- 4) Música en la barra de abajo (el botón flotante ya no se usa) --- */
 mzMount=function(){const f=$('#mzf');if(f)f.remove();if(!mzOn()){const z=$('#mz');if(z&&!MZ.src)z.remove()}};
@@ -4652,7 +4672,7 @@ function exShow(){try{localStorage.removeItem('lm_guia_off');localStorage.remove
 {const _g=exGuide;exGuide=function(){if(!can('guia'))return'';let off=false,all=false;try{off=!!(localStorage.getItem('lm_guia_off')||localStorage.getItem('rogi_guia_off'));all=!!localStorage.getItem('lm_guia_all')}catch(e){}
  if(off)return'<button class="o3rd exgb" onclick="exShow()">🚀 Ver primeros pasos</button>';
  const h=_g();if(h)return h;const s=exSteps();
- return`<details class="o3nt exg"${all?' open':''}><summary>🚀 Primeros pasos <span class="o3b">✅ ${s.length}/${s.length}</span></summary><p class="exgp">¡Todo listo! Completaste todos los pasos.</p>${s.map(x=>`<div class="o3i"><span>✅</span><div style="flex:1">${x[1]}</div><button class="o3rd" onclick="${x[3]}">Ver</button></div>`).join('')}</details>`}}
+ return`<details class="o3nt exg"><summary>🚀 Primeros pasos <span class="o3b">✅ ${s.length}/${s.length}</span></summary><p class="exgp">¡Todo listo! Completaste todos los pasos.</p>${s.map(x=>`<div class="o3i"><span>✅</span><div style="flex:1">${x[1]}</div><button class="o3rd" onclick="${x[3]}">Ver</button></div>`).join('')}</details>`}}
 
 /* --- v35: turnos — el carrito se vacía apenas se reserva; el aviso a la dueña sale recién cuando la clienta toca «Enviar comprobante por WhatsApp» --- */
 {const KM='lm_mine',_p=bkPlace;bkPlace=async function(){const it=lines().filter(c=>c.s).map(c=>({id:c.id,s:c.s,k:c.k})),prev=(typeof CK3==='object'&&CK3)?CK3.no:null;const r=await _p.apply(this,arguments);
@@ -4910,7 +4930,7 @@ function sbSave(f){bkSave(c=>{c.sobre={...SB()};f(c.sobre)})}
  const k=h.indexOf('</div>');h=k>0?h.slice(0,k)+tag+h.slice(k):h+tag}catch(e){console.error(e)}return h}}
 function sbAns(ev,id,st){if(!confirm(st==='reservado'?'¿Aceptar este sobreturno? Se abre WhatsApp con el mensaje para la clienta.':'¿Rechazar este sobreturno? Se abre WhatsApp con el mensaje para la clienta.')){ev&&ev.preventDefault();return false}
  setTimeout(async()=>{const r=await sb.rpc('bk_set',{p_id:id,p_status:st});if(r.error)toast('No se pudo actualizar.');else toast(st==='reservado'?'Sobreturno aceptado ✓':'Sobreturno rechazado');try{await bkLoad();bkAg()}catch(e){}},0);return true}
-{const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(w&&sbOn()&&!w.querySelector('.sbadd')){const t=w.querySelector('.bktt');t&&t.insertAdjacentHTML('beforebegin','<button class="btn s o sbadd" onclick="sbAdd()">⚡ Cargar sobreturno</button>')}}catch(e){}return r}}
+{const _ag=bkAg;bkAg=function(){const r=_ag.apply(this,arguments);try{const w=$('#bkw');if(w&&sbOn()&&!w.querySelector('.sbadd')){const t=w.querySelector('.bkfl .blk');t&&t.insertAdjacentHTML('afterend','<button class="sbadd" onclick="sbAdd()">⚡ Cargar sobreturno</button>')}}catch(e){}return r}}
 function sbAdd(){const S=db.products.filter(p=>p.on!==false&&+p.price>0),k0=arKey(Date.now());
  ov(`<div class="sh sbw"><div class="cobhd"><button class="btn o s" onclick="closeOv()">← Volver</button></div><h2 class="ckh">⚡ Cargar sobreturno</h2><p class="lbl">Queda reservado y no ocupa la agenda de nadie.</p>
  <label class="lbl">Servicio<select id="sa_p">${S.map(p=>`<option value="${p.id}">${esc(p.name)}${p.pro?' · '+esc(p.pro):''}</option>`).join('')}</select></label><div class="bk3"><label class="lbl">Día<input type="date" id="sa_d" value="${k0}"></label><label class="lbl">Hora<input type="time" id="sa_h" value="10:00"></label></div>
@@ -4976,6 +4996,30 @@ stOpen=async function(k){STK=k||STK||arKey(Date.now());const P=stPros(),opts=[0,
  const c=await stDraw(STK),p=$('#stpv');if(p){p.innerHTML='';c.style.cssText='width:100%;height:auto;display:block;border-radius:14px';p.appendChild(c)}};
 /* botón de Inicio: chico y al final */
 {const _p=pvApply;pvApply=function(){_p.apply(this,arguments);try{const o=$('#stb');o&&o.remove();const k=pvKey(),tb=$('#tb');let s=$('#stb2');if(k!=='ini'||!BK()||!staffOn('historias')){s&&s.remove();return}if(!s&&tb){tb.insertAdjacentHTML('afterend','<button id="stb2" class="stb2" onclick="stOpen()">📸 Descargar agenda para historias</button>')}}catch(e){}}}
+
+/* --- v42: detalle de cada turno ordenado y fácil de leer --- */
+function bkDetRows(inner){const R=[];inner.split('<br>').forEach((ln,i)=>{ln=ln.trim();if(!ln)return;let m;
+ if(m=ln.match(/^✓ Resto cobrado\s*(\$[\d.]+)\s*·\s*(.+)$/)){R.push(['✅','Resto cobrado',m[1]+' · '+m[2],'g']);return}
+ if(i>0){R.push(['','',ln,'f']);return}
+ ln.split(' · ').forEach(g=>{g=g.trim();if(!g)return;
+  if(g.startsWith('👩 '))R.push(['👩','Profesional',g.slice(3).replace(/^👩\s*/,'')]);
+  else if(m=g.match(/^(?:Reserva )?#(\S+)$/))R.push(['🧾','N.º de reserva','#'+m[1]]);
+  else if(m=g.match(/^Seña (\$[\d.]+) de (\$[\d.]+)$/)){R.push(['💰','Total del servicio',m[2]]);R.push(['💵','Seña',m[1]])}
+  else if(m=g.match(/^Pago total (\$[\d.]+)$/))R.push(['💰','Pagó el total',m[1],'g']);
+  else if(m=g.match(/^(\$[\d.]+) en el studio$/))R.push(['🏠','Paga en el studio',m[1]]);
+  else if(/^sin seña$/i.test(g))R.push(['💵','Seña','Sin seña']);
+  else if(/^(Transferencia|Mercado ?Pago|Efectivo|Tarjeta|Débito|Crédito|Gift ?card)/i.test(g))R.push(['💳','Medio de pago',g]);
+  else R.push(['','',g,'f'])})});
+ const n=x=>+String(x).replace(/\D/g,''),T=R.find(r=>r[1]==='Total del servicio'),S=R.find(r=>r[1]==='Seña'&&r[2]!=='Sin seña');
+ if(T&&S&&!R.some(r=>r[1]==='Resto cobrado')){const f=n(T[2])-n(S[2]);if(f>0)R.push(['⏳','Resta cobrar','$'+f.toLocaleString('es-AR'),'a'])}
+ const o=['Profesional','Total del servicio','Pagó el total','Seña','Paga en el studio','Medio de pago','Resta cobrar','Resto cobrado','N.º de reserva'];
+ const k=r=>{const i=o.indexOf(r[1]);return i<0?50:i};R.sort((a,b)=>k(a)-k(b));return R}
+function bkDetHtml(R){let h='',pv=null;R.forEach(r=>{const grp=r[1]==='Profesional'?0:r[1]==='N.º de reserva'?2:r[3]==='f'?3:1;if(pv!==null&&grp!==pv)h+='<i class="sep"></i>';pv=grp;
+ h+=r[3]==='f'?`<span class="f">${r[2]}</span>`:`<span class="l"><i>${r[0]}</i>${r[1]}</span><span class="v${r[3]==='g'?' g':r[3]==='a'?' a':''}">${r[2]}</span>`});return`<div class="bkdg">${h}</div>`}
+{const _bi=bkItem;bkItem=function(b){let h=_bi.apply(this,arguments);try{
+ h=h.replace(/ · <a href="(https:\/\/wa\.me[^"]*)" target="_blank" rel="noopener">([^<]*)<\/a>/,'<a class="bktel" href="$1" target="_blank" rel="noopener">📱 $2</a>');
+ const m=h.match(/<small>((?:(?!<small>)[\s\S])*?)<\/small>(<\/div><span class="bkst[^"]*">[\s\S]*?<\/span><\/div>)/);
+ if(m&&m[1].trim()){const R=bkDetRows(m[1]);if(R.length)h=h.replace(m[0],m[2]+bkDetHtml(R))}}catch(e){console.error(e)}return h}}
 svMark();
 bootApp();
 </script></body></html>
