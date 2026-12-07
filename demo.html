@@ -1792,6 +1792,17 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+/* v49 */
+.tcl{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px 0 0}.tcl button{background:none;border:0;color:#e9c8ff;font:500 13px Poppins,sans-serif;text-decoration:underline;padding:4px 6px;cursor:pointer}.tcl i{color:#8f7aa0;font-style:normal}
+.tcig2{margin-top:8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(193,60,255,.14),rgba(236,72,153,.10));border:1px solid rgba(236,140,255,.3);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.tcgt{flex:1 1 100%;font-size:13px;color:#f6eaff}
+.tccp{flex:1 1 100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px;padding:0 6px 0 12px;border-radius:999px;border:1px dashed rgba(240,180,255,.7);background:rgba(0,0,0,.25);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer}
+.tccp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tccp span{flex:none;font-size:12px;padding:5px 10px;border-radius:999px;background:linear-gradient(90deg,#a63bff,#d44dff)}
+.tcfw{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px}.tcfw small{color:#cdb8dc;font-size:12px;margin-right:2px}
+.tcfi{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important}
+#tchint{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;z-index:99999;max-width:92vw;padding:12px 16px;border-radius:14px;background:#1d0f27;border:1px solid rgba(220,120,255,.6);color:#fff;font:500 14px Poppins,sans-serif;line-height:1.35;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:.3s;pointer-events:none}#tchint.on{opacity:1;transform:translate(-50%,0)}
+.tcig,.tch{display:none!important}
+
 .tch{display:block;margin:6px auto 0;background:none;border:0;color:#e9c8ff;font:500 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 8px}
 
 /* v46 */
@@ -5120,7 +5131,7 @@ async function tcDraw(b){const W=1448,H=1086,c=document.createElement('canvas');
  return c}
 async function tcBlob(){const c=await tcDraw(window._bkMy||{});return await new Promise(r=>c.toBlob(r,'image/jpeg',.93))}
 async function tcSave(){const b=await tcBlob(),n='Turno confirmado.jpg',u=URL.createObjectURL(b);try{const f=new File([b],n,{type:'image/jpeg'});if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Tarjeta descargada ✓')}
-{const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&['reservado','asignado','completado'].includes(b.status)){const sh=document.querySelector('#ov .tts');if(sh&&!sh.querySelector('.tcw')){const h=sh.querySelector('.ttt');h&&h.insertAdjacentHTML('afterend','<div class="tcw"><div class="tcim"><span>Preparando tu tarjeta…</span></div><button class="ttb p tcdl" onclick="tcSave(1)">📥<span>Descargar para historias</span></button><button class="tch" onclick="tcSave(0)">o descargala horizontal</button>'+tcIg()+'</div>');const c=await tcDraw(b);const im=sh.querySelector('.tcim');if(im)im.innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="Turno confirmado">`}}}catch(e){console.error(e)}return r}}
+{const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&['reservado','asignado','completado'].includes(b.status)){const sh=document.querySelector('#ov .tts');if(sh&&!sh.querySelector('.tcw')){const h=sh.querySelector('.ttt');h&&h.insertAdjacentHTML('afterend','<div class="tcw"><div class="tcim"><span>Preparando tu tarjeta…</span></div>'+tcBtns()+'</div>');const c=await tcDraw(b);const im=sh.querySelector('.tcim');if(im)im.innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="Turno confirmado">`}}}catch(e){console.error(e)}return r}}
 {const _f=bkFill;bkFill=function(k,b){let t=_f.apply(this,arguments);try{if(k==='conf'&&b&&b.mtok){const c=b.customer||{},nm=String(c.n||'').trim().split(/\s+/)[0]||'';
  t='¡Hola '+nm+'! 💜 Tu turno quedó confirmado. ¡Muchas gracias por elegir '+(db.biz.name||'Luciana Moyano Studio')+' y confiar en nuestro trabajo! ✨\n\n🎟️ Tu tarjeta con el turno confirmado:\n👉 '+mtShort(b.mtok)+(selfOn()?'\n\n🔁 Si necesitás modificar o cancelar tu turno, podés hacerlo desde este mismo enlace.':'')+'\n\n💜 ¡Nos encanta acompañarte y esperamos que disfrutes tu experiencia con nosotros!'}}catch(e){}return t}}
 
@@ -5273,6 +5284,42 @@ async function tcStory(b){const W=1080,H=1920,c=document.createElement('canvas')
 async function tcSave(v){const b0=window._bkMy||{};const c=v===0?await tcDraw(b0):await tcStory(b0);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),n=v===0?'Turno confirmado.jpg':'Turno confirmado historia.jpg',u=URL.createObjectURL(b);
  try{const f=new File([b],n,{type:'image/jpeg'});if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Tarjeta descargada ✓')}
+
+/* --- v48: fondo de historia con ondas, logo y marca de agua (la tarjeta no cambia) --- */
+const TCST='img/tc-story.webp';
+async function tcStory(b){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const card=await tcDraw(b);
+ const bg=new Image();bg.src=TCST;try{await Promise.race([bg.decode(),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+ if(bg.naturalWidth)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#12031c';x.fillRect(0,0,W,H)}
+ const sx=W/938,sy=H/1677,cx=24*sx,cw=890*sx,ch=cw*card.height/card.width,cy=743*sy-ch/2,r=26;
+ x.save();x.shadowColor='rgba(220,90,255,.55)';x.shadowBlur=46;x.beginPath();x.moveTo(cx+r,cy);x.arcTo(cx+cw,cy,cx+cw,cy+ch,r);x.arcTo(cx+cw,cy+ch,cx,cy+ch,r);x.arcTo(cx,cy+ch,cx,cy,r);x.arcTo(cx,cy,cx+cw,cy,r);x.closePath();x.fillStyle='#0a0310';x.fill();x.shadowBlur=0;x.clip();x.drawImage(card,cx,cy,cw,ch);x.restore();
+ const t=tgCfg(),ig=String(t.ig||'').trim(),h=ig?'@'+ig.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?#].*$/,'').replace(/^@/,''):(db.biz.name||'Luciana Moyano Studio');
+ let z=46;x.font=`600 ${z}px Poppins`;while(x.measureText(h).width>520&&z>24){z--;x.font=`600 ${z}px Poppins`}
+ x.textAlign='left';x.fillStyle='#fff';x.shadowColor='rgba(255,190,255,.7)';x.shadowBlur=12;x.fillText(h,305*sx,1128*sy+z*.36);x.shadowBlur=0;
+ return c}
+
+/* --- v49: etiquetar y seguir en redes, fácil y rápido --- */
+function tgUser(k,v){v=String(v||'').trim();if(!v)return'';v=v.replace(/^https?:\/\/(www\.|m\.)?(instagram|facebook|tiktok)\.com\//i,'').replace(/[/?#].*$/,'').replace(/^@/,'');return v}
+function tgTag(){const c=tgCfg(),order=[c.tagnet||'ig','ig','tk','fb'];for(const k of order){if(String(c[k]||'').trim())return{k,u:tgUrl(k,c[k]),h:(k==='fb'?'':'@')+tgUser(k,c[k])}}return null}
+function tcBtns(){const c=tgCfg(),t=tgTag(),open=c.tagmode==='open'&&t,L=TGN.map(([k,n])=>[k,n,tgUrl(k,c[k])]).filter(x=>x[2]);
+ return`<button class="ttb p tcdl" onclick="${open?`window.open('${esc(t.u)}','_blank')`:'tcShare()'}">${open?(t.k==='ig'?IGI(20):t.k==='fb'?FBI(20):TKI(20)):'📲'}<span>${open?'Etiquetanos en '+(TGN.find(x=>x[0]===t.k)||['',''])[1]:'Compartir en mi historia'}</span></button>
+ <div class="tcl"><button onclick="tcSave(1)">Descargar</button><i>·</i><button onclick="tcSave(0)">Horizontal</button></div>
+ <div class="tcig2">${t?`<div class="tcgt">💜 Etiquetanos y participá por beneficios ✨</div><button class="tccp" onclick="tcCopy()"><b>${esc(t.h)}</b><span>Copiar</span></button>`:''}${L.length?`<div class="tcfw"><small>Seguinos</small>${L.map(([k,n,u])=>`<a class="tcfi tg-${k}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${k==='ig'?IGI(18):k==='fb'?FBI(18):TKI(18)}</a>`).join('')}</div>`:''}</div>`}
+async function tcCopy(q){const t=tgTag();if(!t)return false;let ok=false;try{await navigator.clipboard.writeText(t.h);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t.h;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}
+ if(!q)toast(ok?'Copiamos '+t.h+' ✓':'Mantené apretado para copiar '+t.h);return ok}
+async function tcPrep(){try{const b=window._bkMy;if(!b)return;const c=await tcStory(b);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));window._tcFile=new File([bl],'Mi turno.jpg',{type:'image/jpeg'})}catch(e){}}
+async function tcShare(){const t=tgTag();const cp=tcCopy(true);let f=window._tcFile;
+ if(!f){toast('Preparando tu imagen…');await tcPrep();f=window._tcFile}
+ const ok=await cp;const msg=t?(ok?'Copiamos '+t.h+'. En la historia tocá «Aa» o el sticker de mención y pegalo 💜':'Etiquetanos como '+t.h+' 💜'):'¡Gracias por compartir! 💜';
+ try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){tcHint(msg);await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ await tcSave(1);tcHint(msg)}
+function tcHint(m){let e=document.getElementById('tchint');if(!e){e=document.createElement('div');e.id='tchint';document.body.appendChild(e)}e.textContent=m;e.className='on';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',6000)}
+{const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);window._tcFile=null;setTimeout(tcPrep,300);return r}}
+/* panel: elegir la red para etiquetar y qué hace el botón */
+function tgCard(){const c=tgCfg(),net=c.tagnet||'ig',md=c.tagmode||'share';return`<div class="card shc" id="tgc"><h3>💜 Tus redes sociales</h3><p class="lbl">Se muestran en la página del turno de cada clienta: para que te etiqueten y te sigan. Pegá el link de tu perfil (o tu usuario con @). Si dejás una vacía, no aparece.</p>${TGN.map(([k,n])=>`<label class="lbl" style="margin-top:8px">${n}</label><input id="tg_${k}" value="${esc(c[k]||'')}" placeholder="${k==='ig'?'@tuperfil o https://www.instagram.com/tuperfil':k==='fb'?'https://www.facebook.com/tuperfil':'@tuperfil'}">`).join('')}
+ <label class="lbl" style="margin-top:12px">Red para que te etiqueten</label><select id="tg_net">${TGN.map(([k,n])=>`<option value="${k}"${net===k?' selected':''}>${n}</option>`).join('')}</select>
+ <label class="lbl" style="margin-top:12px">Al tocar el botón principal</label><select id="tg_md"><option value="share"${md==='share'?' selected':''}>Compartir su tarjeta en la historia y copiar tu usuario (recomendado)</option><option value="open"${md==='open'?' selected':''}>Abrir tu perfil en la red elegida</option></select>
+ <button class="btn s" style="margin-top:12px" onclick="tgSave()">Guardar redes</button></div>`}
+function tgSave(){const n={};TGN.forEach(([k])=>{n[k]=String(($('#tg_'+k)||{}).value||'').trim()});n.tagnet=($('#tg_net')||{}).value||'ig';n.tagmode=($('#tg_md')||{}).value||'share';db.biz.tagn=n;saveSettings();try{o4Save()}catch(e){}toast('Redes guardadas ✓')}
 svMark();
 bootApp();
 </script></body></html>
