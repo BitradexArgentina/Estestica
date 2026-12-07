@@ -1,4 +1,5 @@
--- PENDIENTE (demo v9.31 + v9.32 + v9.33 + v9.37) — aplicar al aprobar:
+-- APLICADO EN LA REAL el 2026-12-07 09:10 (migración studio_v931_v939_aprobado_0712 + notify-order v5). Todo el bloque de abajo ya está aplicado.
+-- (era PENDIENTE demo v9.31 + v9.32 + v9.33 + v9.37)
 -- ===== v9.37: tarjeta «Turno confirmado» en el link del turno (bk_my devuelve los datos de la tarjeta) =====
 create or replace function public.bk_my(p_tok text)
  returns jsonb language sql stable security definer set search_path to 'public' as $function$
