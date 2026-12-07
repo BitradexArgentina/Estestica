@@ -1,4 +1,17 @@
--- PENDIENTE (demo v9.31 + v9.32 + v9.33) — aplicar al aprobar:
+-- PENDIENTE (demo v9.31 + v9.32 + v9.33 + v9.37) — aplicar al aprobar:
+-- ===== v9.37: tarjeta «Turno confirmado» en el link del turno (bk_my devuelve los datos de la tarjeta) =====
+create or replace function public.bk_my(p_tok text)
+ returns jsonb language sql stable security definer set search_path to 'public' as $function$
+  select jsonb_build_object('service',b.service,'product_id',b.product_id,'starts_at',b.starts_at,'ends_at',b.ends_at,'status',b.status,'pro',coalesce(p.pro,''),
+    'pay_mode',b.pay_mode,'due',b.due,'price',b.price,'moved',b.moved_at is not null,'moves',b.moves,'self',case when public.perm_on('turnos') then public.bk_self() else '{"on":false}'::jsonb end,
+    'cn',trim(coalesce(b.customer->>'n','')||' '||coalesce(b.customer->>'a','')),'te',coalesce(b.customer->>'te',''),'no',coalesce(o.no::text,''),'opay',coalesce(o.pay,''),'rest',b.rest,'gca',coalesce(b.gca,0),
+    'fid',case when public.perm_on('fid') and coalesce((st.biz->'mods'->>'fid')::boolean,false) then jsonb_build_object(
+        'n',coalesce(nullif(st.biz->'bk'->'fid'->>'n','')::int,5),'txt',coalesce(st.biz->'bk'->'fid'->>'txt','20% de descuento en este turno'),
+        'c',(select count(*) from public.bookings x where right(regexp_replace(coalesce(x.customer->>'te',''),'\D','','g'),10)=right(regexp_replace(coalesce(b.customer->>'te',''),'\D','','g'),10)
+              and x.id<>b.id and (x.status='completado' or (x.status='reservado' and x.ends_at<=now())))) end)
+  from public.bookings b left join public.products p on p.id=b.product_id left join public.orders o on o.id=b.order_id cross join lateral (select biz from public.settings where id=1) st
+  where b.mtok=upper(trim(p_tok)) and length(trim(p_tok))>=8 $function$;
+
 -- ===== v9.31: anticipación por servicio + aviso de gift card al enviar el comprobante =====
 create or replace function public.bk_leadp(p uuid) returns numeric language sql stable security definer set search_path to 'public' as $f$
   select case when (public.bk_cfg()->'leadp'->>(p::text)) ~ '^\d+(\.\d+)?$' then (public.bk_cfg()->'leadp'->>(p::text))::numeric end $f$;

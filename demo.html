@@ -1792,6 +1792,8 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+.tcw{margin:4px 0 14px}.tcim{border-radius:18px;overflow:hidden;background:#12021a;aspect-ratio:1448/1086;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;box-shadow:0 0 24px rgba(200,60,255,.35)}.tcim img{width:100%;height:100%;display:block}.tcw .tcdl{margin-top:10px;width:100%}
+
 /* v42: novedades compactas, turnero +15%, detalle de turnos ordenado */
 .avi{display:grid!important;grid-template-columns:24px 1fr auto auto;grid-template-areas:"ic h v k" ". d d d" "w w w w";align-items:center;gap:3px 8px!important;padding:8px 10px!important;margin-top:6px!important}
 .avi:not(:has(.avwa)){grid-template-areas:"ic h v k" ". d d d"}
@@ -1925,7 +1927,7 @@ m.rpc=async(fn,a)=>{ld();const R=await (async()=>{
 
  const permOn=k=>{const o=LS.get('set')||{};const P=o.perms||db.perms||{};return P[k]!==false};
  const SELFC=()=>({on:false,h:24,mv:true,cx:true,txt:'',...(((db.biz||{}).bk||{}).self||{})});
- if(fn==='bk_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase());if(!b)return{data:null,error:null};return{data:{service:b.service,product_id:b.product_id,starts_at:b.starts_at,ends_at:b.ends_at,status:b.status,pro:(db.products.find(p=>p.id===b.product_id)||{}).pro||'',pay_mode:b.pay_mode,due:b.due,price:b.price,moved:!!b.moved_at,moves:b.moves!=null?+b.moves:(b.moved_at?1:0),self:SELFC()},error:null}}
+ if(fn==='bk_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase());if(!b)return{data:null,error:null};return{data:{service:b.service,product_id:b.product_id,starts_at:b.starts_at,ends_at:b.ends_at,status:b.status,pro:(db.products.find(p=>p.id===b.product_id)||{}).pro||'',pay_mode:b.pay_mode,due:b.due,price:b.price,moved:!!b.moved_at,cn:[(b.customer||{}).n,(b.customer||{}).a].filter(Boolean).join(' '),te:(b.customer||{}).te||'',no:(ord[b.order_id]||{}).no||'',opay:(ord[b.order_id]||{}).pay||'',rest:b.rest||null,gca:+b.gca||0,bpro:b.pro&&b.pro!=='*'?b.pro:'',moves:b.moves!=null?+b.moves:(b.moved_at?1:0),self:SELFC()},error:null}}
  if(fn==='bk_cancel_my'||fn==='bk_move_my'){const b=BKS_.find(x=>x.mtok===String(a.p_tok||'').toUpperCase()),S=SELFC();if(!b)return{error:{message:'NO_EXISTE'}};if(!S.on||!['pendiente','reservado'].includes(b.status))return{error:{message:'NO_PERMITIDO'}};if(Date.now()>Date.parse(b.starts_at)-(+S.h||24)*36e5)return{error:{message:'FUERA_DE_PLAZO'}};if(fn==='bk_move_my'){const mx=S.mx===undefined||S.mx===null?1:+S.mx,used=b.moves!=null?+b.moves:(b.moved_at?1:0);if(mx>0&&used>=mx)return{error:{message:'YA_CAMBIADO'}}}
   if(fn==='bk_cancel_my'){if(!S.cx)return{error:{message:'NO_PERMITIDO'}};b.status='cancelado';b.cxl_by='clienta';sv();return{data:true,error:null}}
   if(!S.mv)return{error:{message:'NO_PERMITIDO'}};const s=Date.parse(a.p_start),e=s+(Date.parse(b.ends_at)-Date.parse(b.starts_at));if(overl(s,e,b,b.pro))return{error:{message:'TURNO_OCUPADO'}};b.starts_at=new Date(s).toISOString();b.ends_at=new Date(e).toISOString();b.moved_at=new Date().toISOString();b.moves=(b.moves!=null?+b.moves:0)+1;sv();return{data:true,error:null}}
@@ -5020,6 +5022,62 @@ function bkDetHtml(R){let h='',pv=null;R.forEach(r=>{const grp=r[1]==='Profesion
  h=h.replace(/ · <a href="(https:\/\/wa\.me[^"]*)" target="_blank" rel="noopener">([^<]*)<\/a>/,'<a class="bktel" href="$1" target="_blank" rel="noopener">📱 $2</a>');
  const m=h.match(/<small>((?:(?!<small>)[\s\S])*?)<\/small>(<\/div><span class="bkst[^"]*">[\s\S]*?<\/span><\/div>)/);
  if(m&&m[1].trim()){const R=bkDetRows(m[1]);if(R.length)h=h.replace(m[0],m[2]+bkDetHtml(R))}}catch(e){console.error(e)}return h}}
+
+/* --- v43: tarjeta «Turno confirmado» que la clienta ve y descarga desde el link del mensaje --- */
+const TCPAY={mp:'Mercado Pago',transfer:'Transferencia',transferencia:'Transferencia',efectivo:'Efectivo',tarjeta:'Tarjeta',gift:'Gift card'};
+function tcRows(b){const $m=v=>'$'+Math.round(+v||0).toLocaleString('es-AR'),R=[],pr=+b.price||0,du=+b.due||0,gc=+b.gca||0;
+ try{R.push(['Fecha',cap1(bkFDay(arKey(Date.parse(b.starts_at))))])}catch(e){}
+ const pv=PROV();if(b.pro&&!(b.product_id&&pv[b.product_id]===false))R.push(['Profesional',b.pro]);
+ if(pr)R.push(['Total del servicio',$m(pr)]);
+ if(b.pay_mode==='sena'&&du)R.push(['Seña',$m(du)]);else if(b.pay_mode==='total'&&du)R.push(['Pagado',$m(du)]);
+ if(gc)R.push(['Gift card',$m(gc)]);
+ const mp=TCPAY[b.opay]||(b.opay?cap1(b.opay):'');if(mp&&b.pay_mode!=='vip')R.push(['Medio de pago',mp]);
+ const ra=b.rest&&+b.rest.a||0,falta=pr-(b.pay_mode==='vip'?0:du)-gc-ra;
+ if(ra)R.push(['Resto abonado',$m(ra),'g']);if(falta>0)R.push([b.pay_mode==='vip'?'A pagar en el studio':'Resta abonar',$m(falta),'a']);
+ if(b.no)R.push(['N.º de reserva','#'+b.no]);return R}
+async function tcDraw(b){const W=1448,H=1086,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.race([Promise.all(['100px "Great Vibes"','italic 700 60px Poppins','700 60px Poppins','600 40px Poppins','500 30px Poppins'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ const lg=new Image();lg.src=LOGO2;try{await Promise.race([lg.decode(),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+ const glow=(b2,col)=>{x.shadowColor=b2?(col||'rgba(225,70,255,.95)'):'transparent';x.shadowBlur=b2||0};
+ const fit=(t,font,size,max,min)=>{let z=size;x.font=font.replace('#',z);while(x.measureText(t).width>max&&z>min){z-=2;x.font=font.replace('#',z)}return z};
+ const neon=(w)=>{x.save();glow(34);x.strokeStyle='rgba(235,120,255,.95)';x.lineWidth=w*2.2;x.stroke();glow(0);x.strokeStyle='#fbe6ff';x.lineWidth=w;x.stroke();x.restore()};
+ /* fondo */ x.fillStyle='#050008';x.fillRect(0,0,W,H);const rg=(cx,cy,r,col)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W,H)};
+ rg(724,540,820,'rgba(60,8,80,.55)');rg(80,80,420,'rgba(200,50,240,.35)');rg(W-60,H-60,480,'rgba(200,50,240,.4)');
+ /* marco */ rr(40,26,W-80,H-52,96);x.fillStyle='rgba(20,2,26,.55)';x.fill();neon(3.2);
+ const sw=(p,a)=>{x.save();x.globalCompositeOperation='lighter';for(let i=0;i<4;i++){x.beginPath();x.moveTo(p[0],p[1]+i*9);x.bezierCurveTo(p[2],p[3]+i*9,p[4],p[5]+i*7,p[6],p[7]+i*5);x.strokeStyle=`rgba(${i?'210,90,255':'255,225,255'},${a*(i?.3:1)})`;x.lineWidth=i?4.5:1.6;glow(24);x.stroke()}x.restore();glow(0)};
+ sw([46,330,70,170,170,70,360,32],.9);sw([50,420,90,230,200,110,420,40],.45);sw([W-46,H-330,W-70,H-170,W-170,H-70,W-380,H-30],.9);sw([W-50,H-420,W-90,H-230,W-210,H-110,W-440,H-40],.45);
+ /* logo */ let lb=190;if(lg.naturalWidth){const lw=560,lh=lw*lg.naturalHeight/lg.naturalWidth,ly=12;x.drawImage(lg,(W-lw)/2,ly,lw,lh);lb=ly+lh-26}
+ /* pastilla «Turno Confirmado» */ const py=Math.max(lb+4,180),ph=96;
+ x.font='italic 700 64px Poppins';const w1=x.measureText('Turno').width;x.font='104px "Great Vibes",cursive';const w2=x.measureText('Confirmado').width;
+ const pw=Math.min(W-200,150+w1+22+w2+120),px=(W-pw)/2;rr(px,py,pw,ph,ph/2);const gpl=x.createLinearGradient(px,0,px+pw,0);gpl.addColorStop(0,'rgba(90,10,120,.75)');gpl.addColorStop(1,'rgba(140,25,170,.75)');x.fillStyle=gpl;x.fill();neon(2.6);
+ const cal=(cx,cy,s2)=>{x.save();x.strokeStyle='#fff';x.lineWidth=7;x.lineJoin='round';x.lineCap='round';rr(cx-s2/2,cy-s2*.4,s2,s2*.88,s2*.14);x.stroke();x.beginPath();x.moveTo(cx-s2/2,cy-s2*.1);x.lineTo(cx+s2/2,cy-s2*.1);x.moveTo(cx-s2*.24,cy-s2*.55);x.lineTo(cx-s2*.24,cy-s2*.32);x.moveTo(cx+s2*.24,cy-s2*.55);x.lineTo(cx+s2*.24,cy-s2*.32);x.moveTo(cx-s2*.2,cy+s2*.18);x.lineTo(cx-s2*.04,cy+s2*.32);x.lineTo(cx+s2*.24,cy+s2*.04);x.stroke();x.restore()};
+ x.save();glow(18);cal(px+82,py+ph/2+4,86);x.restore();
+ const tx0=px+150;x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='italic 700 64px Poppins';glow(14,'rgba(255,200,255,.7)');x.fillText('Turno',tx0,py+ph/2+23);x.font='104px "Great Vibes",cursive';x.fillText('Confirmado',tx0+w1+22,py+ph/2+30);glow(0);
+ const ccx=px+pw-62,ccy=py+ph/2;x.beginPath();x.arc(ccx,ccy,34,0,7);x.fillStyle='rgba(120,20,150,.85)';x.fill();neon(3);x.save();x.strokeStyle='#fff';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(ccx-15,ccy+1);x.lineTo(ccx-4,ccy+12);x.lineTo(ccx+16,ccy-10);x.stroke();x.restore();
+ /* hora */ const s=Date.parse(b.starts_at),e=Date.parse(b.ends_at),ry=py+ph+26;rr(150,ry,268,156,40);x.fillStyle='rgba(70,8,90,.6)';x.fill();neon(2.6);
+ x.textAlign='center';x.fillStyle='#fff';x.font='700 66px Poppins';x.fillText(bkHm(arMin(s)),284,ry+72);x.strokeStyle='rgba(240,170,255,.8)';x.lineWidth=2;x.beginPath();x.moveTo(196,ry+92);x.lineTo(372,ry+92);x.stroke();x.fillStyle='#f0a8ff';x.font='500 38px Poppins';x.fillText(bkHm(arMin(e)),284,ry+138);
+ x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.moveTo(455,ry);x.lineTo(455,ry+156);x.stroke();
+ /* estado */ const sl={reservado:'Reservado',asignado:'Reservado',completado:'Realizado'}[b.status]||'Reservado';x.font='700 38px Poppins';const sww=Math.max(240,x.measureText(sl).width+70),sx=W-150-sww,sy=ry+40;rr(sx,sy,sww,64,32);x.fillStyle='rgba(10,40,15,.85)';x.fill();x.save();glow(22,'rgba(40,255,90,.9)');x.strokeStyle='#3cf06a';x.lineWidth=3;x.stroke();x.restore();x.fillStyle='#fff';x.fillText(sl,sx+sww/2,sy+45);
+ /* servicio, clienta y teléfono */ const mx=(470+sx-16)/2,mw=sx-16-470;x.fillStyle='#fff';fit(b.service||'',"700 #px Poppins",50,mw,30);x.fillText(b.service||'',mx,ry+44);
+ if(b.cn){fit(b.cn,"400 #px Poppins",36,mw,24);x.fillStyle='#f4ecff';x.fillText(b.cn,mx,ry+94)}
+ if(b.te){const t=String(b.te);x.font='600 36px Poppins';const tw=Math.min(mw,x.measureText(t).width+110),tx=mx-tw/2;rr(tx,ry+112,tw,56,28);x.fillStyle='rgba(60,6,80,.7)';x.fill();neon(2);
+  x.save();x.fillStyle='#fff';x.translate(tx+36,ry+140);x.beginPath();x.moveTo(-12,-14);x.quadraticCurveTo(-16,-4,-8,8);x.quadraticCurveTo(2,18,12,14);x.lineTo(14,6);x.lineTo(6,0);x.lineTo(1,5);x.quadraticCurveTo(-6,1,-8,-6);x.lineTo(-3,-11);x.lineTo(-9,-18);x.closePath();x.fill();x.restore();
+  fit(t,"600 #px Poppins",36,tw-90,24);x.fillStyle='#fff';x.fillText(t,tx+tw/2+20,ry+153)}
+ /* detalle */ const R=tcRows(b),ty=ry+186,th=Math.max(220,H-192-ty);rr(105,ty,W-210,th,46);x.fillStyle='rgba(40,4,52,.62)';x.fill();neon(2.4);
+ const n=Math.max(1,R.length),rh=Math.min(60,(th-34)/n),y0=ty+(th-rh*n)/2,big=rh>=50;
+ R.forEach((r,i)=>{const yy=y0+i*rh,cy=yy+rh/2;x.textAlign='left';x.fillStyle='#f2e6ff';x.font=`500 ${big?29:25}px Poppins`;try{x.letterSpacing='5px'}catch(e){}x.fillText(r[0].toUpperCase(),228,cy+10);try{x.letterSpacing='0px'}catch(e){}
+  x.save();glow(12);x.fillStyle='#ff2bd6';x.fillRect(776,cy-rh*.3,5,rh*.6);x.restore();
+  x.textAlign='right';x.fillStyle=r[2]==='a'?'#fbbf24':r[2]==='g'?'#4ade80':'#fff';fit(r[1],"700 #px Poppins",big?38:32,W-265-810,22);x.fillText(r[1],W-228,cy+13);
+  if(i<n-1){const lgd=x.createLinearGradient(190,0,W-190,0);lgd.addColorStop(0,'rgba(240,120,255,0)');lgd.addColorStop(.5,'rgba(240,120,255,.55)');lgd.addColorStop(1,'rgba(240,120,255,0)');x.fillStyle=lgd;x.fillRect(190,yy+rh-1,W-380,1.5)}});
+ /* gracias */ const gy=ty+th+58;x.textAlign='center';x.fillStyle='#fff';x.font='96px "Great Vibes",cursive';glow(16,'rgba(255,190,255,.8)');x.fillText('¡Gracias!',W/2,gy+12);glow(0);
+ const gw=x.measureText('¡Gracias!').width;x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.beginPath();x.moveTo(W/2-gw/2-220,gy-6);x.lineTo(W/2-gw/2-30,gy-6);x.moveTo(W/2+gw/2+30,gy-6);x.lineTo(W/2+gw/2+220,gy-6);x.stroke();
+ x.save();const hx=W/2,hy=gy+62;x.translate(hx,hy);x.beginPath();x.moveTo(0,22);x.bezierCurveTo(-34,0,-30,-26,-14,-26);x.bezierCurveTo(-6,-26,-1,-20,0,-14);x.bezierCurveTo(1,-20,6,-26,14,-26);x.bezierCurveTo(30,-26,34,0,0,22);x.closePath();glow(14);x.strokeStyle='#f6d2ff';x.lineWidth=4;x.stroke();x.restore();glow(0);
+ return c}
+async function tcBlob(){const c=await tcDraw(window._bkMy||{});return await new Promise(r=>c.toBlob(r,'image/jpeg',.93))}
+async function tcSave(){const b=await tcBlob(),n='Turno confirmado.jpg',u=URL.createObjectURL(b);try{const f=new File([b],n,{type:'image/jpeg'});if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Tarjeta descargada ✓')}
+{const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&['reservado','asignado','completado'].includes(b.status)){const sh=document.querySelector('#ov .tts');if(sh&&!sh.querySelector('.tcw')){const h=sh.querySelector('.ttt');h&&h.insertAdjacentHTML('afterend','<div class="tcw"><div class="tcim"><span>Preparando tu tarjeta…</span></div><button class="ttb p tcdl" onclick="tcSave()">📥<span>Descargar mi tarjeta de turno</span></button></div>');const c=await tcDraw(b);const im=sh.querySelector('.tcim');if(im)im.innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="Turno confirmado">`}}}catch(e){console.error(e)}return r}}
+{const _f=bkFill;bkFill=function(k,b){let t=_f.apply(this,arguments);try{if(k==='conf'&&b&&b.mtok&&!/Tu tarjeta de turno/.test(t)){const add='\n\n🎟️ *Tu tarjeta de turno confirmado*\nTocá el link para verla y descargarla:\n👉 '+mtShort(b.mtok);const i=t.indexOf('\n\n🔁');t=i>=0?t.slice(0,i)+add+t.slice(i):t+add}}catch(e){}return t}}
 svMark();
 bootApp();
 </script></body></html>
