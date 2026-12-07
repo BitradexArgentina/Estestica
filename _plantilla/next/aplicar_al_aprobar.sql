@@ -16,8 +16,7 @@ create or replace function public.bk_my(p_tok text)
 create or replace function public.bk_leadp(p uuid) returns numeric language sql stable security definer set search_path to 'public' as $f$
   select case when (public.bk_cfg()->'leadp'->>(p::text)) ~ '^\d+(\.\d+)?$' then (public.bk_cfg()->'leadp'->>(p::text))::numeric end $f$;
 revoke all on function public.bk_leadp(uuid) from public, anon, authenticated;
-drop function if exists public.bk_slot_ok(timestamptz,timestamptz,text);
-create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default '', p_lead numeric default null, p_step int default null)
+create or replace function public.bk_slot_ok5(p_start timestamptz, p_end timestamptz, p_pro text, p_lead numeric, p_step int)
  returns boolean language plpgsql stable security definer set search_path to 'public' as $function$
 declare c jsonb := public.bk_cfg(); l timestamp := p_start at time zone 'America/Argentina/Buenos_Aires';
   le timestamp := p_end at time zone 'America/Argentina/Buenos_Aires'; d jsonb; days jsonb; px jsonb;
@@ -38,7 +37,9 @@ begin
   if mins % st <> 0 then return false; end if;
   return true;
 end $function$;
-revoke all on function public.bk_slot_ok(timestamptz,timestamptz,text,numeric,int) from public, anon, authenticated;
+revoke all on function public.bk_slot_ok5(timestamptz,timestamptz,text,numeric,int) from public, anon, authenticated;
+-- la versión de 3 datos sigue existiendo y usa la nueva (sin borrar nada)
+create or replace function public.bk_slot_ok(p_start timestamptz, p_end timestamptz, p_pro text default '') returns boolean language sql stable security definer set search_path to 'public' as $f$ select public.bk_slot_ok5(p_start,p_end,p_pro,null,null) $f$;
 create or replace function public.bk_stepp(p uuid) returns int language sql stable security definer set search_path to 'public' as $f$
   select case when (public.bk_cfg()->'stepp'->>(p::text)) ~ '^\d+$' and (public.bk_cfg()->'stepp'->>(p::text))::int>=5 then (public.bk_cfg()->'stepp'->>(p::text))::int end $f$;
 revoke all on function public.bk_stepp(uuid) from public, anon, authenticated;
@@ -46,10 +47,10 @@ do $t$
 declare d text; n text;
 begin
   d := pg_get_functiondef('public.place_booking'::regproc);
-  n := replace(d, 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro))', 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro),public.bk_leadp(pr.id),public.bk_stepp(pr.id))');
+  n := replace(d, 'public.bk_slot_ok(s,e,public.bk_pk(pr.pro))', 'public.bk_slot_ok5(s,e,public.bk_pk(pr.pro),public.bk_leadp(pr.id),public.bk_stepp(pr.id))');
   if n = d then raise exception 'NO_ENCONTRADO place_booking'; end if; execute n;
   d := pg_get_functiondef('public.bk_move_my'::regproc);
-  n := replace(d, 'public.bk_slot_ok(p_start,e,b.pro)', 'public.bk_slot_ok(p_start,e,b.pro,public.bk_leadp(b.product_id),public.bk_stepp(b.product_id))');
+  n := replace(d, 'public.bk_slot_ok(p_start,e,b.pro)', 'public.bk_slot_ok5(p_start,e,b.pro,public.bk_leadp(b.product_id),public.bk_stepp(b.product_id))');
   if n = d then raise exception 'NO_ENCONTRADO bk_move_my'; end if; execute n;
 end $t$;
 -- gift cards: el aviso a la dueña sale cuando la clienta toca «Enviar comprobante por WhatsApp»
@@ -75,9 +76,8 @@ begin
 exception when others then return new;
 end $f$;
 revoke all on function public.trg_push_gift() from public, anon, authenticated;
-drop trigger if exists push_new_gift on public.gift_cards;
-drop trigger if exists push_gift_wa on public.gift_cards;
-create trigger push_gift_wa after update of wa_at on public.gift_cards for each row execute function public.trg_push_gift();
+do $t$ begin if exists(select 1 from pg_trigger where tgname='push_new_gift' and tgrelid='public.gift_cards'::regclass) then execute 'alter table public.gift_cards disable trigger push_new_gift'; end if; end $t$;
+create or replace trigger push_gift_wa after update of wa_at on public.gift_cards for each row execute function public.trg_push_gift();
 -- (las gift cards que la dueña crea en el panel nacen activas y no avisan, igual que antes)
 -- turnos guardados cuando su servicio todavía no tenía profesional: pasan a la profesional actual del servicio (si no, ocupan la agenda de todas)
 update public.bookings b set pro=public.bk_pk(p.pro) from public.products p where b.product_id=p.id and coalesce(b.pro,'')='' and btrim(coalesce(p.pro,''))<>'' and b.status in ('pendiente','reservado','bloqueado') and b.ends_at>now();
@@ -160,8 +160,7 @@ begin
 exception when others then return new;
 end $f$;
 revoke all on function public.trg_audit_bk() from public, anon, authenticated;
-drop trigger if exists audit_bk on public.bookings;
-create trigger audit_bk after update of rest, anote, status on public.bookings for each row execute function public.trg_audit_bk();
+create or replace trigger audit_bk after update of rest, anote, status on public.bookings for each row execute function public.trg_audit_bk();
 -- medios de pago
 create or replace function public.trg_audit_pay() returns trigger language plpgsql security definer set search_path to 'public' as $f$
 declare k text; o text; n text; L text := '';
@@ -179,8 +178,7 @@ begin
 exception when others then return new;
 end $f$;
 revoke all on function public.trg_audit_pay() from public, anon, authenticated;
-drop trigger if exists audit_pay on public.settings;
-create trigger audit_pay after update of bank, biz on public.settings for each row execute function public.trg_audit_pay();
+create or replace trigger audit_pay after update of bank, biz on public.settings for each row execute function public.trg_audit_pay();
 -- sobreturnos: turnos extra que no ocupan la agenda
 alter table public.bookings add column if not exists sobre boolean not null default false;
 create or replace function public.bk_live(b public.bookings) returns boolean language sql stable set search_path to 'public' as $f$
