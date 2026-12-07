@@ -1792,8 +1792,18 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+/* v46 */
+.tcig{flex-wrap:wrap}.tcig>span{flex:1 1 100%}.tcgs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.tcgb{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 12px;border-radius:999px;color:#fff!important;text-decoration:none!important;font-size:13.5px;letter-spacing:.01em;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tcgb b{font-weight:700}.tg-ig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)}.tg-fb{background:#1877F2}.tg-tk{background:#000;border:1px solid #25F4EE;box-shadow:2px 2px 0 #FE2C55,0 4px 14px rgba(0,0,0,.35)}
+.tcigb{display:none}
+.aq #qt{font-size:22px!important;line-height:1.16!important}.aq{padding-top:12px!important;padding-bottom:10px!important;margin-bottom:8px!important;gap:6px!important}.aq .aqh{margin-bottom:2px!important}.aq .qb{gap:8px!important}.aq .qb svg{width:30px!important;height:30px!important}.aq .qa{width:34px!important;height:34px!important;min-width:34px!important}
+.bsqb.hm{margin:0 0 14px;order:3}
+.srt{display:flex;gap:8px;margin:8px 0}.srt button{flex:1;padding:9px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#fff;font:600 13px Poppins,sans-serif}.srt button.on{background:linear-gradient(135deg,#a63bff,#d44dff);border-color:transparent}
+.srd{margin-bottom:6px}.srw{margin-top:6px}.srs{max-width:100%;padding:7px 10px;border-radius:10px}
+
 /* v45 */
-.insp{padding:7px 12px!important;margin-top:14px!important;gap:10px!important}.insp .inb small{line-height:1.2}.insp .inb p{margin:1px 0 0!important;line-height:1.22!important}.insp .inr{width:32px!important;height:32px!important}.insp .inq svg{width:24px;height:24px}
+
 .bsqb .bsqic{font-size:16px}.bsqb{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin:10px 0 4px;padding:0 14px;border-radius:999px;border:1px solid rgba(193,60,255,.55);background:rgba(193,60,255,.12);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer}
 .bsqb:active{transform:scale(.98)}
 .bsqr{display:flex;gap:8px;margin:6px 0 12px}.bsqr input{flex:1;min-width:0}.bsqr .cbtn{flex:0 0 auto;width:auto;padding:0 18px;margin:0}
@@ -1820,7 +1830,7 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .tts .ttl{margin:0 6px 8px!important;gap:12px}.tts .ttbs{gap:8px!important}.tts .ttb{min-height:52px!important}
 .sh.tts{padding-bottom:110px!important}
 
-.tcw{margin:4px 0 14px}.tcim{border-radius:18px;overflow:hidden;background:#12021a;aspect-ratio:1448/1086;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;box-shadow:0 0 24px rgba(200,60,255,.35)}.tcim img{width:100%;height:100%;display:block}.tcw .tcdl{margin-top:10px;width:100%}
+.tcw{margin:4px 0 14px}.tcim{border-radius:14px;overflow:hidden;background:#12021a;aspect-ratio:1672/941;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;box-shadow:0 0 24px rgba(200,60,255,.35)}.tcim img{width:100%;height:100%;display:block}.tcw .tcdl{margin-top:10px;width:100%}
 
 /* v42: novedades compactas, turnero +15%, detalle de turnos ordenado */
 .avi{display:grid!important;grid-template-columns:24px 1fr auto auto;grid-template-areas:"ic h v k" ". d d d" "w w w w";align-items:center;gap:3px 8px!important;padding:8px 10px!important;margin-top:6px!important}
@@ -5146,10 +5156,88 @@ function waMark(k){if(!k)return;WAS[k]={at:new Date().toISOString(),who:(()=>{tr
 function waAsk(k,go){const w=WAS[k],d=new Date(w.at),p2=n=>String(n).padStart(2,'0'),hoy=new Date().toDateString()===d.toDateString(),f=(hoy?'hoy':'el '+['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1))+' a las '+p2(d.getHours())+':'+p2(d.getMinutes())+' h';
  const el=document.createElement('div');el.className='wadup';el.innerHTML=`<div class="wadb"><div class="wadi">💬</div><h3>Este mensaje ya se envió</h3><p>${w.who?esc(w.who)+' se lo mandó':'Se le mandó'} a esta clienta ${esc(f)}. Para no molestarla, no hace falta mandarlo de nuevo.</p><button class="cbo wadn">No, no lo mandes</button><button class="cbtn wady">Mandarlo igual</button></div>`;
  document.body.appendChild(el);el.querySelector('.wadn').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};el.querySelector('.wady').onclick=()=>{el.remove();go()}}
-document.addEventListener('click',e=>{if(!waAdm())return;const a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(!a)return;const k=waKey(a.href);if(!k)return;if(a._waOk){a._waOk=false;waMark(k);return}
- if(WAS[k]){e.preventDefault();e.stopImmediatePropagation();waAsk(k,()=>{a._waOk=true;a.click()});return}waMark(k)},true);
+document.addEventListener('click',e=>{if(!waAdm())return;const a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(!a)return;const k=waKey(a.href);if(!k)return;if(a._waOk){a._waOk=false;setTimeout(()=>{if(!e.defaultPrevented)waMark(k)},0);return}
+ if(WAS[k]){e.preventDefault();e.stopImmediatePropagation();waAsk(k,()=>{a._waOk=true;a.click()});return}setTimeout(()=>{if(!e.defaultPrevented)waMark(k)},0)},true);
 {const _wo=window.open;window.open=function(u){try{if(waAdm()&&u&&/wa\.me\//.test(u)){const k=waKey(u);if(k){if(WAS[k]&&!window._waGo){const A=arguments;waAsk(k,()=>{window._waGo=1;try{window.open.apply(window,A)}finally{window._waGo=0}});return null}waMark(k)}}}catch(e){}return _wo.apply(window,arguments)}}
 setInterval(()=>{if(!document.hidden)waSync()},60000);addEventListener('hashchange',()=>setTimeout(waSync,1500));setTimeout(waSync,2500);
+
+/* --- v46: tarjeta «Turno confirmado» horizontal (diseño nuevo) --- */
+const TCBG='img/tc-card.webp';
+function tcVals(b){const $m=v=>'$'+Math.round(+v||0).toLocaleString('es-AR'),pr=+b.price||0,du=+b.due||0,gc=+b.gca||0,pm=b.pay_mode,pv=PROV();
+ let fecha='—';try{fecha=cap1(bkFDay(arKey(Date.parse(b.starts_at))))}catch(e){}
+ const pro=b.pro&&!(b.product_id&&pv[b.product_id]===false)?b.pro:'—';
+ const sena=pm==='sena'?(du?$m(du):'—'):pm==='total'?['Pagó el total','g']:pm==='vip'?'Sin seña':pm==='gift'?['Gift card','g']:(du?$m(du):'—');
+ const mp=pm==='vip'||pm==='sobre'?'En el studio':pm==='gift'?'Gift card':(TCPAY[b.opay]||(b.opay?cap1(b.opay):'—'));
+ const ra=b.rest&&+b.rest.a||0,falta=pr-(pm==='vip'||pm==='sobre'?0:du)-gc-ra;
+ return[fecha,pro,pr?$m(pr):'—',sena,mp,falta>0?[$m(falta),'a']:['Abonado ✓','g'],b.no?'#'+b.no:'—']}
+async function tcDraw(b){const W=1672,H=941,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.race([Promise.all(['700 50px Poppins','600 34px Poppins','500 30px Poppins','italic 300 32px Poppins'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ const bg=new Image();bg.src=TCBG;try{await Promise.race([bg.decode(),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+ if(bg.naturalWidth)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#0b0410';x.fillRect(0,0,W,H)}
+ const fit=(t,font,size,max,min)=>{let z=size;x.font=font.replace('#',z);while(x.measureText(t).width>max&&z>min){z-=1;x.font=font.replace('#',z)}if(x.measureText(t).width>max){while(t.length>3&&x.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}return t};
+ const glow=(r,col)=>{x.shadowColor=r?(col||'rgba(255,160,255,.6)'):'transparent';x.shadowBlur=r||0};
+ /* hora */ const hs=(t,b1,b2,y,max,col)=>{let z=b1;for(;;){x.font=`700 ${z}px Poppins`;const a=x.measureText(t).width;x.font=`600 ${Math.round(z*.62)}px Poppins`;const w=a+10+x.measureText('hs').width;if(w<=max||z<=b2)break;z-=2}
+   x.font=`700 ${z}px Poppins`;const a=x.measureText(t).width;x.font=`600 ${Math.round(z*.62)}px Poppins`;const w=a+10+x.measureText('hs').width,x0=322-w/2;x.textAlign='left';x.fillStyle=col;x.font=`700 ${z}px Poppins`;x.fillText(t,x0,y);x.font=`600 ${Math.round(z*.62)}px Poppins`;x.fillText('hs',x0+a+10,y)};
+ const s=Date.parse(b.starts_at),e=Date.parse(b.ends_at);glow(10);hs(bkHm(arMin(s)),58,40,361,280,'#fff');glow(0);
+ x.font='500 34px Poppins';{const t=bkHm(arMin(e));x.font='500 34px Poppins';const a=x.measureText(t).width;x.font='500 30px Poppins';const w=a+8+x.measureText('hs').width,x0=322-w/2;x.textAlign='left';x.fillStyle='#fff';x.font='500 34px Poppins';x.fillText(t,x0,414);x.font='500 30px Poppins';x.fillText('hs',x0+a+8,414)}
+ /* servicio, clienta, teléfono */ x.textAlign='center';x.fillStyle='#fff';glow(12);{const sv=String(b.service||'');x.font='700 30px Poppins';
+  if(x.measureText(sv).width<=590){const t=fit(sv,"700 #px Poppins",48,590,30);x.fillText(t,853,342)}
+  else{const w=sv.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),c=w.slice(i).join(' ');x.font='700 30px Poppins';const m=Math.max(x.measureText(a).width,x.measureText(c).width);if(!best||m<best[0])best=[m,a,c]}
+   if(best){let z=32;x.font=`700 ${z}px Poppins`;while(Math.max(x.measureText(best[1]).width,x.measureText(best[2]).width)>590&&z>18){z--;x.font=`700 ${z}px Poppins`}x.fillText(fit(best[1],"700 #px Poppins",z,590,16),853,326-(32-z)*.3);x.fillText(fit(best[2],"700 #px Poppins",z,590,16),853,358-(32-z)*.3)}
+   else x.fillText(fit(sv,"700 #px Poppins",30,590,16),853,342)}}glow(0);
+ const two=(()=>{x.font='700 30px Poppins';return x.measureText(String(b.service||'')).width>590})();
+ if(b.cn){x.fillStyle='#f3e9ff';const t=fit(b.cn,"italic 300 #px Poppins",two?26:34,560,18);x.fillText(t,853,two?386:380)}
+ if(b.te){x.fillStyle='#fff';const t=fit(String(b.te),"600 #px Poppins",36,300,20);x.fillText(t,871,431)}
+ /* estado */ {const sl={reservado:'Reservado',asignado:'Reservado',completado:'Realizado'}[b.status]||'Reservado';x.fillStyle='#fff';const t=fit(sl,"700 #px Poppins",36,260,22);x.fillText(t,1385,374)}
+ /* detalle */ const Y=[484.5,525,565.5,604.5,644,685,728.5],V=tcVals(b);x.textAlign='right';
+ V.forEach((v,i)=>{const [t0,k]=Array.isArray(v)?v:[v,''];x.fillStyle=k==='a'?'#ffe81a':k==='g'?'#5cff8f':'#fff';const t=fit(String(t0),"700 #px Poppins",33,540,18);glow(k?8:0,k==='a'?'rgba(255,230,0,.5)':'rgba(80,255,140,.45)');x.fillText(t,1456,Y[i]+11)});glow(0);
+ return c}
+/* --- carrusel en movimiento constante (se frena solo mientras la clienta lo toca) --- */
+function acStep(){}
+const MQ=new Set();let _mqT=0;
+function mqBind(el){if(!el||el.offsetParent===null&&!el.getClientRects().length)return;const kids=[...el.children].filter(k=>!k.hasAttribute('data-mqc'));
+ if(el._mqn!==kids.length||!el._mq){el.querySelectorAll('[data-mqc]').forEach(n=>n.remove());el._mqn=kids.length;el._mq=1;el._half=0;
+  if(kids.length<2)return;el.style.scrollSnapType='none';el.style.scrollBehavior='auto';
+  if(el.scrollWidth<=el.clientWidth+4){return}
+  const w0=el.scrollWidth;kids.forEach(k=>{const c=k.cloneNode(true);c.setAttribute('data-mqc','1');c.setAttribute('aria-hidden','true');c.querySelectorAll('a,button,input').forEach(n=>n.tabIndex=-1);el.appendChild(c)});el._half=el.scrollWidth-w0;el._pos=el.scrollLeft;
+  if(!el._mqev){el._mqev=1;const hold=()=>{el._hold=1;clearTimeout(el._rt)},rel=()=>{clearTimeout(el._rt);el._rt=setTimeout(()=>{el._hold=0;el._pos=el.scrollLeft},1500)};
+   ['touchstart','pointerdown','mouseenter'].forEach(ev=>el.addEventListener(ev,hold,{passive:true}));['touchend','touchcancel','pointerup','mouseleave'].forEach(ev=>el.addEventListener(ev,rel,{passive:true}));el.addEventListener('wheel',()=>{hold();rel()},{passive:true})}}
+ MQ.add(el)}
+function mqTick(t){const dt=Math.min(64,t-(_mqT||t));_mqT=t;if(!document.hidden)MQ.forEach(el=>{if(!el.isConnected){MQ.delete(el);return}if(el._hold||!el._half)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  el._pos=(el._pos==null?el.scrollLeft:el._pos)+dt*0.035;if(el._pos>=el._half)el._pos-=el._half;el.scrollLeft=el._pos});requestAnimationFrame(mqTick)}
+requestAnimationFrame(mqTick);setInterval(()=>{document.querySelectorAll('.rcs,.pvr').forEach(mqBind)},1000);
+/* --- «Etiquetanos» con la red social que cargue la dueña --- */
+const TGN=[['ig','Instagram'],['fb','Facebook'],['tk','TikTok']];
+function tgUrl(k,v){v=String(v||'').trim();if(!v)return'';if(/^https?:\/\//.test(v))return v;v=v.replace(/^@/,'');return k==='ig'?'https://www.instagram.com/'+v:k==='fb'?'https://www.facebook.com/'+v:'https://www.tiktok.com/@'+v}
+function tgCfg(){const b=db.biz||{},t=b.tagn;if(t&&typeof t==='object')return t;return{ig:b.ig||'',fb:b.fb||'',tk:''}}
+const TKI=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25F4EE" d="M9.4 9.6v-1a6 6 0 0 0-.8-.1 6.2 6.2 0 0 0-3.5 11.3 6.2 6.2 0 0 1 4.3-10.2z"/><path fill="#FE2C55" d="M9.6 21.2a2.9 2.9 0 0 0 2.9-2.8V3.5h2.7a5 5 0 0 1-.1-1h-3.7v14.9a2.9 2.9 0 0 1-4.2 2.5 2.9 2.9 0 0 0 2.4 1.3zM20.4 8.3V7.2a5 5 0 0 1-2.8-.8 5 5 0 0 0 2.8 1.9z"/><path fill="#fff" d="M17.6 6.4a5 5 0 0 1-1.2-3.3h-1A5 5 0 0 0 17.6 6.4zM8.6 13.7a2.9 2.9 0 0 0-1.3 5.4 2.9 2.9 0 0 1 3.4-4.5v-3.8a6 6 0 0 0-.8-.1h-.1v2.9a2.9 2.9 0 0 0-1.2.1zM20.4 8.3v2.9a8.4 8.4 0 0 1-4.9-1.6v7.4a6.2 6.2 0 0 1-9.6 5.2 6.2 6.2 0 0 0 10.6-4.4V10.4a8.4 8.4 0 0 0 4.9 1.6V8.4z"/></svg>`;
+function tcIg(){const c=tgCfg(),L=TGN.map(([k,n])=>[k,n,tgUrl(k,c[k])]).filter(x=>x[2]);
+ return`<div class="tcig"><span>💜 Agradecemos que nos puedas etiquetar en redes sociales y participar por beneficios ✨</span>${L.length?`<div class="tcgs">${L.map(([k,n,u])=>`<a class="tcgb tg-${k}" href="${esc(u)}" target="_blank" rel="noopener">${k==='ig'?IGI(18):k==='fb'?FBI(18):TKI(18)}<b>${n}</b></a>`).join('')}</div>`:''}</div>`}
+function tgCard(){const c=tgCfg();return`<div class="card shc" id="tgc"><h3>💜 Etiquetanos en redes</h3><p class="lbl">Aparece en la página del turno de cada clienta, debajo de su tarjeta. Pegá el link de tu perfil (o tu usuario con @). Si dejás uno vacío, ese botón no se muestra.</p>${TGN.map(([k,n])=>`<label class="lbl" style="margin-top:8px">${n}</label><input id="tg_${k}" value="${esc(c[k]||'')}" placeholder="${k==='ig'?'https://www.instagram.com/tuperfil':k==='fb'?'https://www.facebook.com/tuperfil':'https://www.tiktok.com/@tuperfil'}">`).join('')}<button class="btn s" style="margin-top:10px" onclick="tgSave()">Guardar redes</button></div>`}
+function tgSave(){const n={};TGN.forEach(([k])=>{n[k]=String(($('#tg_'+k)||{}).value||'').trim()});db.biz.tagn=n;saveSettings();try{o4Save()}catch(e){}toast('Redes guardadas ✓')}
+{const _n=exNeg;exNeg=function(){_n.apply(this,arguments);try{const tb=$('#tb');if(tab==='Negocio'&&tb&&!tb.querySelector('#tgc'))tb.insertAdjacentHTML('beforeend',tgCard())}catch(e){}}}
+/* --- buscador de turnos debajo de la tarjeta de frases de Inicio --- */
+function bsqHome(){try{if(!window._sess||location.hash!=='#admin')return;const q=document.querySelector('.aq');if(!q||q.offsetParent===null)return;const nx=q.nextElementSibling;if(nx&&nx.classList.contains('bsqb'))return;document.querySelectorAll('.bsqb.hm').forEach(e=>e.remove());q.insertAdjacentHTML('afterend','<button class="bsqb hm" onclick="bsqOpen()"><span class="bsqic">🔍</span><span>Buscar turno · N.º de reserva o nombre</span></button>')}catch(e){}}
+{const _p=pvApply;pvApply=function(){const r=_p.apply(this,arguments);bsqHome();return r}}
+setInterval(bsqHome,1500);
+/* --- roles del equipo: Panel del negocio / Encargado responsable --- */
+const SRN={panel:['🧾','Panel del negocio','Atiende el día a día: turnos, servicios y clientas.'],enc:['🛡️','Encargado responsable','Persona de confianza que puede manejar más cosas cuando vos no estás.']};
+const SRDEF={panel:{Pagos:false,cobros:false},enc:{Pagos:false,cobros:true}};
+const myEm=()=>String((window._sess&&window._sess.user&&window._sess.user.email)||'').toLowerCase();
+function sroleOf(em){const r=((db.biz||{}).sroles||{})[String(em||'').toLowerCase()];return r==='enc'?'enc':'panel'}
+function stfR(r){const b=db.biz||{},S=b.staffr||{};return S[r]||(r==='panel'?(b.staff||{}):{})}
+function stfOnR(r,k){const v=stfR(r)[k];return v===undefined?(SRDEF[r][k]!==false):v!==false}
+function staffOn(k){if(isOwnr())return true;return stfOnR(sroleOf(myEm()),k)}
+function stfSetR(r,k,v){db.biz.staffr={...(db.biz.staffr||{}),[r]:{...stfR(r),[k]:v}};if(r==='panel')db.biz.staff={...(db.biz.staff||{}),[k]:v};saveSettings();try{o4Save()}catch(e){}toast(v?'Ese rol ya lo ve':'Ese rol ya no lo ve')}
+function staffCard(){if(!isOwnr())return'';const R=window._stR||'panel';const T=(()=>{const r=window._role;window._role='propietario';const L=tabsFor();window._role=r;return L})().filter(t=>!['Administradores','Seguridad','Permisos'].includes(t));const K=[...T.map(t=>[t,TL(t)]),['cobros','Cobros del día (en Inicio)'],['historias','Agenda para historias (en Inicio)']];
+ return`<div class="card shc" id="stfc"><h3>👥 Qué puede ver tu equipo</h3><p class="lbl">Cada persona que invitás tiene un rol. Elegí el rol y prendé o apagá lo que puede ver. Vos siempre ves todo.</p><div class="srt">${Object.entries(SRN).map(([k,[ic,n]])=>`<button class="${R===k?'on':''}" onclick="window._stR='${k}';stfRe()">${ic} ${n}</button>`).join('')}</div><p class="lbl srd">${SRN[R][2]}${K.some(x=>x[0]==='Pagos')?' «Pagos» siempre pide la clave.':''}</p>${K.map(([k,l])=>swc(stfOnR(R,k),`stfSetR('${R}','${k}',this.checked)`,l,'')).join('')}</div>`}
+function stfRe(){const o=$('#stfc');if(!o)return;const t=document.createElement('div');t.innerHTML=staffCard();const n=t.querySelector('#stfc');n&&o.replaceWith(n)}
+function sroleSet(em,r){db.biz.sroles={...(db.biz.sroles||{}),[String(em).toLowerCase()]:r};saveSettings();try{o4Save()}catch(e){}toast('Rol cambiado a «'+SRN[r][1]+'» ✓');try{loadAdmins()}catch(e){}}
+const srSel=(em,cur)=>`<select class="rsel srs" onchange="sroleSet('${esc(em)}',this.value)" aria-label="Rol">${Object.entries(SRN).map(([k,[ic,n]])=>`<option value="${k}"${cur===k?' selected':''}>${ic} ${n}</option>`).join('')}</select>`;
+{const _a=addAdmin;addAdmin=async function(){const e=String(($('#ae')||{}).value||'').trim().toLowerCase(),r=($('#arole')||{}).value||'panel';const res=await _a.apply(this,arguments);try{if(e&&/@/.test(e)){db.biz.sroles={...(db.biz.sroles||{}),[e]:r};saveSettings();try{o4Save()}catch(x){}}}catch(x){}return res}}
+{const _l=loadAdmins;loadAdmins=async function(){const r=await _l.apply(this,arguments);try{const tb=$('#tb');if(!tb||tab!=='Administradores'||!isOwnr())return r;
+ const ae=$('#ae');if(ae&&!$('#arole'))ae.insertAdjacentHTML('afterend',`<label class="lbl" style="margin-top:8px">Rol de esta persona</label><select id="arole" class="srs">${Object.entries(SRN).map(([k,[ic,n]])=>`<option value="${k}">${ic} ${n}</option>`).join('')}</select>`);
+ tb.querySelectorAll('.row').forEach(row=>{const d=row.firstElementChild;if(!d||d.querySelector('.srs'))return;const em=(d.childNodes[0]&&d.childNodes[0].textContent||'').trim().toLowerCase();const b=d.querySelector('.rolb.inv');if(!b||!/@/.test(em))return;const cur=sroleOf(em);b.innerHTML=SRN[cur][0]+' '+SRN[cur][1];b.insertAdjacentHTML('afterend','<div class="srw">'+srSel(em,cur)+'</div>')})}catch(e){console.error(e)}return r}}
 svMark();
 bootApp();
 </script></body></html>
