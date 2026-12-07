@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://ydwbqbrdejtghydpczas.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Luciana Moyano Studio | Pestañas y cejas</title><meta name="description" content="Luciana Moyano Studio: extensiones de pestañas, lifting, técnica tradicional y estilismo de cejas en Gregorio de Laferrere. Reservá tu turno online."><meta property="og:type" content="website"><meta property="og:site_name" content="Luciana Moyano Studio"><meta property="og:title" content="Luciana Moyano Studio · Pestañas y cejas"><meta property="og:description" content="Extensiones de pestañas, lifting, técnica tradicional y cejas en Gregorio de Laferrere. Reservá tu turno online ✨"><meta property="og:url" content="https://estetica-tienda.onrender.com/"><meta property="og:image" content="https://estetica-tienda.onrender.com/img/og-studio.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="es_AR"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="image" href="img/lm-logo2.webp"><link rel="preload" as="image" href="img/lm-banner.webp" fetchpriority="high"><meta name="theme-color" content="#0e0614"><link rel="icon" type="image/png" href="lm2-favicon.png"><link rel="apple-touch-icon" href="lm2-apple.png"><link rel="manifest" href="manifest2.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,300&family=Cormorant+Garamond:wght@600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,300&family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff7fc;--ink:#3b1d4f;--pk:#b13cf0;--pk2:#e3a3ff;--li:#d9c2f7;--card:#fff;--mut:#7a6a88;--ln:#f1d9ec;--pu:#5b2d91;--ft:#3b1d4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root{--bg:#0e0614;--ink:#fff;--card:#201030;--mut:#cdb9ea;--ln:#3d2556;--li:#5b3d86}html:not(.x){background:radial-gradient(120% 55% at 50% 0%,color-mix(in srgb,var(--pu) 38%,#0e0614) 0,#0e0614 72%) #0e0614}body:not(.adm){background:transparent}
@@ -1792,6 +1792,8 @@ body:not(.adm) #ov .sh .cbtn{max-width:100%;box-sizing:border-box}
 .stb2{order:999;align-self:center;display:block;margin:18px auto 8px;padding:6px 14px;font:500 13px Poppins,sans-serif;color:rgba(255,255,255,.75);background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:999px}
 @media(max-width:759px){.atw{margin-left:-16px!important;margin-right:-16px!important;width:calc(100% + 32px)!important;max-width:none!important}.atw .qa{display:none!important}.atabs{padding-left:12px!important;padding-right:12px!important}}
 @media(min-width:760px){.scw{grid-template-columns:repeat(3,1fr)}}
+.tch{display:block;margin:6px auto 0;background:none;border:0;color:#e9c8ff;font:500 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 8px}
+
 /* v46 */
 .tcig{flex-wrap:wrap}.tcig>span{flex:1 1 100%}.tcgs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .tcgb{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 12px;border-radius:999px;color:#fff!important;text-decoration:none!important;font-size:13.5px;letter-spacing:.01em;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -4892,10 +4894,10 @@ function bkDetHtml(R){let h='',pv=null;R.forEach(r=>{const grp=r[1]==='Profesion
  h+=r[3]==='f'?`<span class="f">${r[2]}</span>`:`<span class="l"><i>${r[0]}</i>${r[1]}</span><span class="v${r[3]==='g'?' g':r[3]==='a'?' a':''}">${r[2]}</span>`});return`<div class="bkdg">${h}</div>`}
 {const _bi=bkItem;bkItem=function(b){let h=_bi.apply(this,arguments);try{
  h=h.replace(/ · <a href="(https:\/\/wa\.me[^"]*)" target="_blank" rel="noopener">([^<]*)<\/a>/,'<a class="bktel" href="$1" target="_blank" rel="noopener">📱 $2</a>');
- const i2=h.indexOf('class="bkit2"'),ist=h.indexOf('<span class="bkst',i2);
- if(i2>=0&&ist>0){const seg=h.slice(i2,ist),ks=seg.lastIndexOf('<small>'),ke=ks>=0?seg.indexOf('</small>',ks):-1;
-  if(ks>=0&&ke>ks){const inner=seg.slice(ks+7,ke),R=inner.trim()?bkDetRows(inner):[];
-   if(R.length){const e1=h.indexOf('</span></div>',ist);if(e1>0){const cut=h.slice(0,e1+13);const rest=h.slice(e1+13);h=cut.slice(0,i2+ks)+cut.slice(i2+ke+8)+bkDetHtml(R)+rest}}}}}catch(e){console.error(e)}return h}}
+ const T=document.createElement('template');T.innerHTML=h;const it=T.content.querySelector('.bkit');const k1=it&&it.querySelector(':scope>.bkit1'),k2=k1&&k1.querySelector('.bkit2');
+ if(it&&k1&&k2){const sm=[...k2.children].filter(e=>e.tagName==='SMALL').pop();if(sm&&sm.innerHTML.trim()){const R=bkDetRows(sm.innerHTML);if(R.length){sm.remove();k1.insertAdjacentHTML('afterend',bkDetHtml(R))}}
+  const stray=[...k1.children].filter(e=>e.classList&&e.classList.contains('bkch'));if(stray.length){let cr=it.querySelector(':scope>.bkcr');if(!cr){cr=document.createElement('div');cr.className='bkcr';it.appendChild(cr)}stray.forEach(e=>cr.insertBefore(e,cr.firstChild))}
+  h=T.innerHTML}}catch(e){console.error(e)}return h}}
 
 /* --- v43: tarjeta «Turno confirmado» que la clienta ve y descarga desde el link del mensaje --- */
 const TCPAY={mp:'Mercado Pago',transfer:'Transferencia',transferencia:'Transferencia',efectivo:'Efectivo',tarjeta:'Tarjeta',gift:'Gift card'};
@@ -4951,7 +4953,7 @@ async function tcDraw(b){const W=1448,H=1086,c=document.createElement('canvas');
  return c}
 async function tcBlob(){const c=await tcDraw(window._bkMy||{});return await new Promise(r=>c.toBlob(r,'image/jpeg',.93))}
 async function tcSave(){const b=await tcBlob(),n='Turno confirmado.jpg',u=URL.createObjectURL(b);try{const f=new File([b],n,{type:'image/jpeg'});if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Tarjeta descargada ✓')}
-{const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&['reservado','asignado','completado'].includes(b.status)){const sh=document.querySelector('#ov .tts');if(sh&&!sh.querySelector('.tcw')){const h=sh.querySelector('.ttt');h&&h.insertAdjacentHTML('afterend','<div class="tcw"><div class="tcim"><span>Preparando tu tarjeta…</span></div><button class="ttb p tcdl" onclick="tcSave()">📥<span>Descargar mi tarjeta de turno</span></button>'+tcIg()+'</div>');const c=await tcDraw(b);const im=sh.querySelector('.tcim');if(im)im.innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="Turno confirmado">`}}}catch(e){console.error(e)}return r}}
+{const _m=bkMy;bkMy=async function(){const r=await _m.apply(this,arguments);try{const b=window._bkMy;if(b&&['reservado','asignado','completado'].includes(b.status)){const sh=document.querySelector('#ov .tts');if(sh&&!sh.querySelector('.tcw')){const h=sh.querySelector('.ttt');h&&h.insertAdjacentHTML('afterend','<div class="tcw"><div class="tcim"><span>Preparando tu tarjeta…</span></div><button class="ttb p tcdl" onclick="tcSave(1)">📥<span>Descargar para historias</span></button><button class="tch" onclick="tcSave(0)">o descargala horizontal</button>'+tcIg()+'</div>');const c=await tcDraw(b);const im=sh.querySelector('.tcim');if(im)im.innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="Turno confirmado">`}}}catch(e){console.error(e)}return r}}
 {const _f=bkFill;bkFill=function(k,b){let t=_f.apply(this,arguments);try{if(k==='conf'&&b&&b.mtok){const c=b.customer||{},nm=String(c.n||'').trim().split(/\s+/)[0]||'';
  t='¡Hola '+nm+'! 💜 Tu turno quedó confirmado. ¡Muchas gracias por elegir '+(db.biz.name||'Luciana Moyano Studio')+' y confiar en nuestro trabajo! ✨\n\n🎟️ Tu tarjeta con el turno confirmado:\n👉 '+mtShort(b.mtok)+(selfOn()?'\n\n🔁 Si necesitás modificar o cancelar tu turno, podés hacerlo desde este mismo enlace.':'')+'\n\n💜 ¡Nos encanta acompañarte y esperamos que disfrutes tu experiencia con nosotros!'}}catch(e){}return t}}
 
@@ -5071,6 +5073,39 @@ const srSel=(em,cur)=>`<select class="rsel srs" onchange="sroleSet('${esc(em)}',
 {const _l=loadAdmins;loadAdmins=async function(){const r=await _l.apply(this,arguments);try{const tb=$('#tb');if(!tb||tab!=='Administradores'||!isOwnr())return r;
  const ae=$('#ae');if(ae&&!$('#arole'))ae.insertAdjacentHTML('afterend',`<label class="lbl" style="margin-top:8px">Rol de esta persona</label><select id="arole" class="srs">${Object.entries(SRN).map(([k,[ic,n]])=>`<option value="${k}">${ic} ${n}</option>`).join('')}</select>`);
  tb.querySelectorAll('.row').forEach(row=>{const d=row.firstElementChild;if(!d||d.querySelector('.srs'))return;const em=(d.childNodes[0]&&d.childNodes[0].textContent||'').trim().toLowerCase();const b=d.querySelector('.rolb.inv');if(!b||!/@/.test(em))return;const cur=sroleOf(em);b.innerHTML=SRN[cur][0]+' '+SRN[cur][1];b.insertAdjacentHTML('afterend','<div class="srw">'+srSel(em,cur)+'</div>')})}catch(e){console.error(e)}return r}}
+
+/* --- v47: tarjeta para compartir (sin precios ni teléfonos) + formato historia --- */
+const TCBG2='img/tc-card2.webp';
+async function tcDraw(b){const W=1672,H=941,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.race([Promise.all(['italic 600 110px "Cormorant Garamond"','600 54px Poppins'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ const bg=new Image();bg.src=TCBG2;try{await Promise.race([bg.decode(),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+ if(bg.naturalWidth)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#0b0410';x.fillRect(0,0,W,H)}
+ const glow=(r,col)=>{x.shadowColor=r?(col||'rgba(255,170,255,.75)'):'transparent';x.shadowBlur=r||0};
+ /* nombre protagonista */ let nm=String(b.cn||'').trim().replace(/\s+/g,' ');if(!nm)nm='¡Gracias por elegirnos!';
+ const NF=z=>`italic 600 ${z}px "Cormorant Garamond", Georgia, serif`;let z=124,L1=[nm];x.font=NF(z);
+ while(x.measureText(nm).width>1060&&z>84){z-=2;x.font=NF(z)}
+ if(x.measureText(nm).width>1060){const w=nm.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),d=w.slice(i).join(' ');x.font=NF(80);const m=Math.max(x.measureText(a).width,x.measureText(d).width);if(!best||m<best[0])best=[m,a,d]}
+  if(best){L1=[best[1],best[2]];z=74;x.font=NF(z);while(Math.max(...L1.map(t=>x.measureText(t).width))>1150&&z>44){z-=2;x.font=NF(z)}}else{while(x.measureText(nm).width>1150&&z>40){z-=2;x.font=NF(z)}}}
+ x.textAlign='center';x.fillStyle='#fff';glow(18);
+ const cy=418;if(L1.length===1){x.fillText(L1[0],836,cy+z*.33)}else{x.fillText(L1[0],836,cy-z*.22);x.fillText(L1[1],836,cy+z*.74)}glow(0);
+ if(L1.length===1){const tw=x.measureText(L1[0]).width,l=836-tw/2-40,r=836+tw/2+40;const ln=(a,b2)=>{if(b2-a<50)return;const g=x.createLinearGradient(a,0,b2,0);g.addColorStop(0,'rgba(255,190,255,0)');g.addColorStop(1,'rgba(255,215,255,.95)');x.strokeStyle=g;x.lineWidth=2.4;glow(10);x.beginPath();x.moveTo(a,cy+8);x.lineTo(b2,cy+8);x.stroke();glow(0)};
+  ln(178,l);{const g=x.createLinearGradient(r,0,1500,0);g.addColorStop(0,'rgba(255,215,255,.95)');g.addColorStop(1,'rgba(255,190,255,0)');if(1500-r>=50){x.strokeStyle=g;x.lineWidth=2.4;glow(10);x.beginPath();x.moveTo(r,cy+8);x.lineTo(1500,cy+8);x.stroke();glow(0)}}}
+ /* servicio */ const sv=String(b.service||'').trim(),SF=q=>`600 ${q}px Poppins`;let q=54,S=[sv];x.font=SF(q);while(x.measureText(sv).width>660&&q>34){q--;x.font=SF(q)}
+ if(x.measureText(sv).width>660){const w=sv.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),d=w.slice(i).join(' ');x.font=SF(30);const m=Math.max(x.measureText(a).width,x.measureText(d).width);if(!best||m<best[0])best=[m,a,d]}
+  if(best){S=[best[1],best[2]];q=32;x.font=SF(q);while(Math.max(...S.map(t=>x.measureText(t).width))>660&&q>18){q--;x.font=SF(q)}}}
+ x.save();x.translate(960,556);x.transform(1,0,-0.16,1,0,0);x.fillStyle='#f4eaff';glow(10);x.textAlign='center';
+ if(S.length===1)x.fillText(S[0],0,q*.36);else{x.fillText(S[0],0,-q*.2);x.fillText(S[1],0,q*.95)}x.restore();glow(0);
+ return c}
+async function tcStory(b){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const card=await tcDraw(b);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#12031c');g.addColorStop(.5,'#1c0629');g.addColorStop(1,'#0b0212');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const rg=(cx,cy,r,col)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W,H)};rg(540,960,760,'rgba(150,40,200,.35)');rg(0,0,520,'rgba(200,60,240,.35)');rg(W,H,620,'rgba(200,60,240,.4)');
+ x.save();x.globalCompositeOperation='lighter';[[0,330,300,120,700,-20],[W,H-330,W-300,H-120,W-700,H+20]].forEach(([a,b2,c2,d,e,f])=>{for(let i=0;i<3;i++){x.beginPath();x.moveTo(a,b2+i*14);x.quadraticCurveTo(c2,d+i*12,e,f+i*10);x.strokeStyle=`rgba(${i?'200,80,255':'255,220,255'},${i?.3:.8})`;x.lineWidth=i?6:2;x.shadowColor='rgba(220,90,255,.9)';x.shadowBlur=26;x.stroke()}});x.restore();
+ const cw=1020,ch=cw*card.height/card.width,cx=(W-cw)/2,cy=(H-ch)/2-40;x.save();x.shadowColor='rgba(210,80,255,.6)';x.shadowBlur=60;x.drawImage(card,cx,cy,cw,ch);x.restore();
+ const t=tgCfg(),ig=String(t.ig||'').trim();if(ig){const h='@'+ig.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?#].*$/,'').replace(/^@/,'');x.textAlign='center';x.font='500 44px Poppins';x.fillStyle='#f6dcff';x.shadowColor='rgba(220,90,255,.8)';x.shadowBlur=16;x.fillText(h,W/2,cy+ch+140);x.shadowBlur=0}
+ return c}
+async function tcSave(v){const b0=window._bkMy||{};const c=v===0?await tcDraw(b0):await tcStory(b0);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),n=v===0?'Turno confirmado.jpg':'Turno confirmado historia.jpg',u=URL.createObjectURL(b);
+ try{const f=new File([b],n,{type:'image/jpeg'});if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Tarjeta descargada ✓')}
 svMark();
 bootApp();
 </script></body></html>
