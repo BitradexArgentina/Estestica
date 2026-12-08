@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luciana Moyano Academy</title>
+<title>Luciana Moyano Academy</title><meta property="og:type" content="website"><meta property="og:site_name" content="Luciana Moyano Studio"><meta property="og:title" content="Luciana Moyano Academy · Tu campus"><meta property="og:description" content="Ingresá a tu campus y comenzá tu formación."><meta property="og:image" content="https://estetica-academia-preview.onrender.com/img/og-studio.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--b:#b13cf0;--g:#e3a3ff;--c:#1a0d29;--l:rgba(255,255,255,.12);--m:#cdb9ea;--ok:#10b981}
@@ -293,9 +293,9 @@ function campus(){var me=D.me?find(D.me):[];
   var ls=D.lessons.filter(function(l){return l.cid===c.id}),dn=ls.filter(function(l){return D.done[s.email+l.id]}).length,pc=ls.length?Math.round(dn*100/ls.length):0,sel=ls.filter(function(l){return l.id===D.sel})[0]||ls[0];
   h+='<div class="card"><div class="row"><span class="tag ok">✓ Acceso activo</span><span class="m" style="font-size:12px">'+(left<=30?"⚠️ ":"")+'Vence el '+fdate(s.exp)+' ('+left+' días)</span></div><h2>'+esc(c.t)+'</h2><div class="bar"><i style="width:'+pc+'%"></i></div><div class="m" style="font-size:13px">'+dn+' de '+ls.length+' clases · '+pc+'%</div>'+(pc===100&&ls.length?'<button class="btn w g" style="margin-top:10px" data-cert="'+s.id+'">🎓 Descargar mi certificado</button>':"")+'</div>';
   if(!ls.length){h+='<div class="card m">Todavía no hay clases cargadas.</div>';return}
-  var last="";h+='<div class="lw"><div class="card" style="max-height:460px;overflow:auto">';
+  var last="";h+='<div class="lw"><details class="card cdet" open><summary class="cdt"><span>'+esc((course(s.cid)||{}).t||"Curso")+'</span><small>'+ls.length+' clases · 3 módulos</small></summary><div style="max-height:460px;overflow:auto;padding:2px 14px 12px">';
   ls.forEach(function(l){if(l.mod!==last){h+='<div class="mh">'+esc(l.mod||"Clases")+'</div>';last=l.mod}h+='<div class="li'+(sel&&sel.id===l.id?" on":"")+'" data-l="'+l.id+'"><i>'+(l.type==="yt"?"▶":l.type==="pdf"?"📄":"🖼")+'</i><span style="flex:1">'+esc(l.t)+'</span>'+(D.done[s.email+l.id]?'<i style="color:#6ee7b7">✓</i>':"")+'</div>'});
-  h+='</div><div class="card">'+player(sel)+'<button class="btn w ok" style="margin-top:12px" data-dn="'+esc(s.email+sel.id)+'">'+(D.done[s.email+sel.id]?"✓ Vista (tocá para desmarcar)":"Marcar como vista")+'</button></div></div>'});
+  h+='</div></details><div class="card">'+player(sel)+'<button class="btn w ok" style="margin-top:12px" data-dn="'+esc(s.email+sel.id)+'">'+(D.done[s.email+sel.id]?"✓ Vista (tocá para desmarcar)":"Marcar como vista")+'</button></div></div>'});
  app.innerHTML=h+'</div>';wire();
  $("#so").onclick=function(){D.me="";save();campus()};$("#ac").onclick=function(){account(me[0])};
  A("[data-l]",function(x){x.onclick=function(){D.sel=x.getAttribute("data-l");save();campus()}});
@@ -518,11 +518,11 @@ function campus(){var me=D.me?find(D.me):[];
   var ls=D.lessons.filter(function(l){return l.cid===c.id}),dn=ls.filter(function(l){return D.done[s.email+l.id]}).length,pc=ls.length?Math.round(dn*100/ls.length):0,sel=ls.filter(function(l){return l.id===D.sel})[0]||ls[0];
   h+='<div class="card"><div class="row"><span class="tag ok">✓ Acceso activo</span><span class="m" style="font-size:12px">'+(left<=30?"⚠️ ":"")+'Vence el '+fdate(s.exp)+' ('+left+' días)</span></div><h2>'+esc(c.t)+'</h2><div class="bar"><i style="width:'+pc+'%"></i></div><div class="m" style="font-size:13px">'+dn+' de '+ls.length+' clases · '+pc+'%</div>'+(pc===100&&ls.length?'<button class="btn w g" style="margin-top:10px" data-cert="'+s.id+'">🎓 Descargar mi certificado</button>':"")+'</div>';
   if(!ls.length){h+='<div class="card m">Todavía no hay clases cargadas.</div>';return}
-  var last="";h+='<div class="lw"><div class="card" style="max-height:460px;overflow:auto">';
+  var last="";h+='<div class="lw"><details class="card cdet" open><summary class="cdt"><span>'+esc((course(s.cid)||{}).t||"Curso")+'</span><small>'+ls.length+' clases · 3 módulos</small></summary><div style="max-height:460px;overflow:auto;padding:2px 14px 12px">';
   ls.forEach(function(l){if(l.mod!==last){h+='<div class="mh">'+esc(l.mod||"Clases")+'</div>';last=l.mod}h+='<div class="li'+(sel&&sel.id===l.id?" on":"")+'" data-l="'+l.id+'"><i>'+(l.type==="yt"?"▶":l.type==="pdf"?"📄":"🖼")+'</i><span style="flex:1">'+esc(l.t)+'</span>'+(D.done[s.email+l.id]?'<i style="color:#6ee7b7">✓</i>':"")+'</div>'});
-  h+='</div><div class="card">'+player(sel)+'<button class="btn w ok" style="margin-top:12px" data-dn="'+esc(s.email+sel.id)+'">'+(D.done[s.email+sel.id]?"✓ Vista (tocá para desmarcar)":"Marcar como vista")+'</button></div></div>'});
+  h+='</div></details><div class="card">'+player(sel)+'<button class="btn w ok" style="margin-top:12px" data-dn="'+esc(s.email+sel.id)+'">'+(D.done[s.email+sel.id]?"✓ Vista (tocá para desmarcar)":"Marcar como vista")+'</button></div></div>'});
  app.innerHTML=h+'</div>';wire();
- var lv0=$("#lv");if(lv0){var w0=document.createElement("div");w0.className="wmv";w0.textContent=D.me;lv0.appendChild(w0)}
+ var lv0=$("#lv");if(lv0){var w0=document.createElement("div");w0.className="wmv";w0.textContent=(me[0]&&me[0].mail)||"Luciana Moyano Academy";lv0.appendChild(w0)}
  $("#so").onclick=function(){D.me="";save();campus()};$("#ac").onclick=function(){account(me[0])};
  A("[data-l]",function(x){x.onclick=function(){D.sel=x.getAttribute("data-l");save();campus()}});
  A("[data-dn]",function(b){b.onclick=function(){var i=b.getAttribute("data-dn");D.done[i]=!D.done[i];save();campus()}});
@@ -726,14 +726,14 @@ function campus(){var me=D.me?find(D.me):[];
   (cu?'<div class="ban">💳 Cuota '+(s.paidN+1)+' de '+s.cuotas+' vence el '+fdate(s.due)+' · <a href="#/saldo/'+s.id+'" style="text-decoration:underline">Pagar cuota</a></div>':"")+
   (pc===100&&ls.length?(hasEx&&!passed?'<button class="btn w g" style="margin-top:10px" data-ex="'+s.id+'">📝 Rendir examen final</button>':'<button class="btn w g" style="margin-top:10px" data-cert="'+s.id+'">🎓 Descargar mi certificado</button>'):"")+'</div>';
   if(!ls.length){h+='<div class="card m">Todavía no hay clases cargadas.</div>';return}
-  var last="";h+='<div class="lw"><div class="card" style="max-height:460px;overflow:auto">';
+  var last="";h+='<div class="lw"><details class="card cdet" open><summary class="cdt"><span>'+esc((course(s.cid)||{}).t||"Curso")+'</span><small>'+ls.length+' clases · 3 módulos</small></summary><div style="max-height:460px;overflow:auto;padding:2px 14px 12px">';
   ls.forEach(function(l){if(l.mod!==last){h+='<div class="mh">'+esc(l.mod||"Clases")+'</div>';last=l.mod}h+='<div class="li'+(sel&&sel.id===l.id?" on":"")+'" data-l="'+l.id+'"><i>'+(l.type==="yt"?"▶":l.type==="pdf"?"📄":"🖼")+'</i><span style="flex:1">'+esc(l.t)+'</span>'+(D.done[s.email+l.id]?'<i style="color:#6ee7b7">✓</i>':"")+'</div>'});
-  h+='</div><div class="card">'+player(sel)+'<button class="btn w ok" style="margin-top:12px" data-dn="'+esc(s.email+sel.id)+'">'+(D.done[s.email+sel.id]?"✓ Vista (tocá para desmarcar)":"Marcar como vista")+'</button></div></div>'});
+  h+='</div></details><div class="card">'+player(sel)+'<button class="btn w ok" style="margin-top:12px" data-dn="'+esc(s.email+sel.id)+'">'+(D.done[s.email+sel.id]?"✓ Vista (tocá para desmarcar)":"Marcar como vista")+'</button></div></div>'});
  h+=liveHtml(me);
  if(me.some(function(s){return s.st==="pagado"})){if(P("comu")&&D.site.comu)h+='<div class="card row"><div><b>💬 Comunidad de alumnas</b><div class="m" style="font-size:13px">Compartí tus trabajos y resolvé dudas</div></div><a class="btn s g" target="_blank" rel="noopener" href="'+esc(D.site.comu)+'">Unirme</a></div>';
   if(P("ref")&&rc)h+='<div class="card"><h3>🎁 Recomendá a una amiga</h3><p class="m" style="font-size:13px">Tu amiga tiene '+rc.val+'% off con tu código y vos sumás beneficios.</p>'+cpy(["Tu código",rc.code])+'<div class="row" style="margin:6px 0 0"><span class="m" style="font-size:12px">Amigas que lo usaron: <b>'+uses+'</b></span><a class="btn s ok" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Mirá la academia de Luciana Moyano! Con mi código "+rc.code+" tenés "+rc.val+"% de descuento 💛")+'">Compartir por WhatsApp</a></div></div>'}
  app.innerHTML=h+'</div>';wire();A("[data-cp]",cpf);
- var lv0=$("#lv");if(lv0){var w0=document.createElement("div");w0.className="wmv";w0.textContent=D.me;lv0.appendChild(w0)}
+ var lv0=$("#lv");if(lv0){var w0=document.createElement("div");w0.className="wmv";w0.textContent=(me[0]&&me[0].mail)||"Luciana Moyano Academy";lv0.appendChild(w0)}
  $("#so").onclick=function(){D.me="";save();campus()};$("#ac").onclick=function(){account(first)};$("#ins").onclick=installApp;
  A("[data-l]",function(x){x.onclick=function(){D.sel=x.getAttribute("data-l");save();campus()}});
  A("[data-dn]",function(b){b.onclick=function(){var i=b.getAttribute("data-dn");D.done[i]=!D.done[i];save();campus()}});
@@ -1091,8 +1091,8 @@ function msgFor(s,key,extra){var c=course(s.cid)||{t:""},t=(D.msgs[key]||NEWMSG[
  return"https://wa.me/"+esc(s.wa)+"?text="+encodeURIComponent(t.replace(/\{(\w+)\}/g,function(_,k){return m[k]==null?"":m[k]}))}
 function credModal(s,pass){var c=course(s.cid),u=s.user||s.email,ex=String(pass).charAt(0)==="(";
  var url=msgFor(s,ex?"otroCurso":"bienvenida",{clave:pass});
- var o=modal('<div class="row"><h2>Acceso habilitado</h2><button class="btn s o" id="x">Cerrar</button></div><p class="m">'+esc(s.name)+' · '+esc(c?c.t:"")+'</p>'+(ex?'<div class="ban">Esta alumna ya tenía cuenta. Usa su usuario y contraseña de siempre.</div>':cpy(["Usuario genérico",u])+cpy(["Contraseña temporal",pass]))+cpy(["Enlace de ingreso",loginLink(u)])+'<a class="btn w ok" style="margin:12px 0 8px" target="_blank" rel="noopener" href="'+url+'">Enviar mensaje por WhatsApp</a><div class="ban">El mensaje ya viene redactado, con los datos y el paso a paso. La clave se muestra solo ahora. La alumna agrega su email real y crea su contraseña al primer ingreso.</div>');
- $("#x",o).onclick=function(){o.remove();panel()};A("[data-cp]",cpf,o)}
+ var o=modal('<div class="row"><h2>Acceso habilitado</h2><button class="btn s o" id="x">Cerrar</button></div><p class="m" style="overflow-wrap:anywhere">'+esc(s.name)+' · '+esc(c?c.t:"")+'</p><a class="btn w ok" style="margin:10px 0" target="_blank" rel="noopener" href="'+url+'">Enviar credenciales por WhatsApp</a><div class="ban" style="overflow-wrap:anywhere;font-size:13px">Si WhatsApp no se abrió solo, tocá el botón verde. El mensaje ya va redactado con usuario, contraseña, enlace y paso a paso: no tenés que copiar nada.<br><br><b>Usuario:</b> '+esc(u)+(ex?"":'<br><b>Contraseña temporal:</b> '+esc(pass))+'</div>');
+ $("#x",o).onclick=function(){o.remove();panel()};try{window.open(url,"_blank")}catch(e){}}
 /* ---------- datos de prueba: 3 cursos × 3 módulos × 10 clases ---------- */
 var CLS={c1:{"Básico":["Bienvenida y cómo usar el campus","Materiales y herramientas","Anatomía del ojo y de la pestaña","Bioseguridad e higiene","Armado del puesto de trabajo","Postura y ergonomía","Preparación de la clienta","Cómo tomar la pinza","Aislamiento pelo a pelo","Primer práctico guiado"],"Intermedio":["Mapeo del ojo","Elección de curvatura y largo","Técnica clásica paso a paso","Pegamentos y adhesivos","Retoque y relleno","Errores frecuentes y cómo corregirlos","Diseños según el rostro","Cuidados posteriores para la clienta","Tiempos y rendimiento","Práctica guiada completa"],"Avanzado":["Técnica de volumen ruso","Armado de abanicos","Híbridas y mega volumen","Diseños especiales","Retiro seguro","Fotografía profesional de tus trabajos","Cómo fijar tus precios","Atención y fidelización de clientas","Redes sociales para tu negocio","Examen final y próximos pasos"]},
 c2:{"Básico":["Bienvenida y cómo usar el campus","Anatomía y crecimiento de la ceja","Materiales y herramientas","Bioseguridad e higiene","Análisis del rostro","Mapeo con regla y compás","Visagismo básico","Depilación con pinza y cera","Cuidados antes y después","Práctica guiada de diseño"],"Intermedio":["Diseño personalizado","Corrección de asimetrías","Colorimetría y henna","Tinte de cejas","Laminado: teoría","Laminado paso a paso","Productos y tiempos de exposición","Errores frecuentes","Retoques y mantenimiento","Práctica guiada completa"],"Avanzado":["Laminado en cejas difíciles","Laminado combinado con tinte","Efectos naturales y definidos","Casos reales comentados","Fotografía de antes y después","Precios y paquetes","Atención a clientas","Marketing y redes sociales","Armado de tu portfolio","Examen final y próximos pasos"]},
@@ -1171,8 +1171,11 @@ function grant(s){if(!CL.owner||!CL.ses){grant_o(s);return}
  (async function(){try{CL.loadedAt=0;await cloudPush();if(!s.rid){toast("Guardando… probá de nuevo en unos segundos");return}
   var r=await CL.sb.functions.invoke("academia-grant",{body:{student_id:s.rid}});if(r.error||!r.data||!r.data.ok){toast("No se pudo crear el acceso: "+((r.data&&r.data.error)||(r.error&&r.error.message)||""));return}
   s.user=r.data.login;
-  if(r.data.existing){genPass_n="(la que ya tiene)";grant_o(s);genPass_n=null;s.must=false;s.pass=""}else{genPass_n=r.data.password;grant_o(s);genPass_n=null;s.pass=r.data.password}}catch(e){toast("Error al habilitar");cloudErr(e)}})()}
+  var oth=D.students.filter(function(x){return x.email===s.email&&x.id!==s.id}),sv=oth.map(function(x){return x.pass});oth.forEach(function(x){x.pass=""});
+  genPass_n=r.data.password;grant_o(s);genPass_n=null;s.pass=r.data.password;oth.forEach(function(x,i){x.pass=sv[i]})}catch(e){toast("Error al habilitar");cloudErr(e)}})()}
 function panel(){panel_o();var pb=document.getElementById("pb9");if(pb&&!editId)pb.insertAdjacentHTML("afterbegin",hint(tab));
  var n=alertsNew().length,b=document.getElementById("bl");if(b){b.textContent="Alertas"+(n?" ("+n+")":"");b.onclick=alertsModal}var pa=document.getElementById("pa");if(pa)pa.remove()}
+
+(function(){var st=document.createElement("style");st.textContent=".cdet{padding:0!important;overflow:hidden}.cdt{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:14px 16px;background:linear-gradient(135deg,rgba(201,162,75,.16),rgba(201,162,75,.04));border-bottom:1px solid rgba(201,162,75,.25)}.cdt::-webkit-details-marker{display:none}.cdt span{font-size:16px;font-weight:600;color:var(--g);line-height:1.3}.cdt small{opacity:.75;font-size:12px;white-space:nowrap}.cdt:after{content:'\\25BE';color:var(--g);margin-left:6px}.cdet:not([open]) .cdt{border-bottom:0}";document.head.appendChild(st)})();
 
 </script></body></html>
