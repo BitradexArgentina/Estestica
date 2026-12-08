@@ -1,4 +1,5 @@
--- PENDIENTE (demo v9.48) — gift cards: quién descontó + saldo y movimientos para quien la recibe (sin DROP):
+-- APLICADO EN LA REAL el 2026-12-07 23:00 (migración studio_v940_v948_aprobado_0712)
+-- (era PENDIENTE demo v9.48) — gift cards: quién descontó + saldo y movimientos para quien la recibe (sin DROP):
 create or replace function public.gc_use(p_code text, p_amount numeric, p_note text default ''::text)
  returns jsonb language plpgsql security definer set search_path to 'public' as $function$
 declare g public.gift_cards%rowtype; n numeric := round(coalesce(p_amount,0)); w text;
@@ -23,7 +24,8 @@ revoke all on function public.gc_movs(text) from public;
 grant execute on function public.gc_movs(text) to anon, authenticated;
 -- FIN PENDIENTE v9.48
 
--- PENDIENTE (demo v9.40) — aplicar al aprobar (sin DROP):
+-- APLICADO EN LA REAL el 2026-12-07 23:00 (misma migración)
+-- (era PENDIENTE demo v9.40) (sin DROP):
 -- mensajes de WhatsApp ya enviados a cada clienta (para avisar antes de repetir uno)
 create table if not exists public.wa_log(k text primary key, at timestamptz not null default now(), who text);
 alter table public.wa_log enable row level security;
@@ -35,7 +37,6 @@ begin
   if coalesce(p_k,'') !~ '^[0-9]{8,15}\.[0-9a-z]{1,10}$' then return false; end if;
   select name into w from public.panel_who where user_id=auth.uid();
   insert into public.wa_log(k,at,who) values(p_k,now(),w) on conflict (k) do update set at=now(), who=excluded.who;
-  delete from public.wa_log where at < now()-interval '60 days';
   return true;
 end $f$;
 create or replace function public.wa_list(p_days int default 45) returns table(k text, at timestamptz, who text) language plpgsql stable security definer set search_path to 'public' as $f$
