@@ -1,3 +1,39 @@
+-- PENDIENTE (demo v9.49) — protección de agenda (límite de reservas sin pagar) + academia: montos acotados (sin DROP):
+create or replace function public.bk_lim(p_customer jsonb, p_n int) returns void language plpgsql security definer set search_path to 'public' as $f$
+declare c jsonb := public.bk_cfg(); t10 text; po int; pt int; ph int;
+begin
+  t10 := right(regexp_replace(coalesce(p_customer->>'te',''),'\D','','g'),10);
+  if length(t10)<6 then raise exception 'PEDIDO_INVALIDO'; end if;
+  perform pg_advisory_xact_lock(7013);
+  select count(distinct b.order_id), count(*) into po, pt from public.bookings b
+   where b.status='pendiente' and b.pay_mode in ('sena','total') and b.created_at > now()-interval '3 days'
+     and right(regexp_replace(coalesce(b.customer->>'te',''),'\D','','g'),10)=t10 and public.bk_live(b);
+  if po >= coalesce(nullif(c->>'maxp','')::int,2) or pt + coalesce(p_n,1) > coalesce(nullif(c->>'maxt','')::int,4) then raise exception 'LIMITE_PENDIENTES'; end if;
+  select count(*) into ph from public.bookings b where b.pay_mode in ('sena','total') and b.created_at > now()-interval '1 hour';
+  if ph + coalesce(p_n,1) > coalesce(nullif(c->>'maxh','')::int,30) then raise exception 'DEMASIADOS'; end if;
+end $f$;
+revoke all on function public.bk_lim(jsonb,int) from public, anon, authenticated;
+create or replace function public.aca_amt(v jsonb, mx numeric) returns jsonb language sql immutable as $f$
+  select case when mx is null or mx<=0 then v when jsonb_typeof(v)='number' then to_jsonb(least(greatest((v#>>'{}')::numeric,0),mx))
+              when (v#>>'{}') ~ '^[0-9]+(\.[0-9]+)?$' then to_jsonb(least((v#>>'{}')::numeric,mx)) else to_jsonb(0) end $f$;
+do $do$ declare d text;
+begin
+  d := pg_get_functiondef('public.place_booking(text,text,jsonb,jsonb,text,text,text)'::regprocedure);
+  if position('bk_lim' in d)=0 then
+    d := replace(d, 'perform public.bk_expire();', 'if p_mode in (''sena'',''total'') then perform public.bk_lim(p_customer, jsonb_array_length(p_items)); end if;
+  perform public.bk_expire();');
+    execute d;
+  end if;
+  d := pg_get_functiondef('public.academia_sync(uuid,text,jsonb)'::regprocedure);
+  if position('aca_amt' in d)=0 then
+    d := replace(d, 'end loop;', 'end loop;
+  if cs ? ''amt'' then cs := cs || jsonb_build_object(''amt'', public.aca_amt(cs->''amt'', nullif(cur.data->>''price'','''')::numeric)); end if;
+  if cs ? ''pamt'' then cs := cs || jsonb_build_object(''pamt'', public.aca_amt(cs->''pamt'', nullif(cur.data->>''price'','''')::numeric)); end if;');
+    execute d;
+  end if;
+end $do$;
+-- FIN PENDIENTE v9.49
+
 -- APLICADO EN LA REAL el 2026-12-07 23:00 (migración studio_v940_v948_aprobado_0712)
 -- (era PENDIENTE demo v9.48) — gift cards: quién descontó + saldo y movimientos para quien la recibe (sin DROP):
 create or replace function public.gc_use(p_code text, p_amount numeric, p_note text default ''::text)
